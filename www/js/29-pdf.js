@@ -88,33 +88,33 @@ function pdfSigsSheet(after){const L=pdfSigs();
  <div class="stack" id="psL">${L.map(x=>`<div class="row between sig-row"><img class="sig-pv" data-sig="${x.id}" alt="${esc(x.label)}"><span class="small grow">${esc(x.label)}</span><button class="btn sm ghost danger" data-del="${x.id}">Löschen</button></div>`).join('')||'<p class="muted">Noch keine gespeichert.</p>'}</div>
  <div class="grid2" style="margin-top:10px"><button class="btn pri" id="psU">Unterschrift zeichnen</button><button class="btn" id="psK">Kürzel zeichnen</button></div>`,async s=>{
   for(const im of s.querySelectorAll('[data-sig]'))im.src=await IDB.get('pdfsig-'+im.dataset.sig)||'';
-  s.querySelector('#psU').onclick=()=>pdfSigPad('Unterschrift',()=>pdfSigsSheet(after));
-  s.querySelector('#psK').onclick=()=>pdfSigPad('Kürzel',()=>pdfSigsSheet(after));
+  s.querySelector('#psU').onclick=()=>{closeSheet();pdfSigPad('Unterschrift',()=>pdfSigsSheet(after))};
+  s.querySelector('#psK').onclick=()=>{closeSheet();pdfSigPad('Kürzel',()=>pdfSigsSheet(after))};
   s.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===b.dataset.del);confirmSheet('Unterschrift löschen?',`„${x.label}“ wird von diesem Gerät gelöscht. Schon unterschriebene PDFs bleiben unverändert.`,'Löschen',()=>{S.pdfSigs=pdfSigs().filter(y=>y.id!==x.id);IDB.del('pdfsig-'+x.id);save();pdfSigsSheet(after)},true,()=>pdfSigsSheet(after))})})}
 
-/* Zeichenfeld: glatte Linie, Farbe schwarz oder blau, Ränder werden abgeschnitten */
-function pdfSigPad(label,done){let color='#111111';
- sheet(`<h2>${esc(label)} zeichnen</h2><p class="small muted">Mit dem Finger auf der Linie unterschreiben. Tipp: Handy quer halten gibt mehr Platz.</p>
- <div class="sig-pad"><canvas id="spC"></canvas><div class="sig-line"></div></div>
- <div class="row" style="gap:8px;margin-top:8px"><button class="chip-btn on" data-col="#111111">Schwarz</button><button class="chip-btn" data-col="#1a3a8f">Blau</button><span class="grow"></span><button class="btn sm ghost" id="spX">Neu</button></div>
- <label class="f">Name dafür<input class="inp" id="spN" value="${esc(label)}${pdfSigs().some(x=>x.label===label)?' '+(pdfSigs().filter(x=>x.label.startsWith(label)).length+1):''}"></label>
- <button class="btn pri block" id="spO">Speichern</button>`,s=>{
-  const cv=s.querySelector('#spC'),box=cv.parentElement,dpr=Math.min(3,window.devicePixelRatio||1);
-  const W=box.clientWidth||340,H=Math.round(Math.min(260,Math.max(170,W*.45)));cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';
-  const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';let strokes=[],cur=null;
-  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure&&e.pointerType==='pen'?e.pressure:.5}};
-  const draw=()=>{g.clearRect(0,0,W,H);g.strokeStyle=color;g.fillStyle=color;for(const st of strokes){if(st.length===1){g.beginPath();g.arc(st[0].x,st[0].y,1.6,0,7);g.fill();continue}
-   g.beginPath();g.moveTo(st[0].x,st[0].y);for(let i=1;i<st.length-1;i++){const mx=(st[i].x+st[i+1].x)/2,my=(st[i].y+st[i+1].y)/2;g.lineWidth=1.8+st[i].p*2.2;g.quadraticCurveTo(st[i].x,st[i].y,mx,my)}const l=st[st.length-1];g.lineTo(l.x,l.y);g.stroke()}};
-  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);draw()};
-  cv.onpointermove=e=>{if(!cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of ev)cur.push(pos(x));draw()};
-  cv.onpointerup=cv.onpointercancel=()=>{cur=null};
-  s.querySelector('#spX').onclick=()=>{strokes=[];draw()};
-  s.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{color=b.dataset.col;s.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));draw()});
-  s.querySelector('#spO').onclick=async()=>{if(!strokes.some(st=>st.length>1)){toast('Bitte erst unterschreiben.');return}
-   const png=pdfTrim(cv);if(!png){toast('Bitte erst unterschreiben.');return}
-   const it={id:uid(),label:(s.querySelector('#spN').value||label).trim().slice(0,30),w:png.w,h:png.h};
-   if(!(await IDB.putOk('pdfsig-'+it.id,png.url))){toast('Speichern ging nicht.');return}
-   pdfSigs().push(it);save();toast('Gespeichert.');done&&done(it)}})}
+/* Zeichenfeld im Vollbild: großer Platz (quer noch mehr), ein Tipp auf „Übernehmen“ – kein Name nötig */
+function pdfSigPad(label,done){let color=S.pdfSigCol||'#111111';const n=pdfSigs().filter(x=>x.label.startsWith(label)).length;const name=n?`${label} ${n+1}`:label;
+ const el=document.createElement('div');el.className='sig-full';el.innerHTML=`<div class="sig-top"><button class="iconbtn" data-f="close" id="sfX" aria-label="Abbrechen">${ICON.x}</button><b class="grow">${esc(label)} zeichnen</b>
+  <button class="chip-btn${color==='#111111'?' on':''}" data-col="#111111">Schwarz</button><button class="chip-btn${color==='#1a3a8f'?' on':''}" data-col="#1a3a8f">Blau</button></div>
+  <div class="sig-area"><canvas></canvas><div class="sig-line"></div><span class="sig-xm">✕</span><p class="sig-tip">Mit dem Finger auf der Linie unterschreiben · Handy quer halten = mehr Platz</p></div>
+  <div class="sig-bot"><button class="btn ghost" id="sfC">Löschen</button><button class="btn pri" id="sfO">Übernehmen</button></div>`;
+ document.body.appendChild(el);const cv=el.querySelector('canvas'),area=el.querySelector('.sig-area'),g=cv.getContext('2d');let strokes=[],cur=null,W=0,H=0,lw=3;
+ const fit=()=>{const dpr=Math.min(3,window.devicePixelRatio||1);W=area.clientWidth;H=area.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.lineCap='round';g.lineJoin='round';lw=Math.max(2.4,Math.min(5,H/70));draw()};
+ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure&&e.pointerType==='pen'?e.pressure:.5}};
+ function draw(){g.clearRect(0,0,W,H);g.strokeStyle=color;g.fillStyle=color;for(const st of strokes){if(st.length===1){g.beginPath();g.arc(st[0].x,st[0].y,lw*.6,0,7);g.fill();continue}
+  g.beginPath();g.moveTo(st[0].x,st[0].y);for(let k=1;k<st.length-1;k++){const mx=(st[k].x+st[k+1].x)/2,my=(st[k].y+st[k+1].y)/2;g.lineWidth=lw*(.75+st[k].p*.5);g.quadraticCurveTo(st[k].x,st[k].y,mx,my)}const l=st[st.length-1];g.lineTo(l.x,l.y);g.stroke()}
+  el.querySelector('.sig-tip').hidden=strokes.length>0}
+ cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}cur=[pos(e)];strokes.push(cur);draw()};
+ cv.onpointermove=e=>{if(!cur)return;e.preventDefault();for(const x of(e.getCoalescedEvents?e.getCoalescedEvents():[e]))cur.push(pos(x));draw()};
+ cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+ const onR=()=>{if(!strokes.length)fit()};window.addEventListener('resize',onR);const close=()=>{window.removeEventListener('resize',onR);el.remove()};
+ el.querySelector('#sfX').onclick=close;el.querySelector('#sfC').onclick=()=>{strokes=[];draw()};
+ el.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{color=b.dataset.col;el.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ el.querySelector('#sfO').onclick=async()=>{if(!strokes.some(st=>st.length>1)){toast('Bitte erst unterschreiben.');return}const png=pdfTrim(cv);if(!png){toast('Bitte erst unterschreiben.');return}
+  const it={id:uid(),label:name,w:png.w,h:png.h};if(!(await IDB.putOk('pdfsig-'+it.id,png.url))){toast('Speichern ging nicht.');return}
+  pdfSigs().push(it);S.pdfSigCol=color;S.pdfSigLast=it.id;save();close();done&&done(it)};
+ requestAnimationFrame(fit)}
+
 /* schneidet den leeren Rand ab (durchsichtiges PNG) */
 function pdfTrim(cv){const g=cv.getContext('2d'),{width:w,height:h}=cv,d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
@@ -128,6 +128,15 @@ function pdfMarkPng(kind){const c=document.createElement('canvas');c.width=c.hei
 /* verschlüsselte PDFs lassen sich ansehen, aber nicht sauber verändern */
 function pdfEncrypted(u){const d=new TextDecoder('latin1');const step=1<<20;for(let i=0;i<u.length;i+=step-16){if(d.decode(u.subarray(i,i+step)).indexOf('/Encrypt')>=0)return true}return false}
 
+/* Auswahl: welche Unterschrift (oder neu zeichnen) */
+function pdfSigPick(onPick){const L=pdfSigs();
+ sheet(`<h2>Welche Unterschrift?</h2><div class="stack">${L.map(x=>`<button class="li set-row" data-pick="${x.id}"><img class="sig-pv" data-sig="${x.id}" alt=""><span class="grow">${esc(x.label)}</span></button>`).join('')}</div>
+ <div class="grid2" style="margin-top:10px"><button class="btn pri" id="spNew">Neue Unterschrift</button><button class="btn" id="spNewK">Neues Kürzel</button></div>`,async s=>{
+  s.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{S.pdfSigLast=b.dataset.pick;save();closeSheet();onPick(b.dataset.pick)});
+  s.querySelector('#spNew').onclick=()=>{closeSheet();pdfSigPad('Unterschrift',it=>onPick(it.id))};
+  s.querySelector('#spNewK').onclick=()=>{closeSheet();pdfSigPad('Kürzel',it=>onPick(it.id))};
+  for(const im of s.querySelectorAll('[data-sig]'))im.src=await IDB.get('pdfsig-'+im.dataset.sig)||''})}
+
 /* ---------- Editor ---------- */
 let PD=null;
 const pdfDateText=()=>{const o=(me&&me().ort||'').replace(/^\s*\d{4,5}\s+/,'').trim();return(o?o+', ':'')+fmtDate(today())};
@@ -137,11 +146,11 @@ async function pdfEdit(id){const meta=pdfList().find(x=>x.id===id);if(!meta)retu
  const el=document.createElement('div');el.id='pdfEd';el.className='pd-ed';el.innerHTML=`<div class="pd-top"><button class="iconbtn" data-f="close" id="pdX" aria-label="Schließen">${ICON.x}</button><b class="grow pd-name">${esc(meta.name)}</b>
   <button class="iconbtn" id="pdQ" aria-label="Suchen">🔍</button><button class="iconbtn" id="pdZo" aria-label="Kleiner">−</button><button class="iconbtn" id="pdZi" aria-label="Größer">+</button><button class="btn sm pri" id="pdOk">Fertig</button></div>
   <div class="pd-hint" id="pdHint" hidden></div><div class="pd-scroll" id="pdS"><div class="pd-pages" id="pdP"><p class="muted" style="text-align:center;margin-top:40px">Öffne die PDF …</p></div></div>
-  <div class="pd-bar" id="pdBar"><button data-t="sig">✍️<span>Unterschrift</span></button><button data-t="text">T<span>Text</span></button><button data-t="date">📅<span>Datum</span></button><button data-t="check">✓<span>Haken</span></button><button data-t="cross">✗<span>Kreuz</span></button><button data-t="pages">📄<span>Seiten</span></button></div>`;
+  <div class="pd-bar" id="pdBar" data-mode="tools">${PDF_TOOLS}</div>`;
  document.body.appendChild(el);document.body.classList.add('pd-open');
  el.querySelector('#pdX').onclick=()=>pdfClose();el.querySelector('#pdOk').onclick=()=>pdfFinish();
  el.querySelector('#pdZi').onclick=()=>pdfZoom(1.25);el.querySelector('#pdQ').onclick=()=>pdfFindSheet();el.querySelector('#pdZo').onclick=()=>pdfZoom(.8);
- el.querySelector('#pdBar').onclick=e=>{const b=e.target.closest('[data-t]');if(b)pdfTool(b.dataset.t)};
+ el.querySelector('#pdBar').onclick=e=>{const b=e.target.closest('[data-t],[data-a]');if(!b)return;if(b.dataset.t)pdfTool(b.dataset.t);else pdfItemAct(b.dataset.a)};
  if(PD.readOnly&&!meta.locked)setTimeout(()=>pdfHint('Diese PDF ist geschützt (verschlüsselt). Ansehen und teilen geht, ändern nicht.',6000),400);
  if(PD.readOnly)el.querySelector('#pdBar').querySelectorAll('[data-t]').forEach(b=>b.disabled=true);
  await pdfLoadDoc()}
@@ -186,44 +195,55 @@ function pdfOverlay(i){const P=PD.pages[i];const ov=P.el.querySelector('.pd-ov')
   else if(f.kind==='choice')h+=`<select class="pd-f" style="${st};font-size:${Math.max(9,Math.min(15,hh*.6))}px" data-fn="${nm}" ${f.ro?'disabled':''}><option value=""></option>${f.opts.map(o=>`<option value="${esc(o.v)}" ${o.v===v?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`}
  for(const it of PD.items.filter(x=>x.p===i)){const st=`left:${it.x*s}px;top:${it.y*s}px;width:${it.w*s}px;height:${it.h*s}px`;const sel=PD.sel===it.id;
   const inner=it.t==='text'?`<span class="pd-tx" style="font-size:${it.size*s}px;color:${it.color}">${esc(it.text).replace(/\n/g,'<br>')}</span>`:`<img src="${it.src}" alt="" draggable="false">`;
-  const sm=it.w*s<44||it.h*s<30;h+=`<div class="pd-it${sel?' sel':''}${sm?' sm':''}" data-it="${it.id}" style="${st}">${inner}${sel?`<button class="pd-del" data-del="${it.id}" aria-label="Entfernen">×</button><span class="pd-rs" data-rs="${it.id}"></span>${it.t==='text'?`<button class="pd-edt" data-edt="${it.id}">Text ändern</button>`:''}`:''}</div>`}
+  const sm=it.w*s<44||it.h*s<30;h+=`<div class="pd-it${sel?' sel':''}${sm?' sm':''}" data-it="${it.id}" style="${st}">${inner}${sel?`<span class="pd-rs" data-rs="${it.id}"></span>`:''}</div>`}
  ov.innerHTML=h;
  ov.querySelectorAll('[data-fn]').forEach(el=>{const nm=el.dataset.fn;
   if(el.tagName==='BUTTON')el.onclick=e=>{e.stopPropagation();const f=PD.fields.find(x=>x.name===nm);if(el.dataset.k==='check')PD.form[nm]=!PD.form[nm];else PD.form[nm]=PD.form[nm]===el.dataset.on?'':el.dataset.on;PD.dirty=true;PD.pages.forEach((x,k)=>{if(PD.fields.some(ff=>ff.p===k&&ff.name===nm))pdfOverlay(k)})};
   else{el.oninput=el.onchange=()=>{PD.form[nm]=el.value;PD.dirty=true;PD.fields.filter(x=>x.name===nm).forEach(x=>{const o=PD.pages[x.p].el.querySelectorAll(`[data-fn="${CSS.escape(nm)}"]`);o.forEach(y=>{if(y!==el)y.value=el.value})})};el.onclick=e=>e.stopPropagation()}});
- ov.querySelectorAll('[data-it]').forEach(el=>pdfDrag(el,i));
+ ov.querySelectorAll('[data-it]').forEach(el=>pdfDrag(el,i));pdfBar();
  ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();PD.items=PD.items.filter(x=>x.id!==b.dataset.del);PD.sel=null;PD.dirty=true;pdfOverlay(i)});
  ov.querySelectorAll('[data-edt]').forEach(b=>b.onclick=e=>{e.stopPropagation();pdfTextSheet(PD.items.find(x=>x.id===b.dataset.edt))})}
+
+const PDF_TOOLS=`<button data-t="sig">✍️<span>Unterschrift</span></button><button data-t="text">T<span>Text</span></button><button data-t="date">📅<span>Datum</span></button><button data-t="check">✓<span>Haken</span></button><button data-t="cross">✗<span>Kreuz</span></button><button data-t="pages">📄<span>Seiten</span></button>`;
+function pdfBar(){const b=document.getElementById('pdBar');if(!b||!PD)return;const it=PD.items.find(x=>x.id===PD.sel);const mode=it?'it:'+it.id:'tools';if(b.dataset.mode===mode)return;b.dataset.mode=mode;
+ if(!it){b.innerHTML=PDF_TOOLS;if(PD.readOnly)b.querySelectorAll('button').forEach(x=>x.disabled=true);return}
+ b.innerHTML=`<button data-a="minus">−<span>Kleiner</span></button><button data-a="plus">+<span>Größer</span></button>${it.sig?'<button data-a="swap">✍️<span>Andere</span></button>':''}${it.t==='text'?'<button data-a="edit">✎<span>Text</span></button>':''}<button data-a="del">🗑<span>Entfernen</span></button><button data-a="ok" class="pd-okb">✓<span>Fertig</span></button>`}
+/* Größe in Stufen um die Mitte ändern – ohne am kleinen Griff zu ziehen */
+function pdfItemAct(a){const it=PD&&PD.items.find(x=>x.id===PD.sel);if(!it)return;const i=it.p;
+ if(a==='ok'){PD.sel=null;pdfOverlay(i);return}
+ if(a==='del'){PD.items=PD.items.filter(x=>x!==it);PD.sel=null;PD.dirty=true;pdfOverlay(i);return}
+ if(a==='edit'){pdfTextSheet(it);return}
+ if(a==='swap'){pdfSigPick(async id=>{const m=pdfSigs().find(x=>x.id===id);const src=await IDB.get('pdfsig-'+id);if(!m||!src)return;const cx=it.x+it.w/2,cy=it.y+it.h/2;it.src=src;it.h=it.w*m.h/m.w;it.x=cx-it.w/2;it.y=cy-it.h/2;PD.dirty=true;pdfOverlay(i)});return}
+ if(a==='minus'||a==='plus'){const k=a==='plus'?1.15:1/1.15;const cx=it.x+it.w/2,cy=it.y+it.h/2;
+  if(it.t==='text'){it.size=Math.max(5,Math.min(72,it.size*k));pdfTextSize(it)}else{const nw=Math.max(8,Math.min(PD.pages[i].vp.width,it.w*k));it.h=it.h*nw/it.w;it.w=nw;if(it.sig){S.pdfSigW=Math.round(it.w);save()}}
+  it.x=cx-it.w/2;it.y=cy-it.h/2;PD.dirty=true;pdfOverlay(i)}}
 
 /* Verschieben und Größe ändern mit dem Finger (Antippen wählt aus, Ziehen verschiebt sofort) */
 function pdfDrag(el,i){const it=PD.items.find(x=>x.id===el.dataset.it);const P=PD.pages[i];let st=null;
  el.onpointerdown=e=>{if(e.target.closest('.pd-del,.pd-edt'))return;e.stopPropagation();e.preventDefault();
-  const prev=PD.items.find(x=>x.id===PD.sel);PD.sel=it.id;el.classList.add('sel');if(prev&&prev!==it&&prev.p!==i)pdfOverlay(prev.p);
+  const prev=PD.items.find(x=>x.id===PD.sel);PD.sel=it.id;el.classList.add('sel');if(prev&&prev!==it&&prev.p!==i)pdfOverlay(prev.p);pdfBar();
   st={rs:!!e.target.closest('.pd-rs'),x:e.clientX,y:e.clientY,mv:false,o:{x:it.x,y:it.y,w:it.w,h:it.h,size:it.size}};try{el.setPointerCapture(e.pointerId)}catch(x){}};
  el.onpointermove=e=>{if(!st)return;e.preventDefault();const dx=(e.clientX-st.x)/P.scale,dy=(e.clientY-st.y)/P.scale;if(Math.abs(dx)+Math.abs(dy)>1)st.mv=true;
   if(st.rs){const k=Math.max(.2,(st.o.w+dx)/st.o.w);it.w=st.o.w*k;it.h=st.o.h*k;if(it.t==='text')it.size=Math.max(5,Math.min(72,st.o.size*k))}
   else{it.x=Math.max(-it.w*.5,Math.min(P.vp.width-it.w*.5,st.o.x+dx));it.y=Math.max(-it.h*.5,Math.min(P.vp.height-it.h*.5,st.o.y+dy))}
   const s=P.scale;el.style.left=it.x*s+'px';el.style.top=it.y*s+'px';el.style.width=it.w*s+'px';el.style.height=it.h*s+'px';const tx=el.querySelector('.pd-tx');if(tx)tx.style.fontSize=it.size*s+'px'};
- el.onpointerup=el.onpointercancel=()=>{if(!st)return;if(st.mv)PD.dirty=true;st=null;pdfOverlay(i)}}
+ el.onpointerup=el.onpointercancel=()=>{if(!st)return;if(st.mv){PD.dirty=true;if(st.rs&&it.sig){S.pdfSigW=Math.round(it.w);save()}}st=null;pdfOverlay(i)}}
 
-function pdfHint(t,ms){const h=document.getElementById('pdHint');if(!h)return;h.textContent=t||'';h.hidden=!t;clearTimeout(PD&&PD.hintT);if(ms&&PD)PD.hintT=setTimeout(()=>{if(h)h.hidden=true},ms)}
+function pdfHint(t,ms,btn){const h=document.getElementById('pdHint');if(!h)return;h.textContent=t||'';h.hidden=!t;if(btn&&t){const b=document.createElement('button');b.className='pd-hbtn';b.textContent=btn[0];b.onclick=btn[1];h.appendChild(b)}clearTimeout(PD&&PD.hintT);if(ms&&PD)PD.hintT=setTimeout(()=>{if(h)h.hidden=true},ms)}
 function pdfTool(t){if(!PD)return;
  if(t==='pages'){pdfPagesSheet();return}if(t==='find'){pdfFindSheet();return}
- if(t==='sig'){const L=pdfSigs();if(!L.length){pdfSigPad('Unterschrift',it=>{closeSheet();pdfArm('sig',it.id)});return}
-  if(L.length===1){pdfArm('sig',L[0].id);return}
-  sheet(`<h2>Welche Unterschrift?</h2><div class="stack">${L.map(x=>`<button class="li set-row" data-pick="${x.id}"><img class="sig-pv" data-sig="${x.id}" alt=""><span class="grow">${esc(x.label)}</span></button>`).join('')}</div><button class="btn block ghost" id="spNew" style="margin-top:8px">Neue zeichnen</button>`,async s=>{
-   for(const im of s.querySelectorAll('[data-sig]'))im.src=await IDB.get('pdfsig-'+im.dataset.sig)||'';
-   s.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{closeSheet();pdfArm('sig',b.dataset.pick)});
-   s.querySelector('#spNew').onclick=()=>pdfSigPad('Unterschrift',it=>{closeSheet();pdfArm('sig',it.id)})});return}
+ if(t==='sig'){const L=pdfSigs();if(!L.length){pdfSigPad('Unterschrift',it=>pdfArm('sig',it.id));return}
+  const last=L.find(x=>x.id===S.pdfSigLast)||L[L.length-1];pdfArm('sig',last.id);return}
  pdfArm(t)}
 function pdfArm(t,ref){PD.tool={t,ref};PD.sel=null;PD.pages.forEach((_,i)=>pdfOverlay(i));
  document.querySelectorAll('#pdBar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- pdfHint({sig:'Tippe auf die Stelle für die Unterschrift.',text:'Tippe auf die Stelle für den Text.',date:'Tippe auf die Stelle für das Datum.',check:'Tippe auf das Kästchen.',cross:'Tippe auf das Kästchen.'}[t])}
+ if(t==='sig'){pdfHint('Tippe auf die Stelle für die Unterschrift.',0,['Andere / neu',()=>pdfSigPick(id=>pdfArm('sig',id))]);return}
+ pdfHint({sig:'',text:'Tippe auf die Stelle für den Text.',date:'Tippe auf die Stelle für das Datum.',check:'Tippe auf das Kästchen.',cross:'Tippe auf das Kästchen.'}[t])}
 async function pdfPageTap(e){if(!PD)return;const w=e.target.closest('.pd-pg');if(!w||e.target.closest('.pd-it,.pd-f'))return;
  if(!PD.tool){if(PD.sel){const p=PD.items.find(x=>x.id===PD.sel);PD.sel=null;if(p)pdfOverlay(p.p)}return}
  const i=+w.dataset.p,P=PD.pages[i],r=w.getBoundingClientRect();const cx=(e.clientX-r.left)/P.scale,cy=(e.clientY-r.top)/P.scale;const{t,ref}=PD.tool;PD.tool=null;
  document.querySelectorAll('#pdBar [data-t]').forEach(b=>b.classList.remove('on'));pdfHint('');let it=null;
- if(t==='sig'){const m=pdfSigs().find(x=>x.id===ref);const src=await IDB.get('pdfsig-'+ref);if(!m||!src)return;const W=Math.min(170,P.vp.width*.4),H=W*m.h/m.w;it={t:'img',sig:true,src,x:cx-W/2,y:cy-H*.65,w:W,h:H}}
+ if(t==='sig'){const m=pdfSigs().find(x=>x.id===ref);const src=await IDB.get('pdfsig-'+ref);if(!m||!src)return;const W=Math.min(S.pdfSigW||115,P.vp.width*.45),H=W*m.h/m.w;S.pdfSigLast=ref;it={t:'img',sig:true,src,x:cx-W/2,y:cy-H*.65,w:W,h:H}}
  if(t==='check'||t==='cross'){const z=13;it={t:'img',src:pdfMarkPng(t),x:cx-z/2,y:cy-z/2,w:z,h:z}}
  if(t==='text'||t==='date'){const txt=t==='date'?pdfDateText():'';it={t:'text',text:txt,size:11,color:'#111111',x:cx,y:cy-11*.75}}
  if(!it)return;it.id=uid();it.p=i;if(it.t==='text')pdfTextSize(it);PD.items.push(it);PD.sel=it.id;PD.dirty=true;pdfOverlay(i);if(t==='text')pdfTextSheet(it,true)}
