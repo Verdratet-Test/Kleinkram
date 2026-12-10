@@ -32,7 +32,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  case'docf':UI.docFilter=el.dataset.k;render();break;
  case'doc':docSheet(id);break;
  case'newDoc':newDocSheet();break;
- case'pasteInv':closeSheet();pasteSheet();break;
+ case'pasteInv':sheetClose=null;closeSheet();pasteSheet();break;
  case'potAdd':potAddSheet();break;
  case'payout':payoutSheet();break;
  case'backup':backupSheet();break;
@@ -94,7 +94,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='setBriefTime'){S.set.briefTime=t.value||'07:00';save()}
  if(t.id==='setRemindMin'){S.set.remindMin=+t.value;save()}
  if(t.id==='setLock')lockToggle(t);
- if(t.id==='setScanner'){S.set.scanner=t.checked;SCAN_OFF=false;save();toast(t.checked?'Scanner an':'Scanner aus – normale Kamera')}
+ if(t.id==='setScanner'){S.set.scanMit=t.checked?'google':'eigen';SCAN_OFF=false;save();toast(t.checked?'Google-Scanner an':'Kleinkram schneidet selbst zu')}
+ if(t.id==='setAufb'){S.set.aufbereiten=t.checked;save();toast(t.checked?'Fotos werden aufbereitet':'Fotos bleiben, wie sie sind')}
  if(t.id==='setAutoBackup'){S.set.autoBackup=t.checked;save();if(t.checked)autoBackup();render()}
  if(t.dataset.set==='brief'||t.dataset.set==='remind'){if(t.checked&&CAP)CapP('LocalNotifications').requestPermissions().catch(()=>{});scheduleAll()}});
 document.addEventListener('input',e=>{if(e.target.id==='docQ'){const q=e.target.value.toLowerCase().trim();document.querySelectorAll('[data-s]').forEach(li=>li.hidden=!!q&&!li.dataset.s.includes(q))}});

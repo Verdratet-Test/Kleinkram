@@ -67,6 +67,7 @@ public class TexterkennungPlugin extends Plugin {
                         o.put("text", line.getText());
                         o.put("x", r.left); o.put("y", r.top); o.put("w", r.width()); o.put("h", r.height());
                         o.put("block", bi);
+                        o.put("conf", Math.round(line.getConfidence() * 100));
                         Point[] cp = line.getCornerPoints();
                         if (cp != null && cp.length == 4) {
                             JSArray p = new JSArray();

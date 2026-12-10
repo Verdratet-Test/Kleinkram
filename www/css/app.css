@@ -1,3 +1,14 @@
+/* Schriften – liegen in lib/fonts (werden beim Bau aus npm kopiert) */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url("../lib/fonts/atkinson-hyperlegible-400.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url("../lib/fonts/atkinson-hyperlegible-700.woff2") format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url("../lib/fonts/familjen-grotesk-500.woff2") format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url("../lib/fonts/familjen-grotesk-600.woff2") format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url("../lib/fonts/familjen-grotesk-700.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:600;font-display:swap;src:url("../lib/fonts/manrope-600.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:700;font-display:swap;src:url("../lib/fonts/manrope-700.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:800;font-display:swap;src:url("../lib/fonts/manrope-800.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("../lib/fonts/jetbrains-mono-400.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:600;font-display:swap;src:url("../lib/fonts/jetbrains-mono-600.woff2") format("woff2")}
 /* Kleinkram · Gestaltung (Farben als Tokens, hell/dunkel) */
 /* Layout: Aktenordner-Welt. Eine schmale Spalte wie ein Ordnerrücken, Abschnitte als Register-Reiter, Erledigt-Stempel als Belohnung. */
 :root{
@@ -563,3 +574,18 @@ body.pd-open{overflow:hidden}
 .pd-bar button.pd-okb span{color:var(--stamp)}
 .pd-bar[data-mode^="it"] button{font-size:1.35rem}
 .pd-rs{width:34px;height:34px;right:-17px;bottom:-17px}
+.giro-save{margin:14px 0 8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper-2)}
+.giro-save p{margin:0 0 8px}
+.giro-tax{margin-top:8px}
+.giro-tax summary{cursor:pointer;font-weight:600;padding:8px 0}
+.warn-t{color:var(--warn,#b26a00);font-weight:600}
+/* Zuschneiden */
+.crop-full{position:fixed;inset:0;z-index:46;background:#16181d;display:flex;flex-direction:column;color:#fff}
+.crop-full .sig-top{background:#16181d;border-bottom:1px solid #2c3038;color:#fff}.crop-full .sig-top .iconbtn,.crop-full .sig-top .btn{color:#fff;background:#2a2e37;border-color:#3a3f4a}
+.crop-tip{margin:0;padding:8px 16px;text-align:center;font-size:.88rem;color:#c9cdd6}
+.crop-area{position:relative;flex:1;overflow:hidden;touch-action:none;min-height:200px}
+.crop-area canvas{position:absolute}.crop-area svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.crop-area polygon{fill:rgba(99,102,241,.14);stroke:#8b8dff;stroke-width:2.5;stroke-linejoin:round}
+.crop-area i{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab}
+.crop-area i::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#fff;border:4px solid #6c6ef5;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.crop-full .sig-bot .btn.ghost{color:#fff;border-color:#3a3f4a;background:#2a2e37}

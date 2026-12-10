@@ -11,7 +11,7 @@ function go(tab){UI.tab=tab;try{history.replaceState(null,'','#'+tab)}catch(e){}
 
 /* ---------- Sheets ---------- */
 let sheetClose=null;
-function sheet(html,onMount){const host=$('#sheetHost');host.innerHTML=`<div class="sheet-bg" data-act="bgclose"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-top"><div class="grab"></div><button class="sheet-x" data-act="close" aria-label="Schließen">${ICON.x}</button></div>${html}</div></div>`;const sh=host.querySelector('.sheet');swipeClose(sh);onMount&&onMount(sh);const f=host.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
+function sheet(html,onMount){sheetClose=null;const host=$('#sheetHost');host.innerHTML=`<div class="sheet-bg" data-act="bgclose"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-top"><div class="grab"></div><button class="sheet-x" data-act="close" aria-label="Schließen">${ICON.x}</button></div>${html}</div></div>`;const sh=host.querySelector('.sheet');swipeClose(sh);onMount&&onMount(sh);const f=host.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
 function swipeClose(sh){let y0=null,dy=0,drag=false;const bg=sh.parentElement;
  sh.addEventListener('touchstart',e=>{const fromTop=e.target.closest('.sheet-top');if(sh.scrollTop>2&&!fromTop){y0=null;return}if(e.target.closest('input,textarea,select'))return;y0=e.touches[0].clientY;dy=0;drag=false},{passive:true});
  sh.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0&&!drag){y0=null;return}if(dy>8)drag=true;if(drag){e.preventDefault();sh.classList.add('drag');sh.classList.remove('back');sh.style.transform=`translateY(${Math.max(0,dy)}px)`;bg.style.background=`rgba(10,14,12,${Math.max(.05,.45-dy/700)})`}},{passive:false});
@@ -22,12 +22,12 @@ const catSelect=(id,val)=>`<label class="f">Bereich<select class="inp" id="${id}
 /* Foto: zwei Wege – Kamera (capture) oder Galerie/Dateien (ohne capture, sonst öffnet Android nur die Kamera) */
 const picBtns=(id,cam,cls)=>`<div class="row pic-row"><label class="btn grow ${cls||''}" for="${id}">${ICON.cam} ${cam||'Foto aufnehmen'}</label><label class="btn grow" for="${id}G">${ICON.gal} Aus Galerie</label></div><input type="file" id="${id}" accept="image/*" capture="environment" hidden><input type="file" id="${id}G" accept="image/*" hidden>`;
 const PIC_FN={};
-function onPic(root,id,fn){PIC_FN[id]=fn;[id,id+'G'].forEach(k=>{const el=root.querySelector('#'+k);if(el)el.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fn(f)}})}
-/* In der App öffnet „Foto aufnehmen“ bei Dokumenten Googles Dokumentenscanner: Kanten werden erkannt, das Blatt zugeschnitten und entzerrt.
+function onPic(root,id,fn){PIC_FN[id]=fn;[id,id+'G'].forEach(k=>{const el=root.querySelector('#'+k);if(el)el.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;/* Galerie mit Mehrfachauswahl: mehrere Seiten auf einmal */if(el.multiple&&fs.length>1)fn(fs.slice(0,(typeof SCAN_IDS==='object'&&SCAN_IDS[id])||fs.length));else fn(fs[0])}})}
+/* Nur wenn unter Mehr → Allgemein gewählt (S.set.scanMit==='google'): „Foto aufnehmen“ öffnet bei Dokumenten Googles Dokumentenscanner: Kanten werden erkannt, das Blatt zugeschnitten und entzerrt.
    Läuft im Gerät. Ist er nicht verfügbar (oder in den Einstellungen abgeschaltet), kommt die normale Kamera. */
 const SCAN_IDS={scanInput:3,dF:1,wF:1,spCam:1};let SCAN_OFF=false;
 function b64File(b64,name){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],name,{type:'image/jpeg'});f._scan=true;return f}
-document.addEventListener('click',async e=>{if(!CAP||SCAN_OFF||S.set.scanner===false)return;const lab=e.target.closest&&e.target.closest('label[for]');if(!lab)return;const id=lab.getAttribute('for');if(!(id in SCAN_IDS))return;const inp=document.getElementById(id);if(!inp)return;
+document.addEventListener('click',async e=>{if(!CAP||SCAN_OFF||S.set.scanMit!=='google')return;const lab=e.target.closest&&e.target.closest('label[for]');if(!lab)return;const id=lab.getAttribute('for');if(!(id in SCAN_IDS))return;const inp=document.getElementById(id);if(!inp)return;
  e.preventDefault();e.stopPropagation();let r;
  try{r=await CapP('Scan').scannen({seiten:SCAN_IDS[id]})}catch(err){SCAN_OFF=true;toast('Der Dokumentenscanner ist gerade nicht bereit – es geht mit der normalen Kamera weiter.');try{inp.click()}catch(x){}return}
  if(!r||r.abgebrochen||!r.bilder||!r.bilder.length)return;const files=r.bilder.map((b,i)=>b64File(b,`scan-${i+1}.jpg`));
