@@ -2,6 +2,8 @@
 *.jpg
 *.tsv
 *.log
+foto
 foto/
 prep/
 exp/
+e2e-foto-*.json

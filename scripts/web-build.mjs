@@ -1,5 +1,5 @@
 // Bereitet die Web-App vor: kopiert die Bibliotheken aus node_modules nach www/lib.
-// Wird von GitHub Actions (APK + GitHub Pages) und von Cloudflare (Build-Befehl) genutzt.
+// Wird von GitHub Actions (APK) und von Cloudflare (Web-App, Build-Befehl) genutzt.
 import { mkdirSync, copyFileSync, existsSync, cpSync } from 'node:fs';
 const libs = [
   ['node_modules/jsqr/dist/jsQR.js', 'www/lib/jsQR.js'],
@@ -18,18 +18,15 @@ const dirs = [
   ['node_modules/pdfjs-dist/cmaps', 'www/lib/pdfjs/cmaps'],
   ['node_modules/pdfjs-dist/standard_fonts', 'www/lib/pdfjs/standard_fonts'],
 ];
-// Eigene Texterkennung für die Web-App (Tesseract, läuft im Browser). Die Android-App nutzt die eingebaute
-// Texterkennung im Gerät und braucht diese ~9 MB nicht: dort wird der Schritt mit KLEINKRAM_APK=1 übersprungen.
-if (!process.env.KLEINKRAM_APK) {
-  mkdirSync('www/lib/tess', { recursive: true });
-  libs.push(
-    ['node_modules/tesseract.js/dist/tesseract.min.js', 'www/lib/tess/tesseract.min.js'],
-    ['node_modules/tesseract.js/dist/worker.min.js', 'www/lib/tess/worker.min.js'],
-    ['node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'www/lib/tess/tesseract-core-simd-lstm.wasm.js'],
-    ['node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js', 'www/lib/tess/tesseract-core-lstm.wasm.js'],
-    ['node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz', 'www/lib/tess/deu.traineddata.gz'],
-  );
-}
+// Eigene Texterkennung (Tesseract, läuft im Gerät): für die Web-App und – seit v1.43 umschaltbar – auch für die Android-App (~9 MB).
+mkdirSync('www/lib/tess', { recursive: true });
+libs.push(
+  ['node_modules/tesseract.js/dist/tesseract.min.js', 'www/lib/tess/tesseract.min.js'],
+  ['node_modules/tesseract.js/dist/worker.min.js', 'www/lib/tess/worker.min.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'www/lib/tess/tesseract-core-simd-lstm.wasm.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js', 'www/lib/tess/tesseract-core-lstm.wasm.js'],
+  ['node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz', 'www/lib/tess/deu.traineddata.gz'],
+);
 mkdirSync('www/lib/fonts', { recursive: true });
 for (const [from, to] of libs) {
   if (!existsSync(from)) { console.error(`Fehlt: ${from} – erst „npm install“ ausführen.`); process.exit(1); }

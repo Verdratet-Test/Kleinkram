@@ -21,7 +21,6 @@ async function readPay(im){const tryAll=L=>{for(const q of L){const p=parseEPC(q
 function canvasOf(im,max){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
 async function readQR(im){try{if('BarcodeDetector' in window){const bd=new BarcodeDetector({formats:['qr_code']});const r=await bd.detect(im);if(r&&r[0])return r[0].rawValue}}catch(e){}
  if(typeof jsQR==='function'){for(const m of[1600,1100,800]){const c=canvasOf(im,m);const d=c.getContext('2d').getImageData(0,0,c.width,c.height);const q=jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(q&&q.data)return q.data}}return null}
-async function readText(im){try{if('TextDetector' in window){const r=await new TextDetector().detect(im);if(r&&r.length)return r.map(x=>x.rawValue).join('\n')}}catch(e){}return null}
 let TESS=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 /* Bild für die Texterkennung im Browser: Graustufen; der Kontrast wird nur gespreizt, wenn wirklich Dunkles (Schrift) da ist.
@@ -37,21 +36,28 @@ function bildLeer(cv){const k=Math.min(1,900/Math.max(cv.width,cv.height)),w=Mat
  let dark=0;for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=((y/B)|0)*gw+((xx/B)|0);if(d[(y*w+xx)*4]<sum[i]/cnt[i]-38)dark++}return dark<w*h*.00012}
 const OCRMSG={'loading tesseract core':'Lade Texterkennung …','initializing tesseract':'Starte Texterkennung …','loading language traineddata':'Lade deutsches Wörterbuch …','initializing api':'Starte Texterkennung …','recognizing text':'Lese den Text …'};
 let TESSPROG=null;
-/* Im Browser: eigene Texterkennung (Tesseract), liegt bei Kleinkram selbst unter lib/tess – nichts wird von fremden Servern geladen */
+/* Eigene Texterkennung (Tesseract): liegt bei Kleinkram selbst unter lib/tess (Web-App und App) – nichts wird von fremden Servern geladen */
 async function tessWorker(onProg){TESSPROG=onProg||null;const base=new URL('lib/tess/',location.href).href;if(!window.Tesseract)await loadScript(base+'tesseract.min.js');
  const logger=m=>TESSPROG&&TESSPROG(OCRMSG[m.status]||'Arbeite …',m.progress||0);
  if(!TESS)TESS=await Tesseract.createWorker('deu',1,{logger,workerPath:base+'worker.min.js',corePath:base,langPath:base,gzip:true});
  return TESS}
 /* Auf dem Handy: Texterkennung von Google (ML Kit) im Gerät, ohne Internet */
 async function nativeOCR(cv){const r=await CapP('Texterkennung').erkennen({image:cv.toDataURL('image/jpeg',.92).split(',')[1]});return r}
-/* Texterkennung mit Lage jeder Zeile: {text, lines:[{text,x,y,w,h,pts,block}], width, height} */
-async function ocrFull(im,onProg){
- if(CAP){try{onProg&&onProg('Lese den Text …',.5);const r=await nativeOCR(canvasOf(im,2600));const L=r.lines||[];const by={};L.forEach(l=>(by[l.block]=by[l.block]||[]).push(l.text));const tx=Object.keys(by).map(k=>by[k].join('\n')).join('\n');
-   /* In der App liest nur die eingebaute Texterkennung. Findet sie nichts, steht nichts Lesbares auf dem Foto – es wird keine zweite Texterkennung nachgeladen. */
-   const da=!!tx.trim();return{text:da?tx:'',lines:da?L:[],width:r.width||0,height:r.height||0,leer:!da}}catch(e){}}
+/* Welche Texterkennung liest? In der App wählbar (Mehr → Allgemein): Googles (im Gerät eingebaut) oder Kleinkrams eigene (liegt bei der App).
+   Beide laufen im Gerät, ohne Internet. Im Browser gibt es nur die eigene. OCRMIT erzwingt eine von beiden – nur fürs Vergleichen im Prüf-Fenster. */
+let OCRMIT=null;
+const ocrWahl=()=>!CAP?'eigen':(OCRMIT||(S.set.ocr==='eigen'?'eigen':'google'));
+const ocrName=m=>m==='google'?'Googles Texterkennung':'Kleinkrams eigener Texterkennung';
+/* die eigene darf in der App nicht endlos hängen: nach zwei Minuten wird sie beendet (dann liest die andere) */
+const ocrFrist=(pr,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>{try{TESS&&TESS.terminate()}catch(e){}TESS=null;rej(new Error('Texterkennung hat zu lange gebraucht'))},ms);pr.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
+/* Texterkennung mit Lage jeder Zeile: {text, lines:[{text,x,y,w,h,pts,block,conf}], width, height, mit:'google'|'eigen'} */
+async function ocrGoogle(im,onProg){onProg&&onProg('Lese den Text …',.5);const r=await nativeOCR(canvasOf(im,2600));const L=r.lines||[];const by={};L.forEach(l=>(by[l.block]=by[l.block]||[]).push(l.text));const tx=Object.keys(by).map(k=>by[k].join('\n')).join('\n');
+ /* findet sie nichts, steht nichts Lesbares auf dem Foto */
+ const da=!!tx.trim();return{text:da?tx:'',lines:da?L:[],width:r.width||0,height:r.height||0,leer:!da,mit:'google'}}
+async function ocrEigen(im,onProg){
  const cv=prepCanvas(im);
  /* leeres Blatt (keine dunklen Stellen): gar nicht erst lesen – sonst sucht die Texterkennung minutenlang im Papierkorn und „findet“ Buchstabensalat */
- if(bildLeer(cv))return{text:'',lines:[],width:cv.width,height:cv.height,leer:true};
+ if(bildLeer(cv))return{text:'',lines:[],width:cv.width,height:cv.height,leer:true,mit:'eigen'};
  await tessWorker(onProg);
  const r=await TESS.recognize(cv);if(!S.ocrReady){S.ocrReady=true;save()}
  /* Zeilen an großen Lücken teilen (Spalten, Tabellen) – so kommen sie auch vom Handy-Leser */
@@ -59,10 +65,16 @@ async function ocrFull(im,onProg){
   const mk=W=>{const x0=Math.min(...W.map(w=>w.bbox.x0)),y0=Math.min(...W.map(w=>w.bbox.y0)),x1=Math.max(...W.map(w=>w.bbox.x1)),y1=Math.max(...W.map(w=>w.bbox.y1));L.push({text:W.map(w=>w.text).join(' ').trim(),x:x0,y:y0,w:x1-x0,h:y1-y0,block:i,conf:Math.round(W.reduce((a,w)=>a+(w.confidence||0),0)/W.length)})};
   if(!ws.length){L.push({text:l.text.trim(),x:l.bbox.x0,y:l.bbox.y0,w:l.bbox.x1-l.bbox.x0,h:l.bbox.y1-l.bbox.y0,block:i,conf:Math.round(l.confidence||0)});return}
   let cur=[ws[0]];for(let k=1;k<ws.length;k++){const gap=ws[k].bbox.x0-ws[k-1].bbox.x1,hh=Math.max(ws[k].bbox.y1-ws[k].bbox.y0,ws[k-1].bbox.y1-ws[k-1].bbox.y0);if(gap>hh*2.2){mk(cur);cur=[ws[k]]}else cur.push(ws[k])}mk(cur)});
- return{text:(r.data&&r.data.text)||'',lines:L,width:cv.width,height:cv.height}}
+ return{text:(r.data&&r.data.text)||'',lines:L,width:cv.width,height:cv.height,mit:'eigen'}}
+async function ocrFull(im,onProg){if(!CAP)return ocrEigen(im,onProg);
+ const erst=ocrWahl(),lesen=m=>m==='google'?ocrGoogle(im,onProg):ocrFrist(ocrEigen(im,onProg),120000);
+ /* fällt die gewählte aus, liest die andere – das Scannen geht nie ganz verloren */
+ try{return await lesen(erst)}catch(e){const r=await lesen(erst==='google'?'eigen':'google');r.ersatz=true;return r}}
 async function ocr(im,onProg){return(await ocrFull(im,onProg)).text}
 /* mehrere Seiten zu einem Blatt zusammenlegen (Seite 2 unter Seite 1) */
 function ocrJoin(pages){if(pages.length===1)return pages[0];const W=pages[0].width||1;let yo=0,bo=0;const lines=[],tx=[];pages.forEach(p=>{const k=W/(p.width||W);(p.lines||[]).forEach(l=>lines.push(Object.assign({},l,{x:l.x*k,y:l.y*k+yo,w:l.w*k,h:l.h*k,block:(l.block||0)+bo,pts:l.pts?l.pts.map((v,i)=>i%2?v*k+yo:v*k):undefined})));yo+=(p.height||0)*k;bo+=1000;tx.push(p.text)});return{text:tx.join('\n'),lines,width:W,height:yo}}
+/* der letzte Scan: die aufbereiteten Seiten und das Vorschaubild dazu. Das Prüf-Fenster bietet „Zuschnitt ändern“ und „neu lesen“ nur an,
+   wenn es genau dieses Bild zeigt – sonst würde es das Foto eines früheren Scans noch einmal lesen. */
 let LASTSCAN=null;
 /* Zweites Lesen: Stand auf dem Blatt eine IBAN, die sich nicht bestätigen ließ, wird nur diese Stelle stark vergrößert noch einmal gelesen.
    Übernommen wird ausschließlich eine IBAN mit stimmender Prüfziffer. */
@@ -76,22 +88,27 @@ async function ibanNachlesen(d,pages,ims){if(d.iban||!d.ibanTry||!d.ibanTry.leng
    if(hit){d.iban=hit.iban;d.src.iban=[{x:t.x,y:t.y,w:t.w,h:t.h}];d.alts.iban=[hit.iban].concat((d.alts.iban||[]).filter(v=>v!==hit.iban));delete d.ibanRaw;d.ibanNote='Die IBAN war klein gedruckt und wurde beim zweiten, vergrößerten Lesen erkannt. Bitte kurz vergleichen';return d}}}catch(e){}}
  return d}
 async function scanFile(file,ready){const files=(Array.isArray(file)?file:[file]).filter(Boolean);if(!ready)toast(files.length>1?`Bereite ${files.length} Seiten auf …`:'Bereite das Foto auf …');const ims=ready||[];
- if(!ready)for(const f of files){try{ims.push(await prepDoc(f,{ask:true}))}catch(e){}}if(!ims.length){toast('Das Bild ließ sich nicht öffnen.');return}LASTSCAN={ims};
- const img=stackImg(ims,1400);let data={},how='',qr=null;
+ if(!ready)for(const f of files){try{ims.push(await prepDoc(f,{ask:true}))}catch(e){}}if(!ims.length){toast('Das Bild ließ sich nicht öffnen.');return}
+ const img=stackImg(ims,1400);LASTSCAN={ims,img};let data={},how='',qr=null;
  for(const im of ims){try{qr=await readPay(im)}catch(e){}if(qr)break}
  if(qr&&!CAP){data=qr;how='qr'}
- if(!how&&!qr){const tx=await readText(ims[0]);if(tx){data=parseInvoiceText(tx);how='text'}}
+ let gelesen=null;
  if(!how&&(CAP||navigator.onLine!==false||S.ocrReady)){let stop=false;
   sheet(`<h2>Lese die Rechnung …</h2><p class="muted" id="oM">Starte Texterkennung …</p><span class="bar" style="width:100%"><i id="oB" style="width:3%"></i></span><p class="small muted">${CAP||S.ocrReady?'Dauert ein paar Sekunden.':'Beim ersten Mal lädt Kleinkram seine Texterkennung nach (etwa 5 MB, von Kleinkram selbst, nicht von Dritten). Danach geht es auch offline. Das Foto bleibt auf deinem Gerät.'}</p><button class="btn ghost" id="oX">Überspringen und selbst eintippen</button>`,s=>s.querySelector('#oX').onclick=()=>{stop=true;closeSheet();invoiceSheet(qr||data,img,qr?'qr':'')});
   try{const pages=[];for(let i=0;i<ims.length;i++){pages.push(await ocrFull(ims[i],(msg,pr)=>{const m=$('#oM'),b=$('#oB');if(m)m.textContent=ims.length>1?`Seite ${i+1} von ${ims.length}: ${msg}`:msg;if(b)b.style.width=Math.max(3,Math.round((i+pr)/ims.length*100))+'%'}));if(stop)return}
-   const d2=parseInvoice(ocrJoin(pages));await ibanNachlesen(d2,pages,ims);
+   gelesen={ocrMit:pages[0].mit,ocrErsatz:pages.some(q=>q.ersatz)};const d2=parseInvoice(ocrJoin(pages));await ibanNachlesen(d2,pages,ims);
    if(qr){data=Object.assign({},d2,qr,{alts:{amount:[],iban:[]},src:{due:d2.src.due},amountSure:true});['payee','ref','bic'].forEach(k=>{if(!qr[k]&&d2[k])data[k]=d2[k]});how='qr'}
    else if(d2.iban||d2.amount||d2.payee){data=d2;how='ocr'}else if(d2.keinBeleg&&String(d2.raw||'').replace(/\s/g,'').length>30){data={raw:d2.raw,keinGrund:d2.keinGrund};how='keinbeleg'}else how='ocrfail'}catch(e){if(stop)return;if(qr){data=qr;how='qr'}else how='ocrerr'}
   closeSheet()}
  else if(qr){data=qr;how='qr'}
+ if(gelesen)Object.assign(data,gelesen);
  invoiceSheet(data,img,how==='ocrfail'||how==='ocrerr'||how==='keinbeleg'?'':how,undefined,how)}
 function pasteSheet(){sheet(`<h2>Rechnungstext einfügen</h2><p class="small muted">Öffne das Foto in Google Lens oder der Galerie, wähle „Text kopieren“ und füg ihn hier ein. Kleinkram sucht IBAN, Betrag, Rechnungsnummer und Frist heraus.</p><textarea class="inp" id="pT" style="min-height:180px" placeholder="Text hier einfügen" autofocus></textarea><button class="btn pri block" id="pGo">Auslesen</button>`,s=>s.querySelector('#pGo').onclick=()=>{const tx=val('pT');if(!tx){toast('Erst Text einfügen.');return}const d=parseInvoiceText(tx);closeSheet();invoiceSheet(d,null,'paste')})}
-function invoiceSheet(d,img,how,existing,why){const doc=existing||{};const v=(k,dd)=>esc(d[k]??doc[k]??dd??'');const y=new Date().getFullYear();
+function invoiceSheet(d,img,how,existing,why){const doc=existing||{};
+ /* nur in der App: mit der anderen Texterkennung noch einmal lesen (zum Vergleichen) */
+ const scan=!existing&&img&&LASTSCAN&&LASTSCAN.img===img&&LASTSCAN.ims.length?LASTSCAN:null;
+ const ocrAnd=CAP&&scan&&(d.ocrMit||why==='ocrfail'||why==='ocrerr')?((d.ocrMit||ocrWahl())==='google'?'eigen':'google'):'';const ocrBtn=ocrAnd?`<button class="btn sm" id="iOcr">Mit ${ocrName(ocrAnd)} neu lesen</button>`:'';
+const v=(k,dd)=>esc(d[k]??doc[k]??dd??'');const y=new Date().getFullYear();
  const alts=!existing&&d.alts||{amount:[],iban:[]};if(!existing&&(d.bezahlt||d.lastschrift||d.guthaben)&&d.paid===undefined)d.paid=true;
  const mahn=(d.mahnung&&!existing?'<span class="chip crit">Das ist eine Mahnung. Schnell zahlen.</span>':'')+(!existing&&d.lastschrift?'<span class="chip warn">Wird laut Rechnung abgebucht – nicht doppelt überweisen. „Schon bezahlt“ ist angehakt.</span>':!existing&&d.guthaben?'<span class="chip ok">Das ist ein Guthaben – es ist nichts zu überweisen.</span>':!existing&&d.bezahlt?'<span class="chip ok">Laut Rechnung schon bezahlt. „Schon bezahlt“ ist angehakt.</span>':'');
  const srcBox=k=>!existing&&img&&d.src&&d.src[k]&&d.src[k].length&&d.W?`<div class="src-wrap"><span class="small muted">So steht es auf dem Foto:</span><canvas class="src-crop" data-src="${k}" aria-label="Ausschnitt aus dem Foto"></canvas></div>`:'';
@@ -99,8 +116,8 @@ function invoiceSheet(d,img,how,existing,why){const doc=existing||{};const v=(k,
  const info=mahn+(how==='qr'?'<span class="chip ok">GiroCode auf der Rechnung erkannt</span>':how==='ocr'?'<span class="chip stamp">Text erkannt. Bitte jede Zahl prüfen.</span>':how==='text'||how==='paste'?'<span class="chip stamp">Aus dem Text gelesen. Bitte prüfen.</span>':existing?'':'<span class="chip warn">Kein Code gefunden</span>');
  sheet(`<h2>${existing?'Rechnung':'Rechnung prüfen'}</h2>${info}
  ${why==='keinbeleg'&&!existing?`<div class="giro-save"><p class="small">${d.keinGrund==='auszug'?'<b>Das ist ein Kontoauszug oder eine Gehaltsabrechnung, keine Rechnung.</b> Die IBAN darauf ist deine eigene. Kleinkram hat deshalb nichts ausgefüllt.':'<b>Das sieht nicht nach einer Rechnung aus.</b> Auf dem Foto steht Text, aber keine IBAN, kein Rechnungsbetrag und kein Zahl-Hinweis. Kleinkram hat deshalb nichts ausgefüllt, statt etwas zu raten.'}</p>${img?'<button class="btn sm" id="iAsDoc">Als Dokument ablegen</button>':''}</div>`:''}
- ${!how&&!existing&&why!=='keinbeleg'?`<p class="small muted">${why==='ocrerr'?(CAP?'Die Texterkennung ging gerade nicht.':'Die Texterkennung konnte nicht geladen werden. Im Browser braucht sie beim ersten Mal Internet.'):why==='ocrfail'?'Auf dem Foto war kaum Text zu erkennen. Tipp: gerade von oben, gutes Licht, ganze Seite.':'Kein Code gefunden.'} Trag die Daten ein oder <button class="btn sm" data-act="pasteInv">Text einfügen</button>. Das Foto wird trotzdem abgelegt.</p>`:''}
- ${img?`<img class="preview-img" src="${img}" alt="Foto der Rechnung">`:''}${!existing&&img&&LASTSCAN&&LASTSCAN.ims.length===1&&LASTSCAN.ims[0]._src&&typeof cropSheet==='function'?'<button class="btn sm ghost" id="iCrop">✂️ Zuschnitt ändern und neu lesen</button>':''}
+ ${!how&&!existing&&why!=='keinbeleg'?`<p class="small muted">${why==='ocrerr'?(CAP?'Die Texterkennung ging gerade nicht.':'Die Texterkennung konnte nicht geladen werden. Im Browser braucht sie beim ersten Mal Internet.'):why==='ocrfail'?'Auf dem Foto war kaum Text zu erkennen. Tipp: gerade von oben, gutes Licht, ganze Seite.':'Kein Code gefunden.'} Trag die Daten ein oder <button class="btn sm" data-act="pasteInv">Text einfügen</button>. Das Foto wird trotzdem abgelegt.</p>${d.raw?'':ocrBtn}`:''}
+ ${img?`<img class="preview-img" src="${img}" alt="Foto der Rechnung">`:''}${scan&&scan.ims.length===1&&typeof cropSheet==='function'?'<button class="btn sm ghost" id="iCrop">✂️ Zuschnitt ändern und neu lesen</button>':''}
  <label class="f">Empfänger<input class="inp" id="iP" value="${v('payee')}"></label>${srcBox('payee')}
  ${!existing&&d.payeeNote?`<p class="small muted">${esc(d.payeeNote)}.</p>`:''}
  <label class="f">IBAN <span id="iOk"></span><input class="inp mono" id="iI" value="${esc(fmtIban(d.iban||(!existing&&d.ibanRaw)||doc.iban||''))}" autocapitalize="characters" spellcheck="false"></label>${srcBox('iban')}
@@ -116,7 +133,7 @@ function invoiceSheet(d,img,how,existing,why){const doc=existing||{};const v=(k,
  <label class="switch"><span>Schon bezahlt</span><input type="checkbox" id="iPaid" ${(d.paid??doc.paid)?'checked':''}></label>
  <div class="row"><button class="btn grow" id="iQR">GiroCode zeigen</button><button class="btn pri grow" id="iS">${existing?'Speichern':'Ablegen'}</button></div>
  ${existing?`<button class="btn ghost danger" id="iDel">Löschen</button>`:''}
- ${d.raw?`<details><summary>Erkannter Text</summary><textarea class="inp mono" id="iRaw" readonly style="min-height:160px;font-size:.75rem">${esc(d.raw)}</textarea><button class="btn sm" id="iRawC">Text kopieren</button></details>`:''}
+ ${d.raw?`<details><summary>Erkannter Text</summary><textarea class="inp mono" id="iRaw" readonly style="min-height:160px;font-size:.75rem">${esc(d.raw)}</textarea><button class="btn sm" id="iRawC">Text kopieren</button>${CAP&&d.ocrMit?`<p class="small muted">Gelesen mit ${ocrName(d.ocrMit)}${d.ocrErsatz?' – die gewählte ging gerade nicht':''}.</p>`:''}${ocrBtn}</details>`:''}
  <p class="small muted">Kleinkram überweist nie selbst. Du prüfst und schickst in deiner Banking-App ab.</p>`,s=>{const rc=s.querySelector('#iRawC');rc&&(rc.onclick=()=>copy(d.raw,s.querySelector('#iRaw')));
  s.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{s.querySelector('#iA').value=b.dataset.am;d.amount=+b.dataset.am;d.amountSure=true;toast('Betrag übernommen')});
  s.querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{const i=s.querySelector('#iI');i.value=fmtIban(b.dataset.ib);i.oninput&&i.oninput()});
@@ -139,7 +156,8 @@ function invoiceSheet(d,img,how,existing,why){const doc=existing||{};const v=(k,
   save();sheetClose=null;closeSheet();if(isNew){pts(f.taxType!=='none'?10:5,f.taxType!=='none'?'Beleg für die Steuer abgelegt':'Rechnung abgelegt');UI.year=f.year}else toast('Gespeichert');render();return true};
  s.querySelector('#iS').onclick=()=>store(form());
  const ad=s.querySelector('#iAsDoc');ad&&(ad.onclick=()=>{sheetClose=null;closeSheet();newDocSheet({img,text:d.raw||''})});
- const cb=s.querySelector('#iCrop');cb&&(cb.onclick=async()=>{const o=LASTSCAN.ims[0];sheetClose=null;closeSheet();const r=await cropSheet(o._src,o._quad);if(!r){invoiceSheet(d,img,how,existing,why);return}
+ const ob=s.querySelector('#iOcr');ob&&(ob.onclick=async()=>{const ims=scan.ims;sheetClose=null;closeSheet();OCRMIT=ocrAnd;try{await scanFile(null,ims)}finally{OCRMIT=null}});
+ const cb=s.querySelector('#iCrop');cb&&(cb.onclick=async()=>{const o=scan.ims[0];sheetClose=null;closeSheet();const r=await cropSheet(o._src||o,o._quad);if(!r){invoiceSheet(d,img,how,existing,why);return}
   toast('Bereite das Bild auf …');await new Promise(z=>setTimeout(z,30));const cv=docFlat(r.im,r.quad);const n=await loadImgSrc(cv.toDataURL('image/jpeg',.9));n._gerade=true;n._src=r.im;n._quad=r.quad;scanFile(null,[n])});
  /* Neue Rechnung mit X/Wischen/Zurück geschlossen: nicht stillschweigend wegwerfen */
  if(!existing&&(img||d.iban||d.amount)){let cur=form();s.addEventListener('input',()=>{cur=form()});s.addEventListener('change',()=>{cur=form()});
@@ -172,7 +190,7 @@ function newDocSheet(pre){pre=pre||{};let img=pre.img||null,raw='',dls=[];const 
  s.querySelector('#dPGo').onclick=()=>analyse(val('dP'));
  if(pre.img||pre.text){const p=s.querySelector('#dI');if(img){p.src=img;p.hidden=false}if(pre.title)s.querySelector('#dT').value=pre.title;analyse(pre.text||'')}
  onPic(s,'dF',async f=>{let im;try{im=await prepDoc(f);img=canvasOf(im,1400).toDataURL('image/jpeg',.72);const p=s.querySelector('#dI');p.src=img;p.hidden=false}catch(er){toast('Bild ließ sich nicht öffnen.');return}
-  if(navigator.onLine===false&&!S.ocrReady)return;const o=s.querySelector('#dO');o.hidden=false;o.textContent='Lese den Brief und suche Fristen …';
+  if(!CAP&&navigator.onLine===false&&!S.ocrReady)return;const o=s.querySelector('#dO');o.hidden=false;o.textContent='Lese den Brief und suche Fristen …';
   try{const tx=await ocr(im,(m,pr)=>{o.textContent=`${m} ${Math.round(pr*100)} %`});o.hidden=true;analyse(tx)}catch(er){o.textContent='Texterkennung ging gerade nicht. Du kannst den Text auch einfügen.'}});
  s.querySelector('#dS').onclick=async()=>{const t=val('dT');if(!t){toast('Gib dem Dokument einen Titel.');return}const o={id:uid(),kind:'dokument',title:t,note:val('dN'),year:+val('dY')||y,taxType:val('dX'),date:today(),hasImg:!!img,raw};if(pre.galId)o.galId=pre.galId;S.docs.push(o);if(img)await IDB.put(o.id,img);
   const mk=dls.filter(d=>!d.off&&d.date);mk.forEach(d=>S.tasks.push({id:uid(),title:`${d.kind}: ${t}`,cat:'verwaltung',due:d.date,created:today(),postponed:0,started:false,done:null,cost:null,bundle:'',buddy:null,docRef:o.id,steps:suggestSteps(d.kind+' '+t)}));

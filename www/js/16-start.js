@@ -95,6 +95,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='setRemindMin'){S.set.remindMin=+t.value;save()}
  if(t.id==='setLock')lockToggle(t);
  if(t.id==='setScanner'){S.set.scanMit=t.checked?'google':'eigen';SCAN_OFF=false;save();toast(t.checked?'Google-Scanner an':'Kleinkram schneidet selbst zu')}
+ if(t.id==='setOcr'){S.set.ocr=t.checked?'eigen':'google';save();toast(t.checked?'Kleinkram liest jetzt selbst':'Googles Texterkennung liest')}
  if(t.id==='setAufb'){S.set.aufbereiten=t.checked;save();toast(t.checked?'Fotos werden aufbereitet':'Fotos bleiben, wie sie sind')}
  if(t.id==='setAutoBackup'){S.set.autoBackup=t.checked;save();if(t.checked)autoBackup();render()}
  if(t.dataset.set==='brief'||t.dataset.set==='remind'){if(t.checked&&CAP)CapP('LocalNotifications').requestPermissions().catch(()=>{});scheduleAll()}});

@@ -119,12 +119,19 @@ function plPrep(cv){/* farbige Druckschrift (orange/rot) dunkel machen: kleinste
  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
  for(let i=0;i<a.length;i+=4){const v=Math.min(a[i],a[i+1],a[i+2]);const w=Math.max(0,Math.min(255,(v-60)*255/140));a[i]=a[i+1]=a[i+2]=w}x.putImageData(d,0,0);return c}
 async function plRecognize(cv,onProg){
- if(CAP){try{onProg&&onProg('Lese den Plan …',.4);const r=await nativeOCR(cv);if(r&&r.lines&&r.lines.length)return r.lines}catch(e){}}
+ const google=async()=>{onProg&&onProg('Lese den Plan …',.4);const r=await nativeOCR(cv);return r&&r.lines||[]};
+ const eigen=async()=>{
  const T=await tessWorker(onProg);try{await T.setParameters({tessedit_pageseg_mode:'6'})}catch(e){}
  let r;try{r=await T.recognize(plPrep(cv),{},{text:true,blocks:true})}finally{try{await T.setParameters({tessedit_pageseg_mode:'3'})}catch(e){}}
  if(!S.ocrReady){S.ocrReady=true;save()}
  let lines=r.data.lines;if(!lines||!lines.length){lines=[];(r.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>lines.push(l))))}
- return lines.map(l=>({text:l.text,x:l.bbox.x0,y:l.bbox.y0,w:l.bbox.x1-l.bbox.x0,h:l.bbox.y1-l.bbox.y0}))}
+  return lines.map(l=>({text:l.text,x:l.bbox.x0,y:l.bbox.y0,w:l.bbox.x1-l.bbox.x0,h:l.bbox.y1-l.bbox.y0}))};
+ if(!CAP)return eigen();
+ /* in der App: erst die gewählte Texterkennung (Mehr → Allgemein); findet sie nichts oder fällt sie aus, liest die andere */
+ const erst=ocrWahl(),A=erst==='google'?google:()=>ocrFrist(eigen(),120000),B=erst==='google'?()=>ocrFrist(eigen(),120000):google;
+ let r=null,fehler=null;try{r=await A()}catch(e){fehler=e}if(r&&r.length)return r;
+ try{const r2=await B();if(r2&&r2.length)return r2}catch(e){if(!r)throw fehler||e}
+ return r||[]}
 
 /* ---------- Ablauf & Prüfansicht ---------- */
 const PLIN='<input type="file" id="planInput" accept="image/*" capture="environment" hidden><input type="file" id="planInputG" accept="image/*" hidden>';
