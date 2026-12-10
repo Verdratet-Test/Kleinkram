@@ -1,0 +1,21 @@
+# Prüfstand für das Rechnungs-Auslesen
+
+Eigene, erfundene Testbelege (keine echten Daten): Rechnungen mit Fallen, leere Seiten, Briefe, Kontoauszug, Kassenbon.
+Gehört nicht zur App – der Ordner wird weder in die APK noch in die Web-App gepackt.
+
+Aufruf immer in diesem Ordner:
+
+| Befehl | prüft | braucht |
+|---|---|---|
+| `node run.js - img` | Auslesen auf sauberen Seiten (gespeicherte Texterkennung) | nur Node |
+| `node run.js - e2e-foto` | Auslesen auf den „Handyfotos“ (gespeicherte Lesung aus dem Browser) | nur Node |
+| `node streng.js img e2e-foto` | Empfänger muss **genau** stimmen | nur Node |
+| `node iban-test.js` | IBAN-Sicherheit (Sätze, Wortsalat, Zahlendreher) | nur Node |
+| `node ocr.js [Kennung]` | Belege neu rendern und lesen → `img/` | Playwright, tesseract (deu) |
+| `python3 foto5.py <Kennungen>` | künstliche Handyfotos → `foto/` | OpenCV, numpy |
+| `node srv.js` + `node e2e.js foto jpg "" auto` | ganze Kette im Browser: Foto → Aufbereitung → Texterkennung → Auslesen | Playwright, vorher `npm run web:build` |
+| `node ui.js`, `node flow.js` | Oberfläche (GiroCode, Ablegen, Steuer, Verwerfen-Schutz), Ablauf mit Dateiauswahl | wie oben |
+| `node live.js <Kennungen>` | Gegenprobe an der Web-App bei Cloudflare | Playwright, Fotos in `foto/` |
+
+Regeln: Neue Belege kommen mit festem Soll in `docs.js` (neue Runde), **bevor** sie das erste Mal gelesen werden.
+Das Ergebnis des ersten Versuchs wird festgehalten. Der Empfänger zählt nur, wenn er genau stimmt.
