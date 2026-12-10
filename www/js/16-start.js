@@ -105,7 +105,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NAV.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#focusHost').innerHTML){if(UI.tab==='aufraeumen')CL.stAt=0;render();if(CAP)scheduleAll()}});
 
 /* ---------- Android: Zurück-Taste, Statusleiste ---------- */
-function onBack(){if($('#weckerScr'))return true;if(typeof clViewerOpen==='function'&&clViewerOpen()){clViewerClose();return true}if($('#sheetHost').innerHTML){closeSheet();return true}const fx=[...document.querySelectorAll('[data-f="close"]')].pop();if(fx){fx.click();return true}if(UI.tab==='aufraeumen'){go('ich');return true}if(UI.tab!=='heute'){go('heute');return true}return false}
+function onBack(){if($('#weckerScr'))return true;if(!$('#sheetHost').innerHTML&&typeof stBack==='function'&&stBack())return true;if(typeof clViewerOpen==='function'&&clViewerOpen()){clViewerClose();return true}if($('#sheetHost').innerHTML){closeSheet();return true}const fx=[...document.querySelectorAll('[data-f="close"]')].pop();if(fx){fx.click();return true}if(UI.tab==='aufraeumen'){go('ich');return true}if(UI.tab!=='heute'){go('heute');return true}return false}
 if(CAP){try{CapP('App').addListener('backButton',()=>{if(!onBack()){try{CapP('App').minimizeApp()}catch(e){}}})}catch(e){}
  const sb=()=>skinBars();
  sb();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sb)}catch(e){}}

@@ -18,7 +18,7 @@ function setupStart(again){let step=0;const old=!!(S.tasks.length||S.events.leng
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;S.set.mods[k]=!mod(k);b.classList.toggle('on',mod(k))});
   bindSkinPicker(el);
   const n=el.querySelector('#suN');n&&setTimeout(()=>n.focus(),100);
-  el.querySelector('#suF').onclick=()=>{if(n)S.name=n.value.trim();if(step<steps.length-1){step++;draw();return}S.set.setupDone=true;save();el.remove();render();scheduleAll()};
+  el.querySelector('#suF').onclick=()=>{if(n)S.name=n.value.trim();if(step<steps.length-1){step++;draw();return}S.set.setupDone=true;if(!again&&typeof startVorlage==='function'){S.start=startVorlage('voll');if(typeof neuAlleGesehen==='function')neuAlleGesehen()}save();el.remove();render();scheduleAll()};
   const b=el.querySelector('#suB');b&&(b.onclick=()=>{if(n)S.name=n.value.trim();step--;draw()})};
  draw()}
 

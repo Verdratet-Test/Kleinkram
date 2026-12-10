@@ -3,8 +3,10 @@
 /* ---------- Rendern ---------- */
 function render(){S.contracts=S.contracts||[];syncRecurring();syncContracts();syncHaus();syncWarranties();if(typeof syncAblauf==='function')syncAblauf();if(typeof syncGewerbe==='function')syncGewerbe();const v=$('#view');
  if(!navOk(UI.tab))UI.tab='heute';
- v.innerHTML=({heute:vHeute,kalender:vKalender,aufgaben:vAufgaben,ablage:vAblage,ich:()=>typeof vMehr==='function'?vMehr():'',aufraeumen:vAufraeumen,gewerbe:()=>typeof vGewerbe==='function'?vGewerbe():''}[UI.tab]||vHeute)();
- const NV=NAV.filter(n=>navOk(n[0]));$('#nav').style.gridTemplateColumns=`repeat(${NV.length},1fr)`;$('#nav').innerHTML=NV.map(([k,l,p])=>`<button class="${UI.tab===k?'on':''}" data-act="go" data-to="${k}" aria-current="${UI.tab===k?'page':'false'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join('');
+ /* Start = frei einrichtbare Startseite (31), Alles = Katalog (32); die alten Ansichten bleiben als Rückfall, falls dort etwas schiefgeht */
+ const start=()=>{if(typeof vStart!=='function')return vHeute();try{return vStart()}catch(e){try{console.error(e)}catch(x){}return vHeute()}};
+ v.innerHTML=({heute:start,kalender:vKalender,aufgaben:vAufgaben,ablage:vAblage,ich:()=>typeof vAlle==='function'?vAlle():typeof vMehr==='function'?vMehr():'',aufraeumen:vAufraeumen,gewerbe:()=>typeof vGewerbe==='function'?vGewerbe():''}[UI.tab]||vHeute)();
+ if(typeof stNav==='function')stNav();else{const NV=NAV.filter(n=>navOk(n[0]));$('#nav').style.gridTemplateColumns=`repeat(${NV.length},1fr)`;$('#nav').innerHTML=NV.map(([k,l,p])=>`<button class="${UI.tab===k?'on':''}" data-act="go" data-to="${k}" aria-current="${UI.tab===k?'page':'false'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join('')}
  v.querySelectorAll('img[data-img]').forEach(im=>IDB.get(im.dataset.img).then(src=>{if(src)im.src=src}));
 onPic(document,'scanInput',scanFile);if(typeof kopfBind==='function')kopfBind(document);}
 function go(tab){UI.tab=tab;try{history.replaceState(null,'','#'+tab)}catch(e){}render();window.scrollTo(0,0)}
