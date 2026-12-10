@@ -72,6 +72,16 @@ jobs:
           "$BT/apksigner" sign --ks key.jks --ks-pass "pass:$PASS" --ks-key-alias kleinkram --out Kleinkram.apk aligned.apk
           "$BT/apksigner" verify Kleinkram.apk
 
+      - name: Inhalt der APK prüfen (jede Datei der App muss drin sein)
+        run: |
+          # Der Android-Bau lässt manche Dateien weg oder benennt sie um (z. B. packt er .gz-Dateien aus). Das fällt sonst erst auf dem Handy auf.
+          (cd www && find . -type f -not -name '.*' | sed 's|^\./||' | sort) > soll.txt
+          unzip -Z1 Kleinkram.apk | grep '^assets/public/' | sed 's|^assets/public/||' | sort > ist.txt
+          fehlt="$(comm -23 soll.txt ist.txt)"
+          if [ -n "$fehlt" ]; then echo "::error::In der APK fehlen Dateien aus www"; echo "$fehlt"; exit 1; fi
+          unzip -p Kleinkram.apk assets/public/lib/tess/deu.traineddata | cmp - www/lib/tess/deu.traineddata || { echo "::error::Wörterbuch der Texterkennung ist in der APK verändert"; exit 1; }
+          echo "APK vollständig: $(wc -l < ist.txt) Dateien, eigene Texterkennung dabei"
+
       - name: Als Release veröffentlichen
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2

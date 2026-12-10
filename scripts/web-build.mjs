@@ -1,6 +1,7 @@
 // Bereitet die Web-App vor: kopiert die Bibliotheken aus node_modules nach www/lib.
 // Wird von GitHub Actions (APK) und von Cloudflare (Web-App, Build-Befehl) genutzt.
-import { mkdirSync, copyFileSync, existsSync, cpSync } from 'node:fs';
+import { mkdirSync, copyFileSync, existsSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 const libs = [
   ['node_modules/jsqr/dist/jsQR.js', 'www/lib/jsQR.js'],
   ['node_modules/qrcode-generator/qrcode.js', 'www/lib/qrcode.js'],
@@ -25,13 +26,21 @@ libs.push(
   ['node_modules/tesseract.js/dist/worker.min.js', 'www/lib/tess/worker.min.js'],
   ['node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'www/lib/tess/tesseract-core-simd-lstm.wasm.js'],
   ['node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js', 'www/lib/tess/tesseract-core-lstm.wasm.js'],
-  ['node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz', 'www/lib/tess/deu.traineddata.gz'],
 );
 mkdirSync('www/lib/fonts', { recursive: true });
 for (const [from, to] of libs) {
   if (!existsSync(from)) { console.error(`Fehlt: ${from} – erst „npm install“ ausführen.`); process.exit(1); }
   copyFileSync(from, to);
   console.log(`✓ ${to}`);
+}
+// Deutsches Wörterbuch der Texterkennung: entpackt ablegen. Der Android-Bau packt .gz-Dateien von selbst aus und
+// nennt sie um (aus deu.traineddata.gz wird deu.traineddata) – die App fände die .gz-Datei dann nicht. Entpackt ist es überall gleich.
+{
+  const gz = 'node_modules/@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz';
+  if (!existsSync(gz)) { console.error(`Fehlt: ${gz} – erst „npm install“ ausführen.`); process.exit(1); }
+  rmSync('www/lib/tess/deu.traineddata.gz', { force: true });
+  writeFileSync('www/lib/tess/deu.traineddata', gunzipSync(readFileSync(gz)));
+  console.log('✓ www/lib/tess/deu.traineddata (entpackt)');
 }
 for (const [from, to] of dirs) {
   if (!existsSync(from)) { console.error(`Fehlt: ${from} – erst „npm install“ ausführen.`); process.exit(1); }

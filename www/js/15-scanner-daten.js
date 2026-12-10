@@ -39,7 +39,7 @@ let TESSPROG=null;
 /* Eigene Texterkennung (Tesseract): liegt bei Kleinkram selbst unter lib/tess (Web-App und App) – nichts wird von fremden Servern geladen */
 async function tessWorker(onProg){TESSPROG=onProg||null;const base=new URL('lib/tess/',location.href).href;if(!window.Tesseract)await loadScript(base+'tesseract.min.js');
  const logger=m=>TESSPROG&&TESSPROG(OCRMSG[m.status]||'Arbeite …',m.progress||0);
- if(!TESS)TESS=await Tesseract.createWorker('deu',1,{logger,workerPath:base+'worker.min.js',corePath:base,langPath:base,gzip:true});
+ if(!TESS)TESS=await Tesseract.createWorker('deu',1,{logger,workerPath:base+'worker.min.js',corePath:base,langPath:base,gzip:false/* das Wörterbuch liegt entpackt bei (deu.traineddata) – Android packt .gz-Dateien beim Bau von selbst aus */});
  return TESS}
 /* Auf dem Handy: Texterkennung von Google (ML Kit) im Gerät, ohne Internet */
 async function nativeOCR(cv){const r=await CapP('Texterkennung').erkennen({image:cv.toDataURL('image/jpeg',.92).split(',')[1]});return r}

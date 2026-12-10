@@ -12,7 +12,7 @@ Kleinkram ist eine Web-App (HTML, CSS, JavaScript ohne Framework), die mit **Cap
 | `www/lib/` | Fremdbibliotheken und Schriften, werden beim Bau aus npm kopiert (nicht im Repo): Capacitor-Laufzeit, jsQR, qrcode, pdf.js, pdf-lib, `fonts/` (Manrope, Atkinson Hyperlegible, Familjen Grotesk, JetBrains Mono als woff2 – nichts wird mehr von Google Fonts geladen), `tess/` (Tesseract 5.1.1 mit deutschem Wörterbuch: Kleinkrams eigene Texterkennung, ~9 MB; in der Web-App und seit v1.43 auch in der APK) |
 | `native/` | Android-Teil: `KleinkramNativePlugin` (Kalender-Eintrag, Links öffnen), `AufraeumenPlugin` (Fotos/Dateien, Sortier-Analyse, App-Namen), `TexterkennungPlugin` (Google ML Kit, offline), `ScanPlugin` (Dokumentenscanner von Google, QR-Codes per ML Kit, OpenCV: Blatt gerade ziehen und Ort fürs Wecker-Foto wiedererkennen), `SperrePlugin` (App-Sperre per Fingerabdruck/Display-Sperre), `MainActivity`, `theme.py` (Statusleiste), `manifest.py` (Berechtigungen), `gradle.py` (zusätzliche Bibliotheken: ML Kit Text/Bildlabels/Gesichter, TensorFlow Lite, Biometrie), `modelle/` (Gesichtsmodell MobileFaceNet, BSD-3); das ImageNet-Modell (EfficientNet-Lite2) lädt der Bau von Google herunter |
 | `resources/android/` | App-Icons und Signaltöne (`raw/`) für Android |
-| `.github/workflows/app-bauen.yml` | Baut bei jedem Push APK + Web-App |
+| `.github/workflows/app-bauen.yml` | Baut bei jedem Push auf `main` die APK (signiert, als Release) und prüft, dass alle Dateien aus `www/` darin liegen. Die Web-App baut Cloudflare |
 
 ## Module (`www/js/`)
 | Datei | Aufgabe |
@@ -71,7 +71,8 @@ Für gemeinsame Bereiche (Partnerin, Mutter) mit Rechten pro Person: Raspberry P
 ## Web-App auf Cloudflare
 
 - `wrangler.jsonc`: Cloudflare Worker „kleinkram“, liefert nur die statischen Dateien aus `www/` aus (kein Server-Code, keine Datenbank).
-- `scripts/web-build.mjs` (`npm run web:build`): kopiert die Bibliotheken und Schriften nach `www/lib`. Wird auch vom APK-Bau benutzt (seit v1.43 mit Tesseract, damit die eigene Texterkennung auch in der App wählbar ist).
+- `scripts/web-build.mjs` (`npm run web:build`): kopiert die Bibliotheken und Schriften nach `www/lib`. Wird auch vom APK-Bau benutzt (seit v1.43 mit Tesseract, damit die eigene Texterkennung auch in der App wählbar ist). Das deutsche Wörterbuch wird dabei entpackt als `lib/tess/deu.traineddata` abgelegt (Tesseract mit `gzip:false`).
+- **Achtung Android-Bau:** Er packt `.gz`-Dateien aus `www/` von selbst aus und benennt sie um (aus `x.gz` wird `x`); versteckte Dateien und Ordner mit `_` am Anfang lässt er weg. Deshalb keine `.gz`-Dateien in `www/` ablegen. Der Bau prüft nach dem Signieren, dass jede Datei aus `www/` in der APK liegt (Schritt „Inhalt der APK prüfen“) – in v1.43 fehlte so das Wörterbuch, die eigene Texterkennung hätte in der App nie geladen.
 - `www/_headers`: Sicherheits-Header; `sw.js` und die Startseite werden nie lange zwischengespeichert, damit Updates sofort ankommen.
 - Einrichtung im Cloudflare-Dashboard: Workers & Pages → Anwendung erstellen → GitHub → Repo `Kleinkram`. Build-Befehl `npm install && npm run web:build`, Deploy-Befehl `npx wrangler deploy`. Danach baut Cloudflare bei jedem Push auf `main` neu.
 - Alle Daten bleiben im Browser (localStorage/IndexedDB). Cloudflare sieht keine Einträge.
