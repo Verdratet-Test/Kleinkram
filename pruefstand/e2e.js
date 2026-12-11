@@ -4,7 +4,7 @@ const dir=process.argv[2]||'foto',ext=process.argv[3]||'jpg',only=(process.argv[
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:860},serviceWorkers:'block'});const p=await ctx.newPage();const errs=[],ext3=[];p.on('pageerror',e=>errs.push(e.message));
  p.on('request',q=>{const u=q.url();if(!u.startsWith('http://localhost:8123')&&!u.startsWith('blob:')&&!u.startsWith('data:'))ext3.push(u)});
  await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
- await p.goto('http://localhost:8123/');await p.waitForTimeout(600);await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove()});
+ await p.goto('http://localhost:8123/');await p.waitForTimeout(600);await p.evaluate(require('./ohne-einfuehrung').OHNE);
  let ok=0,bad=0;const out=[];
  for(const d of D){if(only.length&&!only.includes(d.id))continue;const t0=Date.now();
   const r=await p.evaluate(async([u,quad,mode])=>{const bl=await (await fetch(u)).blob();const file=new File([bl],'x.jpg',{type:bl.type});const im0=await loadImg(file);const fd=docFind(im0);let im,wie=fd.sure?'erkannt':(fd.doc?'nur aufbereitet':'roh');

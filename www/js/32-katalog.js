@@ -19,7 +19,10 @@ function fnRow(f){const st=fnStand(f);
  return`<div class="fr${st.k==='aus'?' aus':''}">${fnTag(f,'fr-m',inner)}<button type="button" class="fr-i" data-act="fnCard" data-fn="${f.id}" aria-label="Was ist „${esc(f.t)}“?">${ic('help',21)}</button></div>`}
 function alleList(q){q=String(q||'').trim();
  if(q){const L=fnSuche(q);return L.length?`<div class="card fr-card">${L.map(fnRow).join('')}</div>`:`<div class="empty">Dazu finde ich keine Funktion. Versuch ein anderes Wort – oder halte es mit dem Plus einfach als Aufgabe fest.</div>`}
- return THEMEN.map(([th,name])=>{const L=FN.filter(f=>f.th===th&&fnDa(f));return L.length?`<section class="fr-sec"><h2 class="fr-h">${esc(name)}</h2><div class="card fr-card">${L.map(fnRow).join('')}</div></section>`:''}).join('')}
+ /* Einfache Ansicht: zuerst nur das Wichtigste, der Rest ist einen Tipp entfernt (die Suche findet immer alles) */
+ if(S.set.einfach&&!UI.alleAuf){const A=['neu','aufgaben','scan','kalender','kopf','routinen','einrichtung'].map(id=>FNI[id]).filter(f=>f&&fnDa(f)&&fnAn(f)),n=FN.filter(f=>fnDa(f)).length;
+  return`<section class="fr-sec"><h2 class="fr-h">Für den Anfang</h2><div class="card fr-card">${A.map(fnRow).join('')}</div></section><button type="button" class="btn block" data-act="alleAuf" style="margin-top:16px">Alle ${n} Funktionen zeigen</button><p class="small muted" style="text-align:center;margin-top:8px">Die Suche oben findet immer alles.</p>`}
+ return THEMEN.map(([th,name])=>{const L=FN.filter(f=>f.th===th&&fnDa(f));return L.length?`<section class="fr-sec"><h2 class="fr-h">${esc(name)}</h2><div class="card fr-card">${L.map(fnRow).join('')}</div></section>`:''}).join('')+(S.set.einfach?`<button type="button" class="btn block ghost" data-act="tempo" style="margin-top:16px">Einfache Ansicht ändern</button>`:'')}
 function vAlle(){const q=UI.fnQ||'';
  let h=head('Alle Funktionen',S.name?`Hallo ${esc(S.name)}`:'Alles, was Kleinkram kann');
  h+=tip('alle','Hier steht immer alles. Antippen öffnet, das <b>Fragezeichen</b> erklärt kurz, wofür es gut ist. Was du oft brauchst, legst du von dort auf die Startseite.');
@@ -37,6 +40,7 @@ function fnCard(id){const f=FNI[id];if(!f||!f.th)return;const st=fnStand(f),them
  sheet(`<div class="fc-head"><span class="fc-ic">${ic(f.ic,28)}</span><div class="grow"><div class="date-line">${esc(thema)}</div><h2>${esc(f.t)}</h2></div></div>
  <p>${esc(f.n)}</p>
  <div class="fc-bsp"><b>Zum Beispiel</b><span>${esc(f.b)}</span></div>
+ ${typeof einSchritte==='function'?einSchritte(f.id):''}
  <p class="small muted">${st.k==='aus'?`Gehört zu „${esc(M?M[2]:'')}“ – das ist gerade ausgeschaltet. Deine Daten dazu bleiben erhalten.`:st.k==='an'?`Schon in Benutzung: ${esc(st.t)}.`:'Noch nicht benutzt.'} Zu finden unter Alles → ${esc(thema)}${aufStart||wAuf?' und auf deiner Startseite':''}.</p>
  <div class="stack">${st.k==='aus'?`<button class="btn pri block" id="fcAn">${M?`„${esc(M[2])}“ einschalten`:'Einschalten'}</button>`:
   `${fnTag(f,'btn pri block',`${ic(f.ic,18)} Öffnen`,' id="fcGo"')}
@@ -57,7 +61,8 @@ function fnDockWahl(f){const D=stDock();sheet(`<h2>Die Leiste ist voll</h2><p cl
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act="fnCard"]');if(el)fnCard(el.dataset.fn)});
 
 /* ---------- Neu in dieser Version: einmal zeigen, wenn sich etwas Wichtiges geändert hat ---------- */
-const NEU=[{id:'start',t:'Neu: Deine Startseite gehört dir',p:['<b>Startseite einrichten:</b> Symbole und Widgets verschieben, entfernen oder neue holen – ganz unten auf „Startseite anpassen“ oder lang drücken. Deine bisherige Seite ist die Vorlage.','<b>„Mehr“ heißt jetzt „Alles“:</b> Dort steht jede Funktion, mit Suche und kurzer Erklärung.','<b>Dringend:</b> Was eine Frist hat und fällig ist, steht in einer Zeile ganz oben.','<b>Leiste unten:</b> Die mittleren Plätze belegst du selbst.'],go:['seEdit','Startseite anpassen']}];
+const NEU=[{id:'start',t:'Neu: Deine Startseite gehört dir',p:['<b>Startseite einrichten:</b> Symbole und Widgets verschieben, entfernen oder neue holen – ganz unten auf „Startseite anpassen“ oder lang drücken. Deine bisherige Seite ist die Vorlage.','<b>„Mehr“ heißt jetzt „Alles“:</b> Dort steht jede Funktion, mit Suche und kurzer Erklärung.','<b>Dringend:</b> Was eine Frist hat und fällig ist, steht in einer Zeile ganz oben.','<b>Leiste unten:</b> Die mittleren Plätze belegst du selbst.'],go:['seEdit','Startseite anpassen']},
+ {id:'tempo',t:'Neu: Einführung in deinem Tempo',p:['<b>Zwei Tempos:</b> Alles „in einem Rutsch“ einrichten – oder „jeden Tag ein bisschen“, mit höchstens einer kleinen Frage am Tag.','<b>Antippen statt eintippen:</b> Fristen, Verträge und Gewohnheiten wählst du aus Listen. Fehlt noch etwas, fragt Kleinkram später nach.','<b>Fragezeichen oben:</b> Es erklärt in jedem Bereich, was du dort tun kannst.','Bei dir ändert sich nichts von allein. Einschalten kannst du alles unter Alles → „Einführung & Tempo“.'],go:['tempo','Ansehen']}];
 const neuListe=n=>`<ul class="neu-l">${n.p.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 /* Einmal nach einem Update. Solange die App gesperrt ist, wartet der Hinweis; nachlesen lässt er sich unter Alles → „Was ist neu?“ */
 function neuZeigen(){if(!S.set.setupDone||document.getElementById('setupScr')||document.getElementById('weckerScr'))return;

@@ -14,7 +14,7 @@ const FOTO=path.join(__dirname,'foto','zwei-banken.jpg');
    await p.route('**/js/01-grundlagen.js',r=>{const s=fs.readFileSync(path.join(WWW,'js/01-grundlagen.js'),'utf8');const a=s.indexOf('const CAP=(()=>'),e=s.indexOf('\n',a);if(a<0)return r.abort();r.fulfill({body:s.slice(0,a)+'const CAP=window.__CAP;'+s.slice(e),contentType:'text/javascript'})});
    await p.addInitScript(z=>{window.__g=0;window.__zeilen=z;window.__CAP={Plugins:{Texterkennung:{erkennen:async()=>{window.__g++;if(window.__gAus)throw new Error('aus');return JSON.parse(JSON.stringify(window.__zeilen))}},Scan:{begradigen:async()=>({gefunden:false})}}}},GOOGLE)}
   if(opt.ohneEigene)await p.route('**/lib/tess/**',r=>r.abort());
-  await p.goto('http://localhost:8123/');await p.waitForTimeout(800);await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove();S.set.setupDone=true;save();UI.abl='belege';go('ablage')});return p};
+  await p.goto('http://localhost:8123/');await p.waitForTimeout(800);await p.evaluate(require('./ohne-einfuehrung').OHNE);await p.evaluate(()=>{UI.abl='belege';go('ablage')});return p};
  // liest das Testfoto mit ocrFull und gibt zurück, wer gelesen hat
  const lies=(p,vor)=>p.evaluate(async vor=>{if(vor)eval(vor);const bl=await(await fetch('/t/foto/zwei-banken.jpg')).blob();const im=await prepDoc(new File([bl],'x.jpg',{type:'image/jpeg'}));
    try{const r=await ocrFull(im);const d=parseInvoice(r);return{mit:r.mit,ersatz:!!r.ersatz,zeilen:r.lines.length,iban:d.iban||'',g:window.__g,tess:!!window.Tesseract}}catch(e){return{fehler:String(e&&e.message||e),g:window.__g}}},vor||'');

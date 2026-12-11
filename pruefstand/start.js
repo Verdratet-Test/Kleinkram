@@ -4,10 +4,10 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const BILDER=process.argv.includes('bilder');const B='http://localhost:8123';
 let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;console.log('✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,500):''))}};
 // Beispiel-Daten: ein Haushalt mit allem, damit jedes Widget etwas zu zeigen hat
-const {SEED}=require('./start-daten');
+const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung');
 (async()=>{const b=await chromium.launch();
  const seite=async(opt={})=>{const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',timezoneId:'Europe/Berlin',colorScheme:opt.dunkel?'dark':'light',hasTouch:!!opt.touch});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push('console: '+m.text())});
-  await p.goto(B+'/');await p.waitForTimeout(500);await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove()});if(opt.seed!==false)await p.evaluate(SEED);await p.waitForTimeout(150);return p};
+  await p.goto(B+'/');await p.waitForTimeout(500);await p.evaluate(OHNE);if(opt.seed!==false)await p.evaluate(SEED);await p.waitForTimeout(150);return p};
  const shot=async(p,n)=>{if(!BILDER)return;fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});await p.screenshot({path:path.join(__dirname,'shots',n+'.png'),fullPage:true})};
 
  // ---------- A) Startseite aus der Vorlage ----------
@@ -139,7 +139,8 @@ const {SEED}=require('./start-daten');
  T(r.start&&r.items.includes('eine')&&r.items.includes('routinen')&&!r.items.includes('miete')&&!r.setup,'Update bei einem bisherigen Nutzer: Startseite entsteht aus seinem „Heute“ (ohne Vermietung, die aus ist)',r.items);
  T(/Deine Startseite gehört dir/.test(r.neu)&&/Alles/.test(r.neu),'Einmaliger Hinweis „Neu: Deine Startseite gehört dir“');await shot(p,'09-neu');
  await p.click('#sheetHost [data-act="seEdit"]');T(await p.evaluate(()=>!!UI.edit&&!document.querySelector('#sheetHost').innerHTML),'Knopf im Hinweis führt direkt ins Anpassen');
- await p.reload();await p.waitForTimeout(1500);T(await p.evaluate(()=>!document.querySelector('#sheetHost').innerHTML),'Beim nächsten Start kommt der Hinweis nicht wieder');
+ await p.reload();await p.waitForTimeout(1500);T(/Einführung in deinem Tempo/.test(await p.evaluate(()=>document.querySelector('#sheetHost').textContent)),'Beim nächsten Start kommt der nächste Hinweis (Einführung in deinem Tempo) – immer nur einer');
+ await p.evaluate(()=>closeSheet());await p.reload();await p.waitForTimeout(1500);T(await p.evaluate(()=>!document.querySelector('#sheetHost').innerHTML),'Danach kommt keiner mehr');
  await p.evaluate(()=>{UI.edit=null;go('ich')});await p.click('.fr-m[data-fn="neues"]');T(await p.evaluate(()=>/Was ist neu\?/.test(document.querySelector('#sheetHost h2').textContent)&&/Startseite einrichten/.test(document.querySelector('#sheetHost').textContent)),'Zum Nachlesen: Alles → „Was ist neu?“ zeigt den Hinweis wieder');await p.evaluate(()=>closeSheet());
  // gesperrte App: der Hinweis wartet, bis entsperrt ist
  await p.evaluate(()=>{S.set.neu=[];save();const d=document.createElement('div');d.id='lockScr';document.body.appendChild(d);neuZeigen()});await p.waitForTimeout(300);

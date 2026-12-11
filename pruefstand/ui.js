@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;console.log('✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,400):''))}};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:860},serviceWorkers:'block',timezoneId:'Europe/Berlin'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.goto('http://localhost:8123/');await p.waitForTimeout(600);
- await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove();S.set.setupDone=true;save();go('ablage')});
+ await p.evaluate(require('./ohne-einfuehrung').OHNE);await p.evaluate(()=>{go('ablage')});
  const open=()=>p.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=420;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,300,420);g.fillStyle='#111';g.font='20px sans-serif';g.fillText('Rechnung 2026-1184',20,60);window.__img=c.toDataURL('image/jpeg',.8);
    invoiceSheet({payee:'Elektro Brenner GmbH',iban:'DE89370400440532013000',amount:487.9,ref:'RE 2026-1184',due:'2026-12-17',alts:{amount:[],iban:[]},src:{},raw:'Rechnung …'},window.__img,'ocr')});
  const sheetTitle=()=>p.evaluate(()=>{const h=document.querySelector('#sheetHost h2');return h?h.textContent:''});

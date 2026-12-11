@@ -713,3 +713,82 @@ body.st-edit .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .fc-bsp b{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--stamp)}
 .neu-l{margin:6px 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .neu-h{margin:16px 0 2px;font-size:1rem}
+
+/* ---------- Einführung in zwei Tempos, Frage des Tages, Erste Schritte (v1.46) ---------- */
+.in-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+/* „Weiter“ bleibt bei langen Listen immer sichtbar */
+#setupScr .su-foot{position:sticky;bottom:0;z-index:2;margin:0 -4px;padding:16px 4px 0;background:linear-gradient(to top,var(--bg) 72%,transparent);box-shadow:0 60px 0 0 var(--bg)}
+.in-top .su-dots{padding:0}
+.in-spaeter{border:0;background:none;color:var(--muted);font-weight:700;font-size:.86rem;padding:8px 2px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.in-hero{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--ga),var(--gb));box-shadow:var(--shadow)}
+.in-tempi{display:flex;flex-direction:column;gap:10px}
+.in-tempo{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:14px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.in-tempo .grow{display:flex;flex-direction:column;gap:4px;min-width:0}
+.in-tempo b{font-family:var(--f-display);font-size:1.08rem}
+.in-t-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;color:var(--stamp);background:var(--stamp-soft)}
+.in-tempo .su-ck{margin-top:10px}
+.in-tempo.on{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 6%,var(--paper))}
+.in-tempo.on .su-ck{background:var(--ga);border-color:var(--ga);color:#fff}
+.in-tempo.on .su-ck svg{opacity:1}
+.in-tempo.flach .btn{align-self:flex-start;margin-top:6px}
+.in-tempo.flach .switch{padding:6px 0 0}
+.in-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in-chip{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;text-align:left;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:.92rem;line-height:1.2}
+.in-chip .ic{flex:none;color:var(--muted)}
+.in-chip.on{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 8%,var(--paper))}
+.in-chip.on .ic{color:var(--stamp)}
+.su-ic .ic{color:var(--stamp)}
+.in-my-w{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 4px;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line)}
+.in-my{display:inline-flex;gap:8px;flex:1;min-width:0}
+.in-my .inp{min-height:42px;padding:6px 8px;min-width:0}
+.in-my-h{flex-basis:100%}
+.in-sum{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.in-sum li{position:relative;padding-left:28px}
+.in-sum li::before{content:"";position:absolute;left:4px;top:.32em;width:12px;height:7px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.in-angebot{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r);background:var(--stamp-soft);border:1px solid color-mix(in srgb,var(--stamp) 25%,transparent)}
+.in-angebot p{margin:0}
+.opt button{color:var(--ink)}
+.opt button.on{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 8%,var(--paper))}
+.w-fuss{position:sticky;bottom:0;z-index:2;padding-top:14px;background:linear-gradient(to top,var(--paper) 74%,transparent);box-shadow:0 60px 0 0 var(--paper)}
+.empty .btn{color:var(--ink)}
+/* Frage des Tages */
+.fq{padding:14px}
+.fq-k{display:flex;align-items:center;gap:6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--stamp);margin-bottom:6px}
+.fq-q{font-size:1.1rem;line-height:1.25}
+.fq p{margin:6px 0 0}
+.fq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fq-chips .chip-btn{min-height:38px;padding:7px 13px;font-size:.9rem}
+.fq .in-my{display:flex;margin-top:12px}
+.fq #fqName{margin-top:12px}
+.fq-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fq-b .btn{min-height:42px}
+.fq-skip{margin-left:auto;color:var(--muted)}
+.fq-ok{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.fq-ok>.ic{flex:none;color:var(--ok)}
+.fq-ok .grow{display:flex;flex-direction:column;min-width:0}
+/* Erste Schritte */
+.es{padding:4px 0}
+.es-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 8px}
+.es-h b{font-family:var(--f-display);font-size:1.05rem}
+.es-p{display:inline-flex;gap:4px}
+.es-p i{width:18px;height:6px;border-radius:6px;background:var(--line)}
+.es-p i.on{background:var(--ga)}
+.es-r{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink)}
+.es-r .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
+.es-r>svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.es-ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.es-ck svg{width:15px;height:15px}
+.es-r.ok .es-ck{background:var(--ga);border-color:var(--ga);color:#fff}
+.es-r.ok b{color:var(--muted);font-weight:600}
+.es-r.extra{background:var(--stamp-soft)}
+.es-fin{display:flex;align-items:center;gap:12px;padding:14px}
+.es-fin>.ic{flex:none;color:var(--stamp)}
+.es-fin .grow{display:flex;flex-direction:column;min-width:0}
+/* Erklärung: „So geht’s“ */
+.ein-s{margin:10px 0 14px}
+.ein-s>b{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--stamp)}
+.ein-s ol{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:7px}
+.ein-s li::marker{font-weight:700;color:var(--stamp)}
+/* Fragezeichen in der Kopfzeile */
+.h-hilfe{display:inline-grid;place-items:center;width:36px;height:36px;margin:-6px 0 -6px 4px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);vertical-align:middle}
+.h-hilfe:active{background:var(--stamp-soft)}

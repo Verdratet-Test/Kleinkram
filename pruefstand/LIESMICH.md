@@ -19,6 +19,9 @@ Aufruf immer in diesem Ordner (Playwright muss auffindbar sein, z. B. über `NOD
 | `node nativ.js` | Umschaltung der Texterkennung in einer nachgestellten App-Umgebung (Capacitor und Googles Texterkennung sind Attrappen, die eigene läuft echt): Wahl, Rückfall in beide Richtungen, Vergleichs-Knopf, Schalter | wie oben; ersetzt keinen Test auf dem Handy |
 | `node start.js [bilder]` | Startseite zum Einrichten, „Alle Funktionen“, Dringend-Zeile, Leiste unten: Vorlage, jedes Widget in jeder Größe (mit und ohne Daten), Anpassen (Größe, Pfeile, Ziehen, Seiten), Suche, Karten, Update bei bisherigen Nutzern, sechs Designs hell/dunkel. Mit `bilder` entstehen Bildschirmfotos in `shots/` | wie oben |
 | `node finger.js` | dasselbe mit echten Berührungen (Chrome-Protokoll): Tippen, lang drücken, Ziehen am Griff, Wischen zwischen Seiten, Scrollen | wie oben; ersetzt keinen Test auf dem Handy |
+| `node einfuehrung.js [bilder]` | Einführung in zwei Tempos: beide Wege von Anfang bis Ende, Abbruch und Wiederaufnahme, Frage des Tages (alle Antwortarten, ein Tag später, „Heute nicht“), Erste Schritte, Erklärung beim ersten Öffnen, Fragezeichen, „Einführung & Tempo“, halbe Einträge, Update bei bisherigen Nutzern, Schritt „Erinnerungen“ in der nachgestellten App. Die Uhr steht fest auf dem 10.3.2026 | wie oben |
 
 Regeln: Neue Belege kommen mit festem Soll in `docs.js` (neue Runde), **bevor** sie das erste Mal gelesen werden.
 Das Ergebnis des ersten Versuchs wird festgehalten. Der Empfänger zählt nur, wenn er genau stimmt.
+
+`ohne-einfuehrung.js` stellt eine Seite so, als wäre die Einführung längst erledigt (bisheriger Nutzer). Alle Prüfungen, die die Einführung nicht selbst prüfen, rufen das als Erstes auf.

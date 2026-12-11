@@ -81,4 +81,6 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='spCam'||t
 
 /* ---------- Start: Design anwenden, ggf. Einrichtung ---------- */
 applySkin();render();
-if(!S.set.setupDone)setTimeout(()=>setupStart(false),300);
+/* Erster Start: Die Einführung in zwei Tempos (33) startet am Ende von index.html, wenn alle Module geladen sind.
+   Das hier ist nur das Netz darunter, falls das nicht passiert ist; die alte Einrichtung oben bleibt als letzter Rückfall. */
+if(!S.set.setupDone)window.addEventListener('load',()=>setTimeout(()=>{if(S.set.setupDone||document.getElementById('setupScr'))return;if(typeof introBeginn==='function')introBeginn();else setupStart(false)},400));   /* erst wenn wirklich alles geladen ist */

@@ -56,7 +56,11 @@
 <script src="js/30-bild.js"></script>
 <script src="js/31-startseite.js"></script>
 <script src="js/32-katalog.js"></script>
-<script>render();setTimeout(function(){if(typeof neuZeigen==="function")neuZeigen()},900)</script>
+<script src="js/33-einfuehrung.js"></script>
+<script>render();
+/* Erster Start: Einführung in zwei Tempos (33). Hier, nach dem letzten Modul – so startet sie nie, bevor sie geladen ist. */
+if(!S.set.setupDone&&!document.getElementById("setupScr")){if(typeof introBeginn==="function")introBeginn();else if(typeof setupStart==="function")setupStart(false)}
+setTimeout(function(){if(typeof neuZeigen==="function")neuZeigen()},900)</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body>
 </html>

@@ -11,5 +11,5 @@ const SEED=()=>{const t=today(),T0=(title,o)=>Object.assign({id:uid(),title,cat:
  S.objects=[{id:'o1',name:'Gartenweg 12',type:'vermietet',miete:780,faellig:3,start:addMonths(t,-12),created:addMonths(t,-12),payments:{}}];
  S.wecker=[{id:'wk1',h:6,m:30,days:[1,2,3,4,5],on:true,name:'Aufstehen',task:'math',level:1,n:1,snooze:1,snoozeMin:5,sound:'kk'}];
  S.biz=S.biz||{};gw();S.biz.items=[{id:'g1',date:t,art:'ein',amount:1200,wer:'Digistore24',wofuer:'Auszahlung',kat:'verkauf',ausland:'nein',beleg:true},{id:'g2',date:t,art:'aus',amount:23.8,wer:'Hoster',wofuer:'Server',kat:'software',ausland:'nein',beleg:true}];
- S.pot.entries=[{d:t,eur:5,w:'Mahngebühr vermieden'}];S.inbox=[{id:'i1',t:'Geschenk für Mama',d:t}];S.start=null;S.set.dock=null;S.set.neu=['start'];UI.pg=0;UI.edit=null;save();render()};
+ S.pot.entries=[{d:t,eur:5,w:'Mahngebühr vermieden'}];S.inbox=[{id:'i1',t:'Geschenk für Mama',d:t}];S.start=null;S.set.dock=null;S.set.neu=NEU.map(x=>x.id);S.intro={alt:true};UI.pg=0;UI.edit=null;save();render()};
 module.exports={SEED};

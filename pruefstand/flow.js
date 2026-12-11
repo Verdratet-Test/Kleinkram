@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;console.log('✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,400):''))}};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:860},serviceWorkers:'block',timezoneId:'Europe/Berlin'});const p=await ctx.newPage();const errs=[],fremd=[];p.on('pageerror',e=>errs.push(e.message));
  p.on('request',q=>{const u=q.url();if(!u.startsWith('http://localhost:8123')&&!u.startsWith('blob:')&&!u.startsWith('data:'))fremd.push(u)});
- await p.goto('http://localhost:8123/');await p.waitForTimeout(600);await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove();S.set.setupDone=true;save();UI.abl='belege';go('ablage')});
+ await p.goto('http://localhost:8123/');await p.waitForTimeout(600);await p.evaluate(require('./ohne-einfuehrung').OHNE);await p.evaluate(()=>{UI.abl='belege';go('ablage')});
  const title=()=>p.evaluate(()=>{const h=document.querySelector('#sheetHost h2');return h?h.textContent:''});
  const waitSheet=async(t,ms=90000)=>{await p.waitForFunction(t=>{const h=document.querySelector('#sheetHost h2');return h&&h.textContent===t},t,{timeout:ms})};
  // A) sicher erkanntes Foto: läuft ohne Rückfrage durch

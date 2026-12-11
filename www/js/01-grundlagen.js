@@ -52,16 +52,11 @@ function skinBars(){try{const c=getComputedStyle(document.body).backgroundColor.
 
 /* ---------- Speicher (nur auf diesem Gerät) ---------- */
 const KEY='kleinkram-v1';
-function seed(){const t=today(),y=+t.slice(0,4);const r=(title,cat,every,next,lead,cost)=>({id:uid(),title,cat,every,next,lead,cost:cost||null,lastGen:null});
- return{v:1,name:'',points:0,log:[],events:[],
-  tasks:[],
-  recurring:[r('Winterreifen aufziehen','privat',12,`${y+1}-10-15`,21,{eur:60,note:'Bußgeld bei Glätte ohne Winterreifen'}),
-   r('Sommerreifen aufziehen','privat',12,`${y+1}-04-15`,21),
-   r('Stromzähler ablesen','verwaltung',12,`${y}-12-31`,10),
-   r('Steuererklärung {vorjahr} abgeben','verwaltung',12,`${y+1}-07-31`,120,{eur:25,note:'Verspätungszuschlag je Monat (mind.)'})],
-  routines:[{id:uid(),title:'Bett machen',pflicht:true,days:[]},{id:uid(),title:'10 Seiten lesen',pflicht:true,days:[]},{id:uid(),title:'10 Minuten aufräumen',pflicht:true,days:[]}],
-  allDone:[],bonusDays:[],active:[],pot:{entries:[],payouts:[],month:12},docs:[],tax:{},
-  set:{sound:true,haptic:true,freizeit:true,oneThing:false}};}
+/* Neue Nutzer starten leer: keine vorgegebenen Fristen und Routinen mehr – die Einführung (33) lässt antippen, was zutrifft.
+   Die Freizeit-Sperre ist für Neue aus und lässt sich unter Alles → Allgemein einschalten. */
+function seed(){return{v:1,name:'',points:0,log:[],events:[],tasks:[],recurring:[],routines:[],
+  allDone:[],bonusDays:[],active:[],pot:{entries:[],payouts:[],month:12},docs:[],tax:{},m2:1,m3:1,
+  set:{sound:true,haptic:true,freizeit:false,oneThing:false}};}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(!S||S.v!==1)S=seed();

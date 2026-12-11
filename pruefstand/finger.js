@@ -1,13 +1,13 @@
 /* Startseite mit dem Finger: Tippen, lang drücken, Ziehen am Griff, Wischen, Scrollen.
    Echte Berührungen über das Chrome-Protokoll (nicht Maus).  Aufruf: node finger.js   (Server: node srv.js) */
 const {chromium}=require('playwright');
-const {SEED}=require('./start-daten');
+const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung');
 let ok=0,bad=0;const T=(c,t,x)=>{if(c){ok++;console.log('✓ '+t)}else{bad++;console.log('✗ '+t+(x!==undefined?' → '+JSON.stringify(x):''))}};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',timezoneId:'Europe/Berlin',hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  const c=await ctx.newCDPSession(p);
  const ts=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:Math.round(x),y:Math.round(y)}]});
  const tap=async(x,y)=>{await ts('touchStart',x,y);await p.waitForTimeout(40);await ts('touchEnd')};
- await p.goto('http://localhost:8123/');await p.waitForTimeout(500);await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove()});await p.evaluate(SEED);await p.waitForTimeout(200);
+ await p.goto('http://localhost:8123/');await p.waitForTimeout(500);await p.evaluate(OHNE);await p.evaluate(SEED);await p.waitForTimeout(200);
  await p.evaluate(()=>{window.__ev=[];['click','contextmenu','pointercancel'].forEach(n=>document.addEventListener(n,e=>window.__ev.push(n),true));S.start.pages[0].items=[{k:'a',id:'neu'},{k:'a',id:'kopf'},{k:'a',id:'aufgaben'},{k:'a',id:'kalender'},{k:'w',id:'routinen',sz:'g'},{k:'w',id:'topf',sz:'b'},{k:'a',id:'wecker'}];S.start.pages.push({id:'p2',name:'Geld',items:[{k:'w',id:'zahlen',sz:'g'}]});S.set.tips={start:1};save();render();window.scrollTo(0,0)});await p.waitForTimeout(150);
  const mitte=sel=>p.evaluate(s=>{const e=document.querySelector(s).getBoundingClientRect();return{x:e.x+e.width/2,y:e.y+e.height/2,t:e.top,h:e.height,w:e.width,l:e.left}},sel);
  // 1) Tippen öffnet die Funktion

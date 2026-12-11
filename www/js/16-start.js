@@ -72,7 +72,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  case'setRem':remSheet();break;
  case'setGen':genSheet();break;
  case'setData':dataSheet();break;
- case'setup':setupStart(true);break;
+ case'setup':if(typeof tempoSheet==='function')tempoSheet();else setupStart(true);break;
  case'review':reviewSheet();break;
  case'clMediaPerm':AR().requestMedia().then(s=>{CL.st=Object.assign({},CL.st,s);render();if(s.media!=='granted')toast('Ohne Zugriff kann Kleinkram keine Fotos prüfen.')}).catch(e=>toast('Ging nicht: '+(e&&e.message||e)));break;
  case'clFilesPerm':AR().openFilesAccess().catch(e=>toast(e&&e.message||'Ging nicht'));break;
@@ -105,7 +105,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NAV.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#focusHost').innerHTML){if(UI.tab==='aufraeumen')CL.stAt=0;render();if(CAP)scheduleAll()}});
 
 /* ---------- Android: Zurück-Taste, Statusleiste ---------- */
-function onBack(){if($('#weckerScr'))return true;if(!$('#sheetHost').innerHTML&&typeof stBack==='function'&&stBack())return true;if(typeof clViewerOpen==='function'&&clViewerOpen()){clViewerClose();return true}if($('#sheetHost').innerHTML){closeSheet();return true}const fx=[...document.querySelectorAll('[data-f="close"]')].pop();if(fx){fx.click();return true}if(UI.tab==='aufraeumen'){go('ich');return true}if(UI.tab!=='heute'){go('heute');return true}return false}
+function onBack(){if($('#weckerScr'))return true;if($('#setupScr'))return typeof introBack==='function'&&introBack();if(!$('#sheetHost').innerHTML&&typeof stBack==='function'&&stBack())return true;if(typeof clViewerOpen==='function'&&clViewerOpen()){clViewerClose();return true}if($('#sheetHost').innerHTML){closeSheet();return true}const fx=[...document.querySelectorAll('[data-f="close"]')].pop();if(fx){fx.click();return true}if(UI.tab==='aufraeumen'){go('ich');return true}if(UI.tab!=='heute'){go('heute');return true}return false}
 if(CAP){try{CapP('App').addListener('backButton',()=>{if(!onBack()){try{CapP('App').minimizeApp()}catch(e){}}})}catch(e){}
  const sb=()=>skinBars();
  sb();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sb)}catch(e){}}
