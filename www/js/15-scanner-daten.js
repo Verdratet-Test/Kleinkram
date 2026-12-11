@@ -90,11 +90,13 @@ async function ibanNachlesen(d,pages,ims){if(d.iban||!d.ibanTry||!d.ibanTry.leng
 async function scanFile(file,ready){const files=(Array.isArray(file)?file:[file]).filter(Boolean);if(!ready)toast(files.length>1?`Bereite ${files.length} Seiten auf …`:'Bereite das Foto auf …');const ims=ready||[];
  if(!ready)for(const f of files){try{ims.push(await prepDoc(f,{ask:true}))}catch(e){}}if(!ims.length){toast('Das Bild ließ sich nicht öffnen.');return}
  const img=stackImg(ims,1400);LASTSCAN={ims,img};let data={},how='',qr=null;
+ /* kommt das Foto aus dem Papier-Stapel (34), wandert die Marke mit – auch durch „neu lesen“ und „Zuschnitt ändern“ */
+ const sid=(files[0]&&files[0]._stapel)||(ims[0]&&(ims[0]._stapel||(ims[0]._src&&ims[0]._src._stapel)))||null;if(sid)ims.forEach(i=>{i._stapel=sid;if(i._src)i._src._stapel=sid});const mark=x=>{if(sid&&x)x.stapelId=sid;return x};
  for(const im of ims){try{qr=await readPay(im)}catch(e){}if(qr)break}
  if(qr&&!CAP){data=qr;how='qr'}
  let gelesen=null;
  if(!how&&(CAP||navigator.onLine!==false||S.ocrReady)){let stop=false;
-  sheet(`<h2>Lese die Rechnung …</h2><p class="muted" id="oM">Starte Texterkennung …</p><span class="bar" style="width:100%"><i id="oB" style="width:3%"></i></span><p class="small muted">${CAP||S.ocrReady?'Dauert ein paar Sekunden.':'Beim ersten Mal lädt Kleinkram seine Texterkennung nach (etwa 5 MB, von Kleinkram selbst, nicht von Dritten). Danach geht es auch offline. Das Foto bleibt auf deinem Gerät.'}</p><button class="btn ghost" id="oX">Überspringen und selbst eintippen</button>`,s=>s.querySelector('#oX').onclick=()=>{stop=true;closeSheet();invoiceSheet(qr||data,img,qr?'qr':'')});
+  sheet(`<h2>Lese die Rechnung …</h2><p class="muted" id="oM">Starte Texterkennung …</p><span class="bar" style="width:100%"><i id="oB" style="width:3%"></i></span><p class="small muted">${CAP||S.ocrReady?'Dauert ein paar Sekunden.':'Beim ersten Mal lädt Kleinkram seine Texterkennung nach (etwa 5 MB, von Kleinkram selbst, nicht von Dritten). Danach geht es auch offline. Das Foto bleibt auf deinem Gerät.'}</p><button class="btn ghost" id="oX">Überspringen und selbst eintippen</button>`,s=>s.querySelector('#oX').onclick=()=>{stop=true;closeSheet();invoiceSheet(mark(qr||data),img,qr?'qr':'')});
   try{const pages=[];for(let i=0;i<ims.length;i++){pages.push(await ocrFull(ims[i],(msg,pr)=>{const m=$('#oM'),b=$('#oB');if(m)m.textContent=ims.length>1?`Seite ${i+1} von ${ims.length}: ${msg}`:msg;if(b)b.style.width=Math.max(3,Math.round((i+pr)/ims.length*100))+'%'}));if(stop)return}
    gelesen={ocrMit:pages[0].mit,ocrErsatz:pages.some(q=>q.ersatz)};const d2=parseInvoice(ocrJoin(pages));await ibanNachlesen(d2,pages,ims);
    if(qr){data=Object.assign({},d2,qr,{alts:{amount:[],iban:[]},src:{due:d2.src.due},amountSure:true});['payee','ref','bic'].forEach(k=>{if(!qr[k]&&d2[k])data[k]=d2[k]});how='qr'}
@@ -102,7 +104,7 @@ async function scanFile(file,ready){const files=(Array.isArray(file)?file:[file]
   closeSheet()}
  else if(qr){data=qr;how='qr'}
  if(gelesen)Object.assign(data,gelesen);
- invoiceSheet(data,img,how==='ocrfail'||how==='ocrerr'||how==='keinbeleg'?'':how,undefined,how)}
+ invoiceSheet(mark(data),img,how==='ocrfail'||how==='ocrerr'||how==='keinbeleg'?'':how,undefined,how)}
 function pasteSheet(){sheet(`<h2>Rechnungstext einfügen</h2><p class="small muted">Öffne das Foto in Google Lens oder der Galerie, wähle „Text kopieren“ und füg ihn hier ein. Kleinkram sucht IBAN, Betrag, Rechnungsnummer und Frist heraus.</p><textarea class="inp" id="pT" style="min-height:180px" placeholder="Text hier einfügen" autofocus></textarea><button class="btn pri block" id="pGo">Auslesen</button>`,s=>s.querySelector('#pGo').onclick=()=>{const tx=val('pT');if(!tx){toast('Erst Text einfügen.');return}const d=parseInvoiceText(tx);closeSheet();invoiceSheet(d,null,'paste')})}
 function invoiceSheet(d,img,how,existing,why){const doc=existing||{};
  /* nur in der App: mit der anderen Texterkennung noch einmal lesen (zum Vergleichen) */
@@ -153,9 +155,11 @@ const v=(k,dd)=>esc(d[k]??doc[k]??dd??'');const y=new Date().getFullYear();
   let task=S.tasks.find(x=>x.docId===o.id);
   if(!f.paid){if(!task){task={id:uid(),title:`${d.mahnung?'Mahnung: ':''}${f.payee||'Rechnung'} bezahlen`,cat:'verwaltung',due:f.due||null,created:today(),postponed:0,started:false,done:null,steps:[{t:'Banking-App öffnen',done:false},{t:'GiroCode scannen oder IBAN kopieren',done:false},{t:'Prüfen und selbst absenden',done:false}],cost:f.fee?{eur:f.fee,note:'Mahngebühr'}:null,bundle:'',buddy:null,docId:o.id};S.tasks.push(task)}else{task.due=f.due||task.due;task.cost=f.fee?{eur:f.fee,note:'Mahngebühr'}:null}}
   else if(task&&!task.done){task.done=today()}
-  save();sheetClose=null;closeSheet();if(isNew){pts(f.taxType!=='none'?10:5,f.taxType!=='none'?'Beleg für die Steuer abgelegt':'Rechnung abgelegt');UI.year=f.year}else toast('Gespeichert');render();return true};
+  save();sheetClose=null;closeSheet();if(isNew){pts(f.taxType!=='none'?10:5,f.taxType!=='none'?'Beleg für die Steuer abgelegt':'Rechnung abgelegt');UI.year=f.year}else toast('Gespeichert');render();
+  if(isNew&&typeof nachAblage==='function')nachAblage('rechnung',o,d.stapelId);   /* Stapel-Blatt abhaken, Vorschläge (34) */
+  return true};
  s.querySelector('#iS').onclick=()=>store(form());
- const ad=s.querySelector('#iAsDoc');ad&&(ad.onclick=()=>{sheetClose=null;closeSheet();newDocSheet({img,text:d.raw||''})});
+ const ad=s.querySelector('#iAsDoc');ad&&(ad.onclick=()=>{sheetClose=null;closeSheet();newDocSheet({img,text:d.raw||'',stapelId:d.stapelId})});
  const ob=s.querySelector('#iOcr');ob&&(ob.onclick=async()=>{const ims=scan.ims;sheetClose=null;closeSheet();OCRMIT=ocrAnd;try{await scanFile(null,ims)}finally{OCRMIT=null}});
  const cb=s.querySelector('#iCrop');cb&&(cb.onclick=async()=>{const o=scan.ims[0];sheetClose=null;closeSheet();const r=await cropSheet(o._src||o,o._quad);if(!r){invoiceSheet(d,img,how,existing,why);return}
   toast('Bereite das Bild auf …');await new Promise(z=>setTimeout(z,30));const cv=docFlat(r.im,r.quad);const n=await loadImgSrc(cv.toDataURL('image/jpeg',.9));n._gerade=true;n._src=r.im;n._quad=r.quad;scanFile(null,[n])});
@@ -194,12 +198,13 @@ function newDocSheet(pre){pre=pre||{};let img=pre.img||null,raw='',dls=[];const 
   try{const tx=await ocr(im,(m,pr)=>{o.textContent=`${m} ${Math.round(pr*100)} %`});o.hidden=true;analyse(tx)}catch(er){o.textContent='Texterkennung ging gerade nicht. Du kannst den Text auch einfügen.'}});
  s.querySelector('#dS').onclick=async()=>{const t=val('dT');if(!t){toast('Gib dem Dokument einen Titel.');return}const o={id:uid(),kind:'dokument',title:t,note:val('dN'),year:+val('dY')||y,taxType:val('dX'),date:today(),hasImg:!!img,raw};if(pre.galId)o.galId=pre.galId;S.docs.push(o);if(img)await IDB.put(o.id,img);
   const mk=dls.filter(d=>!d.off&&d.date);mk.forEach(d=>S.tasks.push({id:uid(),title:`${d.kind}: ${t}`,cat:'verwaltung',due:d.date,created:today(),postponed:0,started:false,done:null,cost:null,bundle:'',buddy:null,docRef:o.id,steps:suggestSteps(d.kind+' '+t)}));
-  save();closeSheet();UI.year=o.year;pts(5,'Dokument abgelegt');if(mk.length)setTimeout(()=>toast(`${mk.length} Frist${mk.length>1?'en':''} als Aufgabe angelegt`),900);render()}})}
+  save();closeSheet();UI.year=o.year;pts(5,'Dokument abgelegt');if(mk.length)setTimeout(()=>toast(`${mk.length} Frist${mk.length>1?'en':''} als Aufgabe angelegt`),900);render();
+  if(typeof nachAblage==='function')nachAblage('dokument',o,pre.stapelId)}})}
 
 /* ---------- Spar-Topf & Daten ---------- */
 function potAddSheet(){sheet(`<h2>In den Spar-Topf</h2><p class="small muted">Kosten, die du durch Pünktlichkeit vermieden hast.</p><div class="grid2"><label class="f">Betrag (€)<input class="inp" type="number" step="0.01" inputmode="decimal" id="pA" autofocus></label><label class="f">Wofür?<input class="inp" id="pW" placeholder="z. B. Skonto genutzt"></label></div><button class="btn pri block" id="pS">Hinzufügen</button>`,s=>s.querySelector('#pS').onclick=()=>{const a=+val('pA');if(!(a>0)){toast('Betrag fehlt.');return}S.pot.entries.push({id:uid(),d:today(),eur:a,w:val('pW')||'Selbst eingetragen'});save();closeSheet();render();toast(`${eur(a)} im Topf`)})}
 function payoutSheet(){const p=potNow();confirmSheet('Auszahlen',`${eur(p)} gehören dir. Nimm sie dir wirklich und gönn dir was. Der Topf startet danach bei null.`,'Ausgezahlt',()=>{S.pot.payouts.push({d:today(),eur:p});save();stamp('Gegönnt');render()})}
-async function fullBackup(){const imgs={};const keys=[...S.docs.filter(d=>d.hasImg).map(d=>d.id),...(S.warranties||[]).filter(w=>w.hasImg).map(w=>'w-'+w.id),...(S.wOrte||[]).filter(o=>o.v===2).flatMap(o=>[`ort-${o.id}-0`,`ort-${o.id}-1`]),...(S.biz?[...(S.biz.items||[]),...(S.biz.trash||[])].filter(x=>x.file).map(x=>'gw-'+x.id):[]),...(S.pdfs||[]).map(x=>'pdf-'+x.id),...(S.pdfSigs||[]).map(x=>'pdfsig-'+x.id)];for(const k of keys){const v=await IDB.get(k);if(v)imgs[k]=v}return JSON.stringify(Object.assign({},S,{_imgs:imgs}))}
+async function fullBackup(){const imgs={};const keys=[...S.docs.filter(d=>d.hasImg).map(d=>d.id),...(S.warranties||[]).filter(w=>w.hasImg).map(w=>'w-'+w.id),...(S.wOrte||[]).filter(o=>o.v===2).flatMap(o=>[`ort-${o.id}-0`,`ort-${o.id}-1`]),...(S.biz?[...(S.biz.items||[]),...(S.biz.trash||[])].filter(x=>x.file).map(x=>'gw-'+x.id):[]),...(S.pdfs||[]).map(x=>'pdf-'+x.id),...(S.pdfSigs||[]).map(x=>'pdfsig-'+x.id),...(S.stapel||[]).map(x=>'st-'+x.id)];for(const k of keys){const v=await IDB.get(k);if(v)imgs[k]=v}return JSON.stringify(Object.assign({},S,{_imgs:imgs}))}
 function applyBackup(txt,keepBiz){const o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.tasks))throw 0;const imgs=o._imgs||{};delete o._imgs;const cur=S.biz;S=o;
  if(keepBiz&&cur&&typeof gwMergeBiz==='function'){const back=S.biz;S.biz=JSON.parse(JSON.stringify(cur));if(back)gwMergeBiz(gw(),back)}
  Object.entries(imgs).forEach(([k,v])=>IDB.put(k,v));save();render()}

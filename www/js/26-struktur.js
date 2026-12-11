@@ -62,21 +62,24 @@ function vMehr(){const L=level();const nx=typeof wNextAll==='function'?wNextAll(
 function plusTiles(){return`<div class="plus-or"><span>oder</span></div><div class="plus-tiles">
  <label class="ptile" for="spCam"><span>📷</span><b>Foto</b><small>Rechnung, Brief, Dienstplan</small></label><label class="ptile" for="spGal"><span>🖼️</span><b>Aus Galerie</b><small>wird automatisch erkannt</small></label>
  <button class="ptile" data-act="kopf"><span>🧠</span><b>Kopf leeren</b><small>mehrere Gedanken</small></button>
+ ${mod('papier')&&typeof stapelSheet==='function'?'<button class="ptile" data-act="stapel"><span>🗂️</span><b>Papier-Stapel</b><small>viele Blätter, später sortieren</small></button>':''}
  ${mod('gewerbe')?'<button class="ptile" data-act="gwPlus"><span>💼</span><b>Gewerbe-Beleg</b><small>Einnahme oder Ausgabe</small></button>':''}
  ${mod('papier')?'<button class="ptile" data-act="pdfOpen"><span>✍️</span><b>PDF</b><small>ausfüllen & unterschreiben</small></button>':''}
  ${mod('papier')?'<button class="ptile" data-act="brief"><span>✉️</span><b>Brief</b><small>Kündigung & Co.</small></button>':''}
  ${mod('wecker')?'<button class="ptile" data-act="wecker"><span>⏰</span><b>Wecker</b><small>mit Aufgabe</small></button>':''}
  </div><input type="file" id="spCam" accept="image/*" capture="environment" hidden><input type="file" id="spGal" accept="image/*" hidden>`}
-async function smartPhoto(file){let im;try{im=await prepDoc(file)}catch(e){toast('Das Bild ließ sich nicht öffnen.');return}const img=canvasOf(im,1400).toDataURL('image/jpeg',.72);let stop=false;LASTSCAN={ims:[im],img};
+async function smartPhoto(file){let im;try{im=await prepDoc(file,file._stapel?{ask:true}:undefined)}catch(e){toast('Das Bild ließ sich nicht öffnen.');return}   /* Blatt aus dem Papier-Stapel: wird es nicht sicher erkannt, fragt Kleinkram nach den Ecken – wie beim Rechnung-Scannen */
+ if(!im){toast('Das Bild ließ sich nicht öffnen.');return}const img=canvasOf(im,1400).toDataURL('image/jpeg',.72);let stop=false;LASTSCAN={ims:[im],img};
+ const sid=file._stapel||null;if(sid){im._stapel=sid;if(im._src)im._src._stapel=sid}const mark=x=>{if(sid&&x)x.stapelId=sid;return x};   /* Foto aus dem Papier-Stapel (34) */
  sheet(`<h2>Schaue mir das Foto an …</h2><p class="muted" id="oM">Erkenne, was es ist …</p><span class="bar" style="width:100%"><i id="oB" style="width:8%"></i></span><button class="btn ghost" id="oX">Abbrechen</button>`,s=>s.querySelector('#oX').onclick=()=>{stop=true;closeSheet()});
- let qr=null;try{qr=await readPay(im)}catch(e){}if(qr&&!CAP&&!stop){closeSheet();invoiceSheet(qr,img,'qr');return}
+ let qr=null;try{qr=await readPay(im)}catch(e){}if(qr&&!CAP&&!stop){closeSheet();invoiceSheet(mark(qr),img,'qr');return}
  let res={text:'',lines:[]};try{res=await ocrFull(im,(msg,pr)=>{const m=$('#oM'),b=$('#oB');if(m)m.textContent=msg;if(b)b.style.width=Math.max(8,Math.round(pr*100))+'%'})}catch(e){}
  if(stop)return;closeSheet();const text=res.text||'';const inv=parseInvoice(res.lines&&res.lines.length?res:{text});if(res.mit){inv.ocrMit=res.mit;inv.ocrErsatz=!!res.ersatz}
- if(qr){invoiceSheet(Object.assign({},inv,qr,{alts:{amount:[],iban:[]},src:{due:inv.src.due},amountSure:true}),img,'qr');return}
+ if(qr){invoiceSheet(mark(Object.assign({},inv,qr,{alts:{amount:[],iban:[]},src:{due:inv.src.due},amountSure:true})),img,'qr');return}
  const L=text.split('\n');const dated=typeof plDates==='function'?L.filter(l=>plDates(l).length).length:0;
  if(dated>=5&&!inv.iban){toast('Sieht aus wie ein Plan – suche deine Zeilen');planScan(file);return}
- if(inv.iban||(inv.amount&&/rechnung|mahnung|zahlungserinnerung|zu zahlen|betrag/i.test(text))){invoiceSheet(inv,img,'ocr');return}
- newDocSheet({img,text,title:text.trim()?guessDocTitle(text):''});if(!text.trim())toast('Kein Text erkannt – als Dokument ablegen?')}
+ if(inv.iban||(inv.amount&&/rechnung|mahnung|zahlungserinnerung|zu zahlen|betrag/i.test(text))){invoiceSheet(mark(inv),img,'ocr');return}
+ newDocSheet({img,text,title:text.trim()?guessDocTitle(text):'',stapelId:sid});if(!text.trim())toast('Kein Text erkannt – als Dokument ablegen?')}
 document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='spCam'||t.id==='spGal')){const f=t.files[0];t.value='';if(f){closeSheet();smartPhoto(f)}}});
 
 /* ---------- Start: Design anwenden, ggf. Einrichtung ---------- */

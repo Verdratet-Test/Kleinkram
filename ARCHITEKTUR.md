@@ -7,7 +7,7 @@ Kleinkram ist eine Web-App (HTML, CSS, JavaScript ohne Framework), die mit **Cap
 |---|---|
 | `www/index.html` | Grundgerüst: Kopf, Navigation, Platzhalter, lädt CSS und Module |
 | `www/css/app.css` | Gestaltung. Alle Farben als Tokens in `:root`, Dunkelmodus über `prefers-color-scheme`. Sechs Designs über `data-skin` am `<html>` (Frisch, Klassik, Wald, Sonne, Ozean, Nacht), jedes hell und dunkel; Hell/Dunkel/Automatisch über `data-theme`. Alle Designs außer „Klassik“ bekommen den frischen Look (Verlaufskarte, schwebende Leiste, runde Ecken) |
-| `www/js/*.js` | Die App in 33 Modulen (siehe unten), werden in Nummern-Reihenfolge geladen |
+| `www/js/*.js` | Die App in 34 Modulen (siehe unten), werden in Nummern-Reihenfolge geladen |
 | `www/sounds/` | Signaltöne zum Vorhören in der App |
 | `www/lib/` | Fremdbibliotheken und Schriften, werden beim Bau aus npm kopiert (nicht im Repo): Capacitor-Laufzeit, jsQR, qrcode, pdf.js, pdf-lib, `fonts/` (Manrope, Atkinson Hyperlegible, Familjen Grotesk, JetBrains Mono als woff2 – nichts wird mehr von Google Fonts geladen), `tess/` (Tesseract 5.1.1 mit deutschem Wörterbuch: Kleinkrams eigene Texterkennung, ~9 MB; in der Web-App und seit v1.43 auch in der APK) |
 | `native/` | Android-Teil: `KleinkramNativePlugin` (Kalender-Eintrag, Links öffnen), `AufraeumenPlugin` (Fotos/Dateien, Sortier-Analyse, App-Namen), `TexterkennungPlugin` (Google ML Kit, offline), `ScanPlugin` (Dokumentenscanner von Google, QR-Codes per ML Kit, OpenCV: Blatt gerade ziehen und Ort fürs Wecker-Foto wiedererkennen), `SperrePlugin` (App-Sperre per Fingerabdruck/Display-Sperre), `MainActivity`, `theme.py` (Statusleiste), `manifest.py` (Berechtigungen), `gradle.py` (zusätzliche Bibliotheken: ML Kit Text/Bildlabels/Gesichter, TensorFlow Lite, Biometrie), `modelle/` (Gesichtsmodell MobileFaceNet, BSD-3); das ImageNet-Modell (EfficientNet-Lite2) lädt der Bau von Google herunter |
@@ -50,6 +50,7 @@ Kleinkram ist eine Web-App (HTML, CSS, JavaScript ohne Framework), die mit **Cap
 | `31-startseite.js` | Startseite zum Einrichten (ersetzt „Heute“): Verzeichnis aller Funktionen (`FN`, mit Thema, Nutzen-Satz, Beispiel, Suchwörtern, Stand) und aller Widgets (`WG`, je Größe `k`/`b`/`g`), Aufbau in `S.start` (Seiten mit Symbolen und Widgets), Vorlagen (`startVorlage`), Dringend-Zeile (`dringendList`), Anpassen-Modus (antippen, Größe, Pfeile, Ziehen am Griff, lang drücken, Seiten), Leiste unten mit bis zu drei Favoriten (`S.set.dock`) |
 | `32-katalog.js` | „Alle Funktionen“ (ersetzt „Mehr“): Liste nach Themen, Suche mit Alltagswörtern (`fnSuche`), Karte je Funktion (`fnCard`: Nutzen, Beispiel, Stand, Öffnen, auf die Startseite, in die Leiste, ein-/ausschalten), Hinweis „Neu in dieser Version“ (`NEU`, `S.set.neu`) und „Was ist neu?“ |
 | `33-einfuehrung.js` | Einführung in zwei Tempos (`introStart`): „In einem Rutsch“ (Leben → Fristen → Verträge → Gewohnheiten → Erinnerungen → Design) und „Jeden Tag ein bisschen“ (eine Sache, einfache Startseite); Listen zum Antippen (`LEBEN`, `FRISTEN`, `VERTR`, `ROUT`, `wahlSheet`); Abbruch und Wiederaufnahme (`introWieder`, `sanftAngebot`); Widgets „Frage des Tages“ (`FRAGEN`, `frageHtml`) und „Erste Schritte“ (`schritteListe`); Erklärung beim ersten Öffnen (`EIN`, `introErst`); Fragezeichen in der Kopfzeile (`hilfeId`); Fenster „Einführung & Tempo“ (`tempoSheet`) |
+| `34-stapel.js` | Papier-Stapel: viele Blätter erst nur abfotografieren (`stapelDazu`, `S.stapel`, Fotos unter `st-<id>` im Bildspeicher), später Blatt für Blatt (`stapelBlatt`: lesen lassen, Kaufbeleg, nur aufheben, später, weg), Tagesgrenze im langsamen Tempo, Widget „Papier-Stapel“ (`WG.eingang`). Dazu die Vorschläge nach dem Ablegen einer Rechnung (`nachAblage`, `vertragTipp`, `garantieTipp`) |
 
 Alle Module teilen sich einen globalen Zustand `S` (wird in `localStorage` unter `kleinkram-v1` gespeichert) und den Oberflächen-Zustand `UI`. Neue Funktionen bekommen ein eigenes Modul vor `13-erinnerungen.js` und werden in `index.html` und `sw.js` eingetragen. Dazu gehört ein Eintrag in `FN` (siehe unten), sonst findet sie niemand.
 
@@ -70,6 +71,14 @@ Alle Module teilen sich einen globalen Zustand `S` (wird in `localStorage` unter
 - **Erklärung beim ersten Öffnen:** Eintrag in `EIN` (zwei bis vier Schritte `s`, optional `los:[Knopftext, erste echte Eingabe]`). Dieselben Schritte zeigt die Karte hinter dem Fragezeichen. `hilfeId()` ordnet einer Ansicht ihre Funktion zu.
 - Die Einführung legt nichts an, was nicht angetippt wurde, und ersetzt eine selbst eingerichtete Startseite nie ungefragt (`introUnberuehrt`).
 - Die alte Einrichtung (`setupStart` in `26`) bleibt nur als Rückfall, falls `33` nicht geladen ist.
+
+## Papier-Stapel und Vorschläge (seit v1.47)
+- Ein Blatt im Stapel ist nur ein Foto (`S.stapel = [{id, d, th, scan}]`, Bild unter `st-<id>`, höchstens 2600 Pixel). Gelesen wird es erst beim Durchgehen – über denselben Weg wie ein frisches Foto (`stapelDatei` macht daraus wieder eine Datei, `smartPhoto` erkennt Rechnung, Brief oder Plan).
+- **Abgehakt wird ein Blatt erst, wenn es abgelegt ist.** Dafür wandert die Marke `_stapel` vom Foto über die Bilder (`ims`, `_src`) bis in die Daten der Rechnung (`d.stapelId`) bzw. des Dokuments (`pre.stapelId`), auch durch „neu lesen“ und „Zuschnitt ändern“. Abbrechen oder Verwerfen lässt das Blatt im Stapel; ein Scan von anderswo berührt den Stapel nie.
+- Nach jedem Ablegen ruft die App `nachAblage(art, o, stapelId, dann)` (Rechnung in `15`, Dokument in `15`, Garantie in `09`). Das hakt das Blatt ab und zeigt höchstens einen Vorschlag.
+- **Vorschläge sind immer Fragen:** „als Vertrag merken?“ (Art geraten aus Absender und eindeutigen Wörtern, änderbar; angelegt als halber Eintrag `offen`) oder „Garantie merken?“ (Händler und Preis vorbelegt). „Nein, danke“ merkt sich den Absender (`S.tippNein`), abschalten geht mit `S.set.tipps=false`.
+- Die Fotos im Stapel gehören zur Sicherung (`fullBackup`).
+- Im langsamen Tempo (`S.set.tempo==='sanft'`) sind drei Blätter am Tag die Grenze (`S.stapelTag`) – als Angebot, „Trotzdem weitermachen“ geht immer.
 
 ## Regeln
 - Alle Daten bleiben auf dem Gerät, keine fremden Server.

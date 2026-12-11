@@ -33,4 +33,6 @@ function findDeadlines(txt){const out=[];const t=today();
   const d=workday(u.startsWith('monat')?addMonths(st,n):u.startsWith('woche')?addDays(st,7*n):addDays(st,n));out.push({date:d,ctx:c,kind:dlKind(near),calc:`Briefdatum ${fmtDate(ld)}${bek?' + 4 Tage Postlaufzeit':''} + ${n} ${unit}${d!==(u.startsWith('monat')?addMonths(st,n):u.startsWith('woche')?addDays(st,7*n):addDays(st,n))?', auf den nächsten Werktag verschoben':''}`})}
  const seen=new Set();return out.filter(x=>{const k=x.date+x.kind;if(seen.has(k))return false;seen.add(k);return x.date>=addDays(t,-30)}).sort((a,b)=>a.date.localeCompare(b.date))}
 function guessDocTitle(txt){const y=(txt.match(/(?:für|Jahr)\s+(20\d\d)/)||[])[1];if(/einkommensteuer/i.test(txt)&&/bescheid/i.test(txt))return`Einkommensteuerbescheid${y?' '+y:''}`;
- const l=txt.split('\n').map(x=>x.trim()).find(x=>/(bescheid|mahnung|kündigung|bestätigung|vertrag|anhörung|mitteilung|rechnung|abrechnung|antrag|zahlungserinnerung)/i.test(x)&&x.length<70);return l||''}
+ const Z=txt.split('\n').map(x=>x.trim());const l=Z.find(x=>/(bescheid|mahnung|kündigung|bestätigung|vertrag|anhörung|mitteilung|rechnung|abrechnung|antrag|zahlungserinnerung)/i.test(x)&&x.length<70);if(l)return l;
+ /* sonst als Vorschlag die erste Zeile, die wie ein Name oder Betreff aussieht (meist der Absender) – besser als ein leeres Feld */
+ return Z.find(x=>/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 .&\-]{5,58}$/.test(x)&&/[a-zäöüß]{3}/.test(x)&&/\s/.test(x)&&!/^(herrn?|frau|an |seite|tel|fax|www|http|datum|ihr |sehr )/i.test(x))||''}
