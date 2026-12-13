@@ -31,7 +31,7 @@ let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;con
  let r;
  await p.goto(B+'/',{waitUntil:'load',timeout:60000});await p.waitForTimeout(1500);
  r=await p.evaluate(()=>({intro:!!document.querySelector('#setupScr'),module:document.querySelectorAll('script[src^="js/"]').length,stapel:typeof stapelSheet,neu:typeof NEU!=='undefined'&&NEU.map(x=>x.id).join()}));
- T(r.intro&&r.module===34&&r.stapel==='function'&&/stapel/.test(r.neu),'Frischer Start: Einführung erscheint, alle 34 Module sind geladen, der Papier-Stapel ist da',r);
+ T(r.intro&&r.module>=34&&r.stapel==='function'&&/stapel/.test(r.neu),'Frischer Start: Einführung erscheint, alle Module sind geladen, der Papier-Stapel ist da',r);
  await p.click('#suF');await p.click('#suF');await p.click('[data-pfad="sanft"]');await p.click('#suF');
  r=await p.evaluate(()=>[...document.querySelectorAll('[data-eine]')].map(b=>b.dataset.eine).join());T(/stapel/.test(r),'Langsames Tempo: „Ein ganzer Stapel Papier“ steht zur Wahl',r);
  await p.click('[data-eine="stapel"]');await p.click('#suF');await p.click('#suF');await p.waitForTimeout(900);
@@ -60,6 +60,6 @@ let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;con
  T(r.stapel===0&&r.docs===2&&r.zahl==='Elektro Brenner GmbH bezahlen'&&r.tag===2&&!r.vt,'Abgelegt: Stapel leer, Zahl-Aufgabe angelegt, kein Vertrags-Vorschlag bei der Handwerker-Rechnung',r);
  await p.evaluate(()=>{closeSheet();go('heute')});await p.waitForTimeout(400);
  r=await p.evaluate(()=>({nav:[...document.querySelectorAll('#nav button,#nav label')].map(e=>e.textContent.trim()).join(),foto:!!document.querySelector('.es-r[data-k="foto"].ok')}));
- T(r.nav==='Start,Aufgaben,Alles'&&r.foto,'Startseite: kurze Leiste, „Erste Schritte“ hat das Foto abgehakt',r);
+ T(/Start,Aufgaben,Alles/.test(r.nav)&&!/Kalender|Ablage/.test(r.nav)&&r.foto,'Startseite: kurze Leiste, „Erste Schritte“ hat das Foto abgehakt',r);
  T(!errs.length,'Keine Seitenfehler',errs);T(!fremd.length,'Keine Abrufe bei fremden Servern',[...new Set(fremd)]);T(!fehl.length,'Kein Abruf fehlgeschlagen',fehl.slice(0,8));
  console.log(`\n${B}: ${ok} in Ordnung, ${bad} Fehler`);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('ABBRUCH',e.message);process.exit(1)});

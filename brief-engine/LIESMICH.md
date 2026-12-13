@@ -18,6 +18,11 @@ Bitte nichts in diesem Ordner von Hand ändern – eine neue Fassung ersetzt ihn
 
 Hat sich an der Schnittstelle der Engine etwas geändert, wird nur der Adapter in `www/js/36-brief-schicht.js` angepasst.
 
+Was die Oberfläche von selbst übernimmt und was nicht:
+- **Neue Briefart** (z. B. Steuerbescheid): Auswahl und Namen kommen aus der Engine (`arten`, `artName`). Für die Ablage und den Aufgaben-Vorschlag gibt es dann noch keinen eigenen Kurznamen – bis er in `BV_KURZ` (`37-brief.js`) und `BV_AUFG` (`38-brief-texte.js`) steht, heißt es „Brief prüfen“. Soll die Erklärung bei dieser Art auch dann zuerst kommen, wenn eine IBAN im Brief steht: in `BV_AMT` (`37-brief.js`) eintragen.
+- **Neue Erklärsprache:** Angeboten wird sie erst, wenn es in `www/js/38-brief-texte.js` Kleinkrams eigene Beschriftungen dafür gibt (`bvTexteMelden`). Arabisch und Ukrainisch kann die Engine schon, die Beschriftungen fehlen noch.
+- **Neue Felder im Ergebnis:** kommen nur an, wenn der Adapter sie in die feste Form übersetzt.
+
 ## Andere Engine einsetzen
 Die Oberfläche (`www/js/37-brief.js`) spricht nur mit der Zwischenschicht (`www/js/36-brief-schicht.js`).
 Eine andere Engine braucht einen Adapter, der ein Ergebnis in der dort beschriebenen Form liefert, und meldet sich mit

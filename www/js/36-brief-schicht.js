@@ -5,7 +5,9 @@
    meldet ihn mit bvEngineMelden(kennung, adapter) an – an 37-brief.js muss dafür nichts geändert werden.
    Sind mehrere Engines geladen, entscheidet S.set.bvEngine (Alles → Allgemein), sonst gilt die erste.
 
-   Adapter:  { name, version, da() → true, wenn die Engine geladen ist, sprachen() → [{id, name, loc, rtl}],
+   Adapter:  { name, version, da() → true, wenn die Engine geladen ist,
+               sprachen() → [{id, name, loc, rtl}] – Erklärsprachen der Engine; angeboten werden die, für die Kleinkram auch
+               eigene Beschriftungen hat (38-brief-texte.js). Fehlt sprachen(), gilt nur Deutsch.
                lesen(text, {heute: Date, art: Briefart}) → Ergebnis }
 
    Ergebnis (alle s/e sind Zeichenpositionen in ergebnis.text; jedes Datum als 'JJJJ-MM-TT'):
@@ -15,6 +17,8 @@
      erkannt      true, wenn die Briefart sicher erkannt ist
      artWahl      [art, …] – nicht leer: zwei Arten passen fast gleich gut, die Oberfläche fragt nach
      artGewaehlt  true, wenn die Art vorgegeben wurde (opt.art)
+     arten        [art, …] – Briefarten, die die Engine auswerten kann (Auswahl „Briefart ändern“). Kann fehlen; kennt eine Engine
+                  weitere Arten, als oben stehen, nennt sie sie hier – ihr Name kommt dann aus artName(art, sprache)
      treffer      [Wort, …] – woran die Art erkannt wurde
      absender, adresse, nummer {label, wert}, briefdatum, jahr
      frist        {d, s, e, berechnet} – berechnet: Rechenweg als Text, wenn die Frist nicht wörtlich im Brief steht
@@ -36,6 +40,7 @@
      fragen(sprache)                → [{q, a: [Zeile, …], liste: […] | null, s, e}]
      woerter(sprache)               → [{wort, erkl, s, e}]
      saetze(sprache)                → [{s, e, html, art: muster | regel | punkt, kennung, sprache}]
+                                      sprache = Sprache dieses Satzes: Gibt es für einen Satz keine Übersetzung, bleibt er deutsch ('de')
                                       html ist fertig maskiert; geschützte Stellen tragen die Klasse bv-tok, Geändertes <ins>
      antworten(sprache, {frist})    → [{id, name, kurz, betreff, text}] – der Antwortbrief selbst ist deutsch
    {frist} ist die vom Nutzer gewählte Frist, wenn mehrere im Brief stehen; ohne Wahl setzt die Engine dann keine einzelne Frist ein. */
@@ -77,7 +82,7 @@ bvEngineMelden('a',(()=>{
   const tokHtml=(c,l)=>esc(c).replace(/⟦L?(\d+)⟧/g,(m,i)=>{const t=r.tk[+i];if(!t)return'';const v=t.art==='datum'?fD(t.d,l):t.art==='betrag'?fE(t.wert,l):t.art==='uhr'?pad(t.h)+':'+pad(t.min):t.roh;return`<span class="bv-tok">${esc(v)}</span>`});
   /* Satzmuster ausfüllen: {1} = erste Fundstelle, [ … ] nur, wenn die Fundstellen darin da sind, {n?} ist nur Bedingung */
   const musterHtml=(tpl,caps,l)=>{tpl=String(tpl).replace(/\[([^\]]*)\]/g,(m,seg)=>[...seg.matchAll(/\{(\d)\??\}/g)].every(x=>caps[+x[1]-1])?seg:'');return esc(tpl).replace(/\{\d\?\}/g,'').replace(/\{(\d)\}/g,(m,n)=>tokHtml(caps[n-1]||'',l))};
-  return{text:r.text,art:art(r.typ),erkannt:r.typ!=='unbekannt',artWahl:(r.art.kandidaten||[]).map(art),artGewaehlt:!!r.art.gewaehlt,treffer:(r.art.treffer||[]).map(h=>h.wort),
+  return{text:r.text,art:art(r.typ),erkannt:r.typ!=='unbekannt',artWahl:(r.art.kandidaten||[]).map(art),artGewaehlt:!!r.art.gewaehlt,arten:Object.keys(Bx.TYPES).map(art).filter(a=>a!=='sonstiges').concat('sonstiges'),treffer:(r.art.treffer||[]).map(h=>h.wort),
    absender:f.absender?f.absender.text:null,adresse:f.absAdresse||null,nummer:f.nummer?{label:f.nummer.label,wert:f.nummer.wert}:null,briefdatum:f.datum?iso(f.datum.d):null,jahr:f.jahr||null,
    frist:f.frist?{d:iso(f.frist.d),s:f.frist.s,e:f.frist.e,berechnet:f.frist.calc||null}:null,
    fristWahl:(f.fristKandidaten||[]).map(k=>({d:iso(k.d),s:k.s,e:k.e})),
@@ -103,9 +108,10 @@ bvEngineMelden('a',(()=>{
      f.unterlagen&&f.unterlagen.length?{q:u.q[4],a:[u.docsNote],liste:f.unterlagen.map(x=>x.text),s:f.unterlagen[0].s,e:f.unterlagen[f.unterlagen.length-1].e}:{q:u.q[4],a:[u.noDocs],s:null,e:null}]},
    woerter(l){const i=Math.max(0,Bx.LANGS.findIndex(x=>x.id===lang(l).id));return r.woerter.map(w=>({wort:w.g[0],erkl:w.g[2+i]||w.g[2],s:w.s,e:w.e}))},
    saetze(l){l=lang(l).id;return r.einfach.map(s=>{
-    if(s.punkt)return{s:s.s,e:s.e,art:'punkt',sprache:'de',html:tokHtml(String(s.x).replace(/^\s*(?:[-•–*]|\d+[.)])\s+/,''),l)+(s.liste&&l!=='de'&&s.liste[l]?`<span class="bv-gl" lang="${l}">${esc(s.liste[l])}</span>`:'')};
+    /* Listenpunkte und Sätze ohne Satzmuster bleiben deutsch – dann stehen auch Daten und Beträge darin in deutscher Schreibweise */
+    if(s.punkt)return{s:s.s,e:s.e,art:'punkt',sprache:'de',html:tokHtml(String(s.x).replace(/^\s*(?:[-•–*]|\d+[.)])\s+/,''),'de')+(s.liste&&l!=='de'&&s.liste[l]?`<span class="bv-gl" lang="${l}">${esc(s.liste[l])}</span>`:'')};
     if(s.muster&&s.muster.vorlagen&&s.muster.vorlagen[l])return{s:s.s,e:s.e,art:'muster',kennung:s.muster.id,sprache:l,html:musterHtml(s.muster.vorlagen[l],s.muster.caps||[],l)};
-    return{s:s.s,e:s.e,art:'regel',sprache:'de',html:tokHtml(s.x,l).replace(/⟪/g,'<ins>').replace(/⟫/g,'</ins>')}})},
+    return{s:s.s,e:s.e,art:'regel',sprache:'de',html:tokHtml(s.x,'de').replace(/⟪/g,'<ins>').replace(/⟫/g,'</ins>')}})},
    antworten(l,ov){l=lang(l).id;const d=Bx.dmy,fr=fristD(ov),ff={typ:r.typ,datum:f.datum?d(f.datum.d):'…',frist:fr?d(fr):'',fristNeu:fr?d(Bx.plusTage(fr,14)):'',
      termin:f.termin?d(f.termin.d)+(zeit(f.termin.d)?' um '+zeit(f.termin.d)+' Uhr':''):'',betrag:f.betrag?f.betrag.roh:'',liste:f.unterlagen?f.unterlagen.map(x=>'– '+x.text).join('\n'):'',jahr:f.jahr||'',rb:f.rechtsbehelf||'Widerspruch'};
     return(Bx.TYPES[r.typ].replies||[]).map(k=>{const R=Bx.REPLIES[k];return R?{id:k,name:R.label[l]||R.label.de,kurz:R.sum[l]||R.sum.de,betreff:R.betreff(ff),text:R.body(ff)}:null}).filter(Boolean)}}}

@@ -14,6 +14,8 @@ const libs = [
 // Schriften liegen bei der App selbst (früher von Google Fonts geladen) – so sieht sie auch offline gleich aus und fragt keinen fremden Server
 for (const [pkg, weights] of [['atkinson-hyperlegible', [400, 700]], ['familjen-grotesk', [500, 600, 700]], ['manrope', [600, 700, 800]], ['jetbrains-mono', [400, 600]]]) {
   for (const w of weights) libs.push([`node_modules/@fontsource/${pkg}/files/${pkg}-latin-${w}-normal.woff2`, `www/lib/fonts/${pkg}-${w}.woff2`]);
+  // erweitertes Latein (ğ ş İ …) für Brief-Erklärungen auf Türkisch; der Browser lädt diese Dateien nur bei Bedarf (unicode-range in app.css)
+  for (const w of weights) libs.push([`node_modules/@fontsource/${pkg}/files/${pkg}-latin-ext-${w}-normal.woff2`, `www/lib/fonts/${pkg}-${w}-ext.woff2`]);
 }
 const dirs = [
   ['node_modules/pdfjs-dist/cmaps', 'www/lib/pdfjs/cmaps'],

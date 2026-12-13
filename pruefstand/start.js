@@ -1,12 +1,13 @@
 // Freie Startseite, „Alle Funktionen“, Dringend-Zeile, Leiste (v1.45, Leiste links seit v1.48 – eigene Prüfungen in leiste.js) – Prüfungen im Browser.
-// Aufruf: node start.js [bilder]   (mit „bilder“ entstehen zusätzlich Bildschirmfotos in ./shots/)
+// Aufruf: node start.js [bilder]   (mit „bilder“ entstehen zusätzlich Bildschirmfotos in ./shots/; die Uhr steht fest auf dem 13.12.2026)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const BILDER=process.argv.includes('bilder');const B='http://localhost:8123';
+const BILDER=process.argv.includes('bilder');const B='http://localhost:8123';const JETZT='2026-12-13T10:00:00';
 let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;console.log('✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,500):''))}};
 // Beispiel-Daten: ein Haushalt mit allem, damit jedes Widget etwas zu zeigen hat
 const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung');
 (async()=>{const b=await chromium.launch();
  const seite=async(opt={})=>{const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block',timezoneId:'Europe/Berlin',colorScheme:opt.dunkel?'dark':'light',hasTouch:!!opt.touch});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error')p.errs.push('console: '+m.text())});
+  await p.clock.install({time:new Date(JETZT)});   /* feste Uhr: Was „überfällig“ ist (z. B. die Miete des laufenden Monats), hängt sonst vom Tag ab, an dem die Prüfung läuft */
   await p.goto(B+'/');await p.waitForTimeout(500);await p.evaluate(OHNE);if(opt.seed!==false)await p.evaluate(SEED);await p.waitForTimeout(150);return p};
  const shot=async(p,n)=>{if(!BILDER)return;fs.mkdirSync(path.join(__dirname,'shots'),{recursive:true});await p.screenshot({path:path.join(__dirname,'shots',n+'.png'),fullPage:true})};
 
