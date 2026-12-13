@@ -1,0 +1,747 @@
+{
+  "stand": "13.12.2026",
+  "format": "Je Muster: kennung, muster (regulärer Ausdruck auf den Satz, Paragrafen vorher entfernt, ⟦n⟧ = geschützte Stelle wie Datum oder Betrag), vorlagen je Sprache. {1} = erste Fundstelle, [ … ] erscheint nur, wenn die Fundstellen darin vorhanden sind, {n?} = nur Bedingung. Status: von Claude geschrieben, noch NICHT von Muttersprachlern geprüft.",
+  "muster": [
+    {
+      "kennung": "H-RFB",
+      "muster": "^Rechtsfolgenbelehrung:?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Was passiert, wenn Sie nicht reagieren:",
+        "tr": "Tepki vermezseniz ne olur:",
+        "en": "What happens if you don't act:",
+        "ar": "ماذا يحدث إذا لم تتصرّف:",
+        "uk": "Що буде, якщо ви не відреагуєте:"
+      }
+    },
+    {
+      "kennung": "H-RBB",
+      "muster": "^Rechtsbehelfsbelehrung:?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "So können Sie sich wehren:",
+        "tr": "Nasıl itiraz edebilirsiniz:",
+        "en": "How you can object:",
+        "ar": "كيف يمكنك الاعتراض:",
+        "uk": "Як можна оскаржити:"
+      }
+    },
+    {
+      "kennung": "H-BEG",
+      "muster": "^Begründung:?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Der Grund:",
+        "tr": "Gerekçe:",
+        "en": "Reason:",
+        "ar": "السبب:",
+        "uk": "Причина:"
+      }
+    },
+    {
+      "kennung": "M-ANTRAG",
+      "muster": "^Sie haben am (⟦\\d+⟧) einen Antrag auf (?:Weiter)?[Bb]ewilligung von Leistungen zur Sicherung des Lebensunterhalts(?: \\((?:Grundsicherungsgeld|Bürgergeld)\\))? gestellt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie haben am {1} Geld zum Leben beantragt (Grundsicherungsgeld).",
+        "tr": "{1} tarihinde geçim parası (Grundsicherungsgeld) için başvuru yaptınız.",
+        "en": "On {1} you applied for money to live on (Grundsicherungsgeld).",
+        "ar": "قدّمت في {1} طلبًا للحصول على مال المعيشة (Grundsicherungsgeld).",
+        "uk": "{1} ви подали заяву на гроші на життя (Grundsicherungsgeld)."
+      }
+    },
+    {
+      "kennung": "M-BENOETIGT",
+      "muster": "^Zur (?:abschließenden |weiteren )?(?:Bearbeitung|Prüfung) Ihres Antrags werden (?:die )?(?:nachfolgend |unten )?(?:aufgeführten |genannten |folgenden )?Unterlagen benötigt[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Um Ihren Antrag fertig zu bearbeiten, braucht das Amt noch Unterlagen.",
+        "tr": "Kurum başvurunuzu sonuçlandırmak için hâlâ belgelere ihtiyaç duyuyor.",
+        "en": "To finish processing your application, the office still needs documents.",
+        "ar": "تحتاج الجهة إلى مستندات أخرى لإنهاء معالجة طلبك.",
+        "uk": "Щоб завершити розгляд вашої заяви, установі ще потрібні документи."
+      }
+    },
+    {
+      "kennung": "M-LISTE-BIS",
+      "muster": "^(?:Sie werden (?:hiermit )?(?:gebeten|aufgefordert),|Ich bitte Sie,) (?:folgende|die folgenden|die nachstehenden) Unterlagen bis (?:spätestens )?(?:zum )?(⟦\\d+⟧) (?:nachzureichen|einzureichen|vorzulegen)[.:]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte schicken Sie diese Unterlagen bis {1}:",
+        "tr": "Lütfen şu belgeleri {1} tarihine kadar gönderin:",
+        "en": "Please send these documents by {1}:",
+        "ar": "يرجى إرسال المستندات التالية قبل {1}:",
+        "uk": "Будь ласка, надішліть ці документи до {1}:"
+      }
+    },
+    {
+      "kennung": "M-NACHREICHEN",
+      "muster": "^Sie werden (?:hiermit )?(?:gebeten|aufgefordert), die (?:zur (?:abschließenden )?Bearbeitung Ihres Antrags )?(?:erforderlichen|fehlenden|notwendigen|benötigten) (\\S+) bis (?:spätestens )?(?:zum )?(⟦\\d+⟧) (?:nachzureichen|einzureichen|vorzulegen)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte schicken Sie die fehlenden Unterlagen ({1}) bis {2}.",
+        "tr": "Lütfen eksik belgeleri ({1}) {2} tarihine kadar gönderin.",
+        "en": "Please send the missing documents ({1}) by {2}.",
+        "ar": "يرجى إرسال المستندات الناقصة ({1}) قبل {2}.",
+        "uk": "Будь ласка, надішліть відсутні документи ({1}) до {2}."
+      }
+    },
+    {
+      "kennung": "M-KOPIE",
+      "muster": "^Bitte reichen Sie die Unterlagen in Kopie ein und geben Sie auf jeder Seite Ihre (BG-Nummer|Kundennummer|Steuernummer|Aktenzeichen) an[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte schicken Sie Kopien, nicht die Originale. Schreiben Sie Ihre {1} auf jede Seite.",
+        "tr": "Lütfen asıllarını değil, fotokopilerini gönderin. Numaranızı ({1}) her sayfaya yazın.",
+        "en": "Please send copies, not originals. Write your {1} on every page.",
+        "ar": "يرجى إرسال نسخ وليس الأصول. اكتب رقمك ({1}) على كل صفحة.",
+        "uk": "Будь ласка, надсилайте копії, а не оригінали. Напишіть свій номер ({1}) на кожній сторінці."
+      }
+    },
+    {
+      "kennung": "M-FOLGE",
+      "muster": "^Kommen Sie Ihrer (?:Pflicht zur Mitwirkung|Mitwirkungspflicht) (?:bis zum genannten Termin |bis (?:zum )?⟦\\d+⟧ )?nicht nach, (?:können|kann|werden|wird) die (?:Geld)?[Ll]eistung(?:en)? ganz oder teilweise (?:bis zur Nachholung der Mitwirkung )?(?:versagt|entzogen)(?: oder entzogen)? werden[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Schicken Sie die Unterlagen nicht rechtzeitig, kann das Amt das Geld ganz oder teilweise stoppen, bis die Unterlagen da sind.",
+        "tr": "Belgeleri zamanında göndermezseniz, kurum belgeler gelene kadar ödemeyi tamamen veya kısmen durdurabilir.",
+        "en": "If you don't send the documents in time, the office can stop the money fully or partly until they arrive.",
+        "ar": "إذا لم ترسل المستندات في الوقت المحدد، يمكن للجهة إيقاف المال كليًا أو جزئيًا حتى تصل المستندات.",
+        "uk": "Якщо ви не надішлете документи вчасно, установа може повністю або частково зупинити виплати, доки документи не надійдуть."
+      }
+    },
+    {
+      "kennung": "M-NACHHOLEN",
+      "muster": "^Wird die Mitwirkung nachgeholt und liegen die Leistungsvoraussetzungen vor, kann die Leistung nachträglich ganz oder teilweise erbracht werden[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Schicken Sie die Unterlagen später und haben Sie Anspruch, kann das Amt das Geld nachzahlen.",
+        "tr": "Belgeleri sonradan gönderir ve hak sahibiyseniz, kurum parayı sonradan ödeyebilir.",
+        "en": "If you send the documents later and are entitled, the office can pay the money retroactively.",
+        "ar": "إذا أرسلت المستندات لاحقًا وكان لك حق، يمكن للجهة دفع المال بأثر رجعي.",
+        "uk": "Якщо надішлете документи пізніше і маєте право на виплати, установа може доплатити гроші."
+      }
+    },
+    {
+      "kennung": "M-AUSBLEIBEND",
+      "muster": "^Bei ausbleibender Mitwirkung kann (?:eine|die) Versagung der (?:beantragten )?Leistung(?:en)? erfolgen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Wenn Sie das nicht tun, kann das Amt Ihren Antrag ablehnen.",
+        "tr": "Bunu yapmazsanız kurum başvurunuzu reddedebilir.",
+        "en": "If you don't, the office can refuse your application.",
+        "ar": "إذا لم تفعل ذلك، يمكن للجهة رفض طلبك.",
+        "uk": "Якщо ви цього не зробите, установа може відхилити вашу заяву."
+      }
+    },
+    {
+      "kennung": "E-KOMMEN",
+      "muster": "^[Bb]itte kommen Sie am (?:\\w+, )?(⟦\\d+⟧) um (⟦\\d+⟧) in (?:das|die|den) (.+?)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte kommen Sie am {1} um {2} hierhin: {3}.",
+        "tr": "Lütfen {1} günü saat {2} şu adrese gelin: {3}.",
+        "en": "Please come on {1} at {2} to: {3}.",
+        "ar": "يرجى الحضور في {1} الساعة {2} إلى: {3}.",
+        "uk": "Будь ласка, прийдіть {1} о {2} за адресою: {3}."
+      }
+    },
+    {
+      "kennung": "E-GESPRAECH",
+      "muster": "^Ich möchte mit Ihnen über Ihre (?:aktuelle )?berufliche Situation( und über ein Stellenangebot)? sprechen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Jobcenter möchte mit Ihnen über Ihre Arbeitssituation sprechen[{1?} und über ein Stellenangebot].",
+        "tr": "Jobcenter sizinle iş durumunuz[{1?} ve bir iş teklifi] hakkında konuşmak istiyor.",
+        "en": "The Jobcenter wants to talk with you about your work situation[{1?} and a job offer].",
+        "ar": "يريد مركز العمل التحدث معك عن وضعك المهني[{1?} وعن عرض عمل].",
+        "uk": "Джобцентр хоче поговорити з вами про вашу робочу ситуацію[{1?} і про вакансію]."
+      }
+    },
+    {
+      "kennung": "E-MITBRINGEN",
+      "muster": "^Bitte bringen Sie (?:folgende Unterlagen|Folgendes|folgende Dokumente) mit[.:]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte bringen Sie mit:",
+        "tr": "Lütfen yanınıza şunları alın:",
+        "en": "Please bring:",
+        "ar": "يرجى إحضار ما يلي:",
+        "uk": "Будь ласка, візьміть із собою:"
+      }
+    },
+    {
+      "kennung": "E-VERHINDERT",
+      "muster": "^Können Sie den Termin aus wichtigem Grund nicht wahrnehmen, teilen Sie dies bitte (?:unverzüglich|umgehend|sofort|rechtzeitig) mit[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Können Sie aus einem wichtigen Grund nicht kommen, sagen Sie bitte sofort Bescheid.",
+        "tr": "Önemli bir nedenle gelemiyorsanız lütfen hemen haber verin.",
+        "en": "If you can't come for an important reason, let them know straight away.",
+        "ar": "إذا لم تستطع الحضور لسبب مهم، فأبلغ الجهة فورًا.",
+        "uk": "Якщо ви не можете прийти з поважної причини, негайно повідомте."
+      }
+    },
+    {
+      "kennung": "E-KRANK",
+      "muster": "^Bei Arbeitsunfähigkeit legen Sie bitte eine ärztliche Bescheinigung vor[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie krank, schicken Sie bitte eine Krankmeldung vom Arzt.",
+        "tr": "Hastaysanız lütfen doktor raporu gönderin.",
+        "en": "If you are ill, please send a doctor's sick note.",
+        "ar": "إذا كنت مريضًا، فأرسل شهادة مرضية من الطبيب.",
+        "uk": "Якщо ви хворієте, надішліть лікарняний від лікаря."
+      }
+    },
+    {
+      "kennung": "E-FAHRKOSTEN",
+      "muster": "^Fahrkosten können auf Antrag erstattet werden[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Fahrkosten bekommen Sie zurück, wenn Sie das beantragen.",
+        "tr": "Yol masraflarını başvurursanız geri alabilirsiniz.",
+        "en": "Travel costs can be refunded if you apply.",
+        "ar": "يمكنك استرداد تكاليف المواصلات إذا قدّمت طلبًا.",
+        "uk": "Витрати на проїзд можуть відшкодувати, якщо ви подасте заяву."
+      }
+    },
+    {
+      "kennung": "E-GRUNDLAGE",
+      "muster": "^Die Einladung erfolgt[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Gesetz erlaubt dem Jobcenter, Sie einzuladen.",
+        "tr": "Yasa, Jobcenter'a sizi davet etme hakkı veriyor.",
+        "en": "The law allows the Jobcenter to invite you.",
+        "ar": "يسمح القانون لمركز العمل بدعوتك.",
+        "uk": "Закон дозволяє джобцентру вас запрошувати."
+      }
+    },
+    {
+      "kennung": "E-VERSAEUMNIS",
+      "muster": "^Wenn Sie ohne wichtigen Grund nicht zu diesem Termin erscheinen, wird dies durch Bescheid festgestellt(?: \\(Meldeversäumnis\\))?[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Kommen Sie ohne wichtigen Grund nicht, hält das Amt das in einem Bescheid fest (Meldeversäumnis).",
+        "tr": "Önemli bir neden olmadan gelmezseniz, kurum bunu resmi bir kararla kayda geçirir (Meldeversäumnis).",
+        "en": "If you stay away without an important reason, the office records this in a decision (Meldeversäumnis).",
+        "ar": "إذا لم تحضر دون سبب مهم، تسجّل الجهة ذلك في قرار رسمي (Meldeversäumnis).",
+        "uk": "Якщо ви не прийдете без поважної причини, установа зафіксує це в рішенні (Meldeversäumnis)."
+      }
+    },
+    {
+      "kennung": "E-MINDERUNG",
+      "muster": "^Bei einem weiteren Meldeversäumnis wird Ihr (?:Grundsicherungsgeld|Bürgergeld) um (\\d+) Prozent des maßgebenden Regelbedarfs für einen Monat gemindert[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Verpassen Sie danach noch einen Termin, wird Ihr Geld einen Monat lang um {1} Prozent vom Grundbetrag gekürzt.",
+        "tr": "Bundan sonra bir randevuyu daha kaçırırsanız, paranızdan bir ay boyunca temel tutarın yüzde {1} oranında kesinti yapılır.",
+        "en": "If you miss another appointment after that, your money is cut by {1} percent of the basic amount for one month.",
+        "ar": "إذا فوّت موعدًا آخر بعد ذلك، يُخفَّض مبلغك لمدة شهر بنسبة {1} بالمئة من المبلغ الأساسي.",
+        "uk": "Якщо після цього ви пропустите ще одну зустріч, ваші виплати на місяць зменшать на {1} відсотків базової суми."
+      }
+    },
+    {
+      "kennung": "A-ZUVIEL",
+      "muster": "^(?:Nach den mir vorliegenden Unterlagen|Nach meinen Unterlagen|Nach den vorliegenden Unterlagen) haben Sie in der Zeit vom (⟦\\d+⟧) bis (?:zum )?(⟦\\d+⟧) (?:Grundsicherungsgeld|Bürgergeld|Leistungen) in Höhe von (?:insgesamt )?(⟦\\d+⟧) zu Unrecht erhalten[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Laut den Unterlagen des Amts haben Sie von {1} bis {2} insgesamt {3} zu viel bekommen.",
+        "tr": "Kurumun belgelerine göre {1} ile {2} arasında toplam {3} fazla para almışsınız.",
+        "en": "According to the office's records, from {1} to {2} you received {3} too much.",
+        "ar": "وفق مستندات الجهة، حصلت في الفترة من {1} إلى {2} على {3} زيادة عن المستحق.",
+        "uk": "За документами установи з {1} по {2} ви отримали на {3} більше, ніж належало."
+      }
+    },
+    {
+      "kennung": "A-LOHN",
+      "muster": "^Sie haben ab (⟦\\d+⟧) Einkommen aus einer Beschäftigung bei (?:der )?(.+?) erzielt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie haben ab {1} Lohn von {2} bekommen.",
+        "tr": "{1} tarihinden itibaren {2} şirketinden maaş aldınız.",
+        "en": "From {1} you received wages from {2}.",
+        "ar": "منذ {1} تحصل على راتب من {2}.",
+        "uk": "З {1} ви отримували зарплату від {2}."
+      }
+    },
+    {
+      "kennung": "A-ZUSPAET",
+      "muster": "^Dieses Einkommen wurde bei der Berechnung Ihrer Leistungen nicht berücksichtigt, weil Sie die Arbeitsaufnahme erst am (⟦\\d+⟧) mitgeteilt haben[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt hat diesen Lohn beim Berechnen nicht mitgezählt, weil Sie erst am {1} gemeldet haben, dass Sie arbeiten.",
+        "tr": "Kurum bu maaşı hesaba katmadı, çünkü çalışmaya başladığınızı ancak {1} tarihinde bildirdiniz.",
+        "en": "The office didn't count this income because you only reported starting work on {1}.",
+        "ar": "لم تحتسب الجهة هذا الراتب، لأنك أبلغت عن بدء العمل في {1} فقط.",
+        "uk": "Установа не врахувала цю зарплату, бо ви повідомили про початок роботи лише {1}."
+      }
+    },
+    {
+      "kennung": "A-PLAN",
+      "muster": "^Es ist beabsichtigt, die Entscheidung über die Bewilligung von Leistungen für diesen Zeitraum (?:teilweise |ganz )?aufzuheben und die überzahlten Leistungen zurückzufordern[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt plant, für diese Zeit Geld von Ihnen zurückzufordern.",
+        "tr": "Kurum bu dönem için sizden para geri istemeyi planlıyor.",
+        "en": "The office plans to reclaim money from you for this period.",
+        "ar": "تخطط الجهة لاسترداد مال منك عن هذه الفترة.",
+        "uk": "Установа планує вимагати від вас повернення грошей за цей період."
+      }
+    },
+    {
+      "kennung": "A-AEUSSERN",
+      "muster": "^Bevor ich eine Entscheidung treffe, erhalten Sie Gelegenheit, sich zu den für die Entscheidung erheblichen Tatsachen zu äußern[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bevor das Amt entscheidet, dürfen Sie schreiben, wie Sie die Sache sehen.",
+        "tr": "Kurum karar vermeden önce, konuya nasıl baktığınızı yazabilirsiniz.",
+        "en": "Before the office decides, you may write how you see the matter.",
+        "ar": "قبل أن تقرر الجهة، يحق لك أن تكتب كيف ترى الأمر.",
+        "uk": "Перш ніж установа вирішить, ви можете написати, як бачите ситуацію."
+      }
+    },
+    {
+      "kennung": "A-BOGEN",
+      "muster": "^Bitte nutzen Sie hierzu den beigefügten Anhörungsbogen und senden Sie ihn bis (?:zum )?(⟦\\d+⟧) zurück[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte füllen Sie dafür den beigelegten Bogen aus und schicken Sie ihn bis {1} zurück.",
+        "tr": "Lütfen bunun için ekteki formu doldurun ve {1} tarihine kadar geri gönderin.",
+        "en": "Please fill in the enclosed form and send it back by {1}.",
+        "ar": "يرجى ملء الاستمارة المرفقة وإعادتها قبل {1}.",
+        "uk": "Будь ласка, заповніть доданий бланк і поверніть його до {1}."
+      }
+    },
+    {
+      "kennung": "A-AKTENLAGE",
+      "muster": "^Äußern Sie sich bis zu diesem (?:Termin|Zeitpunkt|Datum) nicht, entscheide ich nach Aktenlage[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Schreiben Sie bis dahin nichts, entscheidet das Amt nur mit den Unterlagen, die es schon hat.",
+        "tr": "O tarihe kadar bir şey yazmazsanız, kurum yalnızca elindeki belgelerle karar verir.",
+        "en": "If you write nothing by then, the office decides only on the papers it already has.",
+        "ar": "إذا لم تكتب شيئًا حتى ذلك الحين، تقرر الجهة بالمستندات الموجودة لديها فقط.",
+        "uk": "Якщо до того часу ви нічого не напишете, установа вирішить лише за наявними документами."
+      }
+    },
+    {
+      "kennung": "R-AUFHEBUNG",
+      "muster": "^[Dd]ie Entscheidung vom (⟦\\d+⟧) über die Bewilligung von Leistungen zur Sicherung des Lebensunterhalts wird für die Zeit vom (⟦\\d+⟧) bis (?:zum )?(⟦\\d+⟧) teilweise in Höhe von (⟦\\d+⟧) aufgehoben[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt nimmt seine Zusage vom {1} teilweise zurück: Für {2} bis {3} bekommen Sie {4} weniger.",
+        "tr": "Kurum {1} tarihli kararını kısmen geri alıyor: {2} ile {3} arası için {4} daha az alıyorsunuz.",
+        "en": "The office partly cancels its decision of {1}: for {2} to {3} you get {4} less.",
+        "ar": "تلغي الجهة جزئيًا قرارها الصادر في {1}: عن الفترة من {2} إلى {3} تحصل على {4} أقل.",
+        "uk": "Установа частково скасовує своє рішення від {1}: за період з {2} по {3} ви отримуєте на {4} менше."
+      }
+    },
+    {
+      "kennung": "R-GRUND",
+      "muster": "^Sie haben ab (⟦\\d+⟧) Einkommen erzielt, das zum Wegfall des Anspruchs in dieser Höhe geführt hat[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie hatten ab {1} eigenes Einkommen. Deshalb stand Ihnen dieser Betrag nicht zu.",
+        "tr": "{1} tarihinden itibaren kendi geliriniz vardı. Bu yüzden bu tutar size ait değildi.",
+        "en": "From {1} you had your own income. So this amount was not due to you.",
+        "ar": "منذ {1} كان لديك دخل خاص. لذلك لم يكن هذا المبلغ من حقك.",
+        "uk": "З {1} у вас був власний дохід. Тому ця сума вам не належала."
+      }
+    },
+    {
+      "kennung": "R-ERSTATTEN",
+      "muster": "^Die überzahlten Leistungen in Höhe von (⟦\\d+⟧) sind zu erstatten[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen {1} zurückzahlen.",
+        "tr": "{1} geri ödemeniz gerekiyor.",
+        "en": "You must pay back {1}.",
+        "ar": "يجب عليك إعادة {1}.",
+        "uk": "Ви маєте повернути {1}."
+      }
+    },
+    {
+      "kennung": "R-KONTO",
+      "muster": "^Der Betrag ist bis (?:zum )?(⟦\\d+⟧) unter Angabe der (BG-Nummer|Steuernummer|Kundennummer|Aktenzeichen) auf folgendes Konto zu überweisen: (.+?)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Überweisen Sie den Betrag bis {1} mit Ihrer {2} auf dieses Konto: {3}.",
+        "tr": "Tutarı {1} tarihine kadar, numaranızı ({2}) belirterek şu hesaba havale edin: {3}.",
+        "en": "Transfer the amount by {1}, quoting your {2}, to this account: {3}.",
+        "ar": "حوّل المبلغ قبل {1} مع ذكر رقمك ({2}) إلى هذا الحساب: {3}.",
+        "uk": "Перекажіть суму до {1}, вказавши свій номер ({2}), на цей рахунок: {3}."
+      }
+    },
+    {
+      "kennung": "R-WIDERSPRUCH",
+      "muster": "^Gegen diesen Bescheid kann innerhalb eines Monats nach (?:seiner|dessen) Bekanntgabe Widerspruch erhoben werden[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht einverstanden, können Sie Widerspruch einlegen – innerhalb eines Monats, nachdem der Brief angekommen ist.",
+        "tr": "Katılmıyorsanız, mektup size ulaştıktan sonra bir ay içinde itiraz (Widerspruch) edebilirsiniz.",
+        "en": "If you disagree, you can object (Widerspruch) within one month after the letter arrived.",
+        "ar": "إذا لم تكن موافقًا، يمكنك تقديم اعتراض (Widerspruch) خلال شهر من وصول الرسالة.",
+        "uk": "Якщо ви не згодні, можете подати заперечення (Widerspruch) протягом місяця після отримання листа."
+      }
+    },
+    {
+      "kennung": "R-WO",
+      "muster": "^Der Widerspruch ist schriftlich(?:, elektronisch)? oder zur Niederschrift beim (.+?) einzulegen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Schicken Sie den Widerspruch schriftlich an: {1}. Oder gehen Sie hin und lassen Sie ihn dort aufschreiben.",
+        "tr": "İtirazı yazılı olarak şuraya gönderin: {1}. Ya da oraya gidip kayda geçirtin.",
+        "en": "Send the objection in writing to: {1}. Or go there and have it written down.",
+        "ar": "أرسل الاعتراض كتابيًا إلى: {1}. أو اذهب إلى هناك ودعهم يسجّلونه.",
+        "uk": "Надішліть заперечення письмово на адресу: {1}. Або прийдіть особисто, і його запишуть."
+      }
+    },
+    {
+      "kennung": "K-RUECKSTAND",
+      "muster": "^[Bb]ei Ihrem Steuerkonto sind folgende Beträge rückständig:?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Diese Beträge haben Sie noch nicht bezahlt:",
+        "tr": "Şu tutarları henüz ödemediniz:",
+        "en": "You haven't paid these amounts yet:",
+        "ar": "هذه المبالغ لم تدفعها بعد:",
+        "uk": "Ці суми ви ще не сплатили:"
+      }
+    },
+    {
+      "kennung": "K-WOCHE",
+      "muster": "^Bitte zahlen Sie den Gesamtbetrag innerhalb einer Woche nach (?:Erhalt|Zugang) dieses Schreibens[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte zahlen Sie alles innerhalb einer Woche, nachdem Sie diesen Brief bekommen haben.",
+        "tr": "Lütfen toplam tutarı bu mektubu aldıktan sonra bir hafta içinde ödeyin.",
+        "en": "Please pay the full amount within a week of receiving this letter.",
+        "ar": "يرجى دفع المبلغ كله خلال أسبوع من استلام هذه الرسالة.",
+        "uk": "Будь ласка, сплатіть усю суму протягом тижня після отримання цього листа."
+      }
+    },
+    {
+      "kennung": "K-ZUSCHLAG",
+      "muster": "^Für jeden angefangenen Monat der Säumnis entstehen weitere Säumniszuschläge in Höhe von (\\d+) Prozent des abgerundeten rückständigen Steuerbetrags[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Für jeden Monat, den Sie zu spät zahlen, kommt eine Strafgebühr von {1} Prozent der offenen Steuer dazu.",
+        "tr": "Geç ödediğiniz her ay için açık verginin yüzde {1} oranında bir gecikme zammı eklenir.",
+        "en": "For each month you pay late, a surcharge of {1} percent of the unpaid tax is added.",
+        "ar": "عن كل شهر تتأخر فيه بالدفع تُضاف غرامة بنسبة {1} بالمئة من الضريبة المستحقة.",
+        "uk": "За кожен місяць прострочення додається пеня у розмірі {1} відсотка від несплаченого податку."
+      }
+    },
+    {
+      "kennung": "K-VOLLSTRECKUNG",
+      "muster": "^Sollte der Betrag nicht (?:fristgerecht|rechtzeitig|pünktlich) eingehen, muss ich Vollstreckungsmaßnahmen einleiten, zum Beispiel eine Pfändung Ihres Bankkontos oder Ihres Arbeitslohns[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Kommt das Geld nicht pünktlich an, holt sich das Amt das Geld mit Zwang, zum Beispiel von Ihrem Konto oder Lohn.",
+        "tr": "Para zamanında gelmezse kurum parayı zorla alır, örneğin hesabınızdan veya maaşınızdan.",
+        "en": "If the money doesn't arrive on time, the office collects it by force, e.g. from your account or wages.",
+        "ar": "إذا لم يصل المال في الوقت المحدد، تحصّله الجهة بالإكراه، مثلًا من حسابك أو راتبك.",
+        "uk": "Якщо гроші не надійдуть вчасно, установа стягне їх примусово, наприклад з рахунку чи зарплати."
+      }
+    },
+    {
+      "kennung": "K-KOSTEN",
+      "muster": "^Hierdurch entstehen Ihnen weitere Kosten[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das kostet Sie zusätzlich Geld.",
+        "tr": "Bu size ek masraf çıkarır.",
+        "en": "This costs you extra money.",
+        "ar": "وهذا يكلّفك مالًا إضافيًا.",
+        "uk": "Це коштуватиме вам додаткових грошей."
+      }
+    },
+    {
+      "kennung": "K-GEZAHLT",
+      "muster": "^(?:Haben Sie den Betrag bereits (?:gezahlt|bezahlt|überwiesen)|Sollten Sie den Betrag bereits (?:gezahlt|bezahlt|überwiesen) haben), betrachten Sie dieses Schreiben (?:bitte )?als gegenstandslos[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Haben Sie schon bezahlt, ist dieser Brief erledigt.",
+        "tr": "Zaten ödediyseniz bu mektup geçersizdir.",
+        "en": "If you have already paid, you can ignore this letter.",
+        "ar": "إذا كنت قد دفعت بالفعل، فهذه الرسالة لاغية.",
+        "uk": "Якщо ви вже заплатили, цей лист неактуальний."
+      }
+    },
+    {
+      "kennung": "S-PFLICHT",
+      "muster": "^(?:Nach meinen Unterlagen|Nach den mir vorliegenden Unterlagen) sind Sie verpflichtet, eine (Einkommensteuererklärung|Steuererklärung|Umsatzsteuererklärung) für (?:das Jahr )?(20\\d\\d) abzugeben[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Laut den Unterlagen des Amts müssen Sie für {2} eine {1} abgeben.",
+        "tr": "Kurumun belgelerine göre {2} yılı için vergi beyannamesi ({1}) vermeniz gerekiyor.",
+        "en": "According to the office's records, you must file a tax return ({1}) for {2}.",
+        "ar": "وفق مستندات الجهة، يجب عليك تقديم إقرار ضريبي ({1}) عن سنة {2}.",
+        "uk": "За документами установи ви маєте подати податкову декларацію ({1}) за {2} рік."
+      }
+    },
+    {
+      "kennung": "S-ABGELAUFEN",
+      "muster": "^Die gesetzliche Frist zur Abgabe ist abgelaufen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Die normale Frist zur Abgabe ist schon vorbei.",
+        "tr": "Normal teslim süresi zaten doldu.",
+        "en": "The normal filing deadline has already passed.",
+        "ar": "المهلة القانونية للتقديم انتهت بالفعل.",
+        "uk": "Звичайний строк подання вже минув."
+      }
+    },
+    {
+      "kennung": "S-FEHLT",
+      "muster": "^Ihre Erklärung ist bisher nicht eingegangen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihre Erklärung ist noch nicht angekommen.",
+        "tr": "Beyannameniz henüz ulaşmadı.",
+        "en": "Your return hasn't arrived yet.",
+        "ar": "إقرارك لم يصل بعد.",
+        "uk": "Ваша декларація ще не надійшла."
+      }
+    },
+    {
+      "kennung": "S-BIS",
+      "muster": "^Ich bitte Sie, die Steuererklärung bis (?:zum )?(⟦\\d+⟧) ((?:elektronisch )?über ELSTER )?(?:einzureichen|abzugeben)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte geben Sie die Steuererklärung bis {1} ab[{2?} (online über ELSTER)].",
+        "tr": "Lütfen vergi beyannamesini {1} tarihine kadar verin[{2?} (ELSTER üzerinden, internetten)].",
+        "en": "Please file the tax return by {1}[{2?} (online via ELSTER)].",
+        "ar": "يرجى تقديم الإقرار الضريبي قبل {1}[{2?} (عبر الإنترنت من خلال ELSTER)].",
+        "uk": "Будь ласка, подайте декларацію до {1}[{2?} (онлайн через ELSTER)]."
+      }
+    },
+    {
+      "kennung": "S-ZUSCHLAG",
+      "muster": "^Wird die Erklärung nicht (?:fristgerecht|rechtzeitig) abgegeben, muss ich einen Verspätungszuschlag festsetzen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Geben Sie nicht pünktlich ab, muss das Amt eine Strafgebühr verlangen (Verspätungszuschlag).",
+        "tr": "Zamanında vermezseniz kurum gecikme cezası (Verspätungszuschlag) kesmek zorundadır.",
+        "en": "If you don't file on time, the office must charge a late-filing penalty (Verspätungszuschlag).",
+        "ar": "إذا لم تقدّمه في الوقت المحدد، يجب على الجهة فرض غرامة تأخير (Verspätungszuschlag).",
+        "uk": "Якщо не подасте вчасно, установа мусить нарахувати штраф за запізнення (Verspätungszuschlag)."
+      }
+    },
+    {
+      "kennung": "S-ZWANG",
+      "muster": "^Außerdem kann ich die Abgabe durch die Festsetzung von Zwangsgeld erzwingen oder die Besteuerungsgrundlagen schätzen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Außerdem kann das Amt ein Strafgeld verlangen, bis Sie abgeben (Zwangsgeld), oder Ihre Steuer selbst schätzen.",
+        "tr": "Ayrıca kurum, beyanname verene kadar zorlama parası (Zwangsgeld) koyabilir veya verginizi kendisi tahmin edebilir.",
+        "en": "The office can also set a coercive fine until you file (Zwangsgeld), or estimate your tax itself.",
+        "ar": "ويمكن للجهة أيضًا فرض غرامة إجبارية حتى تقدّم الإقرار (Zwangsgeld) أو تقدير ضريبتك بنفسها.",
+        "uk": "Крім того, установа може призначити примусовий штраф, доки ви не подасте (Zwangsgeld), або сама оцінити ваш податок."
+      }
+    },
+    {
+      "kennung": "S-ERLEDIGT",
+      "muster": "^Sollten Sie die Erklärung (?:zwischenzeitlich|bereits) abgegeben haben, betrachten Sie dieses Schreiben (?:bitte )?als gegenstandslos[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Haben Sie die Erklärung schon abgegeben, ist dieser Brief erledigt.",
+        "tr": "Beyannameyi zaten verdiyseniz bu mektup geçersizdir.",
+        "en": "If you have already filed, you can ignore this letter.",
+        "ar": "إذا كنت قد قدّمت الإقرار بالفعل، فهذه الرسالة لاغية.",
+        "uk": "Якщо ви вже подали декларацію, цей лист неактуальний."
+      }
+    },
+    {
+      "kennung": "Z-AUFFORDERUNG",
+      "muster": "^Sie werden (?:hiermit )?aufgefordert, den (?:ausstehenden|offenen|fälligen|rückständigen) Betrag (?:in Höhe )?von (⟦\\d+⟧) bis (?:spätestens )?(?:zum )?(⟦\\d+⟧) zu (?:begleichen|zahlen|bezahlen|überweisen)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte zahlen Sie den offenen Betrag von {1} bis {2}.",
+        "tr": "Ödenmemiş {1} tutarını {2} tarihine kadar ödemeniz isteniyor.",
+        "en": "You are asked to pay the outstanding amount of {1} by {2}.",
+        "ar": "يُطلب منك دفع المبلغ المفتوح {1} قبل {2}.",
+        "uk": "Вас просять сплатити заборговану суму {1} до {2}."
+      }
+    },
+    {
+      "kennung": "Z-RECHNUNG",
+      "muster": "^Leider konnten wir (?:bis heute |bisher )?keinen Zahlungseingang (?:zu (?:unserer|der) Rechnung (?:Nr\\. \\S+ )?vom (⟦\\d+⟧) )?feststellen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Für die Rechnung[ vom {1}] ist noch kein Geld angekommen.",
+        "tr": "[{1} tarihli ]fatura için henüz ödeme gelmedi.",
+        "en": "No payment has arrived yet for the invoice[ of {1}].",
+        "ar": "لم يصل بعد أي دفع للفاتورة[ الصادرة في {1}].",
+        "uk": "Оплата за рахунок[ від {1}] ще не надійшла."
+      }
+    },
+    {
+      "kennung": "Z-MAHNGEBUEHR",
+      "muster": "^Für diese Mahnung berechnen wir (?:Ihnen )?(?:eine )?Mahngebühr(?:en)? (?:in Höhe )?von (⟦\\d+⟧)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Für diese Mahnung verlangt der Absender {1} Gebühr.",
+        "tr": "Gönderen bu ihtar için {1} ücret istiyor.",
+        "en": "The sender charges a fee of {1} for this reminder.",
+        "ar": "يطلب المُرسِل رسومًا قدرها {1} مقابل هذا الإنذار.",
+        "uk": "За це нагадування відправник бере {1} збору."
+      }
+    },
+    {
+      "kennung": "Z-INKASSO",
+      "muster": "^Sollte der Betrag nicht (?:fristgerecht|rechtzeitig|bis (?:zum )?⟦\\d+⟧) (?:bei uns )?eingehen, (?:werden wir|müssen wir) (?:die Forderung )?(?:an ein Inkassounternehmen (?:abgeben|übergeben)|ein gerichtliches Mahnverfahren einleiten)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Kommt das Geld nicht pünktlich an, gibt der Absender die Forderung an ein Inkasso-Büro oder ans Gericht weiter. Das kostet zusätzlich.",
+        "tr": "Para zamanında gelmezse gönderen alacağı bir tahsilat şirketine veya mahkemeye devreder. Bu ek masraf demektir.",
+        "en": "If the money doesn't arrive on time, the sender passes the claim to a collection agency or to court. That costs extra.",
+        "ar": "إذا لم يصل المال في الوقت المحدد، يحيل المُرسِل المطالبة إلى شركة تحصيل أو إلى المحكمة. وهذا يكلّف أكثر.",
+        "uk": "Якщо гроші не надійдуть вчасно, відправник передасть борг колекторам або до суду. Це коштує додатково."
+      }
+    },
+    {
+      "kennung": "X-KONTO",
+      "muster": "^([^,]{3,60}), IBAN (⟦\\d+⟧)(?:, Verwendungszweck: (.+?))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Konto von {1}: {2}[ – Verwendungszweck: {3}]",
+        "tr": "{1} hesabı: {2}[ – ödeme açıklaması: {3}]",
+        "en": "Account of {1}: {2}[ – payment reference: {3}]",
+        "ar": "حساب {1}: {2}[ – سبب التحويل: {3}]",
+        "uk": "Рахунок {1}: {2}[ – призначення платежу: {3}]"
+      }
+    },
+    {
+      "kennung": "P-JA",
+      "muster": "^Sie müssen den Betrag (?:von (⟦\\d+⟧) )?(?:be)?zahlen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen den Betrag[ von {1}] bezahlen.",
+        "tr": "Tutarı[ ({1})] ödemeniz gerekiyor.",
+        "en": "You must pay the amount[ of {1}].",
+        "ar": "يجب عليك دفع المبلغ[ ({1})].",
+        "uk": "Ви маєте сплатити суму[ ({1})]."
+      }
+    },
+    {
+      "kennung": "P-NEIN",
+      "muster": "^Sie müssen den Betrag (?:von (⟦\\d+⟧) )?nicht (?:be)?zahlen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen den Betrag[ von {1}] nicht bezahlen.",
+        "tr": "Tutarı[ ({1})] ödemeniz gerekmiyor.",
+        "en": "You do not have to pay the amount[ of {1}].",
+        "ar": "لا يلزمك دفع المبلغ[ ({1})].",
+        "uk": "Вам не потрібно сплачувати суму[ ({1})]."
+      }
+    },
+    {
+      "kennung": "P-NOCHNICHT",
+      "muster": "^Sie müssen den Betrag (?:von (⟦\\d+⟧) )?noch nicht (?:be)?zahlen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen den Betrag[ von {1}] noch nicht bezahlen.",
+        "tr": "Tutarı[ ({1})] henüz ödemeniz gerekmiyor.",
+        "en": "You don't have to pay the amount[ of {1}] yet.",
+        "ar": "لا يلزمك دفع المبلغ[ ({1})] بعد.",
+        "uk": "Вам поки що не потрібно сплачувати суму[ ({1})]."
+      }
+    },
+    {
+      "kennung": "P-NICHTERNEUT",
+      "muster": "^Sie müssen den Betrag (?:von (⟦\\d+⟧) )?nicht (?:erneut|nochmals|noch einmal) (?:be)?zahlen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen den Betrag[ von {1}] nicht noch einmal bezahlen.",
+        "tr": "Tutarı[ ({1})] tekrar ödemeniz gerekmiyor.",
+        "en": "You don't have to pay the amount[ of {1}] again.",
+        "ar": "لا يلزمك دفع المبلغ[ ({1})] مرة أخرى.",
+        "uk": "Вам не потрібно сплачувати суму[ ({1})] повторно."
+      }
+    },
+    {
+      "kennung": "T-JA",
+      "muster": "^(?:Dem|Ihrem) Antrag(?: vom (⟦\\d+⟧))? wird stattgegeben[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag[ vom {1}] wurde genehmigt.",
+        "tr": "[{1} tarihli ]başvurunuz onaylandı.",
+        "en": "Your application[ of {1}] has been approved.",
+        "ar": "تمت الموافقة على طلبك[ المقدّم في {1}].",
+        "uk": "Вашу заяву[ від {1}] схвалено."
+      }
+    },
+    {
+      "kennung": "T-NEIN",
+      "muster": "^(?:Dem|Ihrem) Antrag(?: vom (⟦\\d+⟧))? wird nicht stattgegeben[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag[ vom {1}] wurde abgelehnt.",
+        "tr": "[{1} tarihli ]başvurunuz reddedildi.",
+        "en": "Your application[ of {1}] has been refused.",
+        "ar": "تم رفض طلبك[ المقدّم في {1}].",
+        "uk": "Вашу заяву[ від {1}] відхилено."
+      }
+    }
+  ]
+}

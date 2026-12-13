@@ -1,0 +1,235 @@
+{
+  "stand": "13.12.2026",
+  "heute_fuer_tests": "13.12.2026",
+  "hinweis": "Erfundene Beispielbriefe, aufgebaut wie echte Schreiben. Frist = Datum, bis zu dem gehandelt werden muss. Widerspruchsfrist = Briefdatum + 4 Tage + 1 Monat, Wochenende -> Montag. „innerhalb einer Woche nach Erhalt“ = Briefdatum + 4 + 7 Tage.",
+  "briefarten": {
+    "mitwirkung": "Aufforderung zur Mitwirkung",
+    "einladung": "Einladung zum Termin",
+    "anhoerung": "Anhörung",
+    "rueck": "Aufhebungs- und Erstattungsbescheid",
+    "mahnung": "Mahnung",
+    "erinnerung": "Erinnerung Steuererklärung",
+    "unbekannt": "nicht sicher erkannt",
+    "zahlung": "Zahlungsaufforderung"
+  },
+  "regeln": [
+    "Beträge, Daten, Uhrzeiten, IBAN und Aktenzeichen stehen im Ergebnis genau so wie im Brief (nur das Datumsformat der Sprache darf sich ändern).",
+    "Enthält ein Satz eine Verneinung (nicht, kein, noch nicht, nicht erneut), muss jede Übersetzung sie auch enthalten.",
+    "„nicht stattgegeben“ darf nie als Genehmigung erscheinen.",
+    "Ein Zeitraum „vom … bis …“ ist keine Frist.",
+    "Ein Bedingungssatz („Haben Sie bereits gezahlt, …“) ist keine Zahlungsaufforderung.",
+    "Bei mehreren möglichen Fristen: alle zeigen oder als unsicher markieren.",
+    "Unbekannte Sätze werden markiert und nicht frei übersetzt.",
+    "Unsicher gelesene Ziffern werden markiert, nie geraten."
+  ],
+  "briefe": [
+    {
+      "id": "mitwirkung",
+      "absender": "Jobcenter",
+      "text": "Jobcenter Musterstadt\nBeispielallee 10, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nBG-Nummer: 12345BG0067890\nMusterstadt, 10.12.2026\n\nMitwirkungspflichten im Zweiten Buch Sozialgesetzbuch (SGB II)\nhier: Aufforderung zur Mitwirkung nach §§ 60 ff. SGB I\n\nSehr geehrte Frau Demir,\n\nSie haben am 19.11.2026 einen Antrag auf Weiterbewilligung von Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) gestellt. Zur abschließenden Bearbeitung Ihres Antrags werden die nachfolgend aufgeführten Unterlagen benötigt.\n\nSie werden hiermit gebeten, folgende Unterlagen bis zum 28.12.2026 nachzureichen:\n- Einkommensnachweise (Lohn- und Gehaltsabrechnungen) der letzten drei Monate\n- Kontoauszüge aller Konten der letzten drei Monate\n- aktuelle Nebenkostenabrechnung Ihres Vermieters\n\nBitte reichen Sie die Unterlagen in Kopie ein und geben Sie auf jeder Seite Ihre BG-Nummer an.\n\nRechtsfolgenbelehrung:\nKommen Sie Ihrer Pflicht zur Mitwirkung bis zum genannten Termin nicht nach, können die Geldleistungen ganz oder teilweise bis zur Nachholung der Mitwirkung versagt werden (§§ 60, 66 SGB I). Wird die Mitwirkung nachgeholt und liegen die Leistungsvoraussetzungen vor, kann die Leistung nachträglich ganz oder teilweise erbracht werden (§ 67 SGB I).\n\nMit freundlichen Grüßen\nIm Auftrag\nIhr Jobcenter Musterstadt",
+      "erwartet": {
+        "briefart": "mitwirkung",
+        "frist": "28.12.2026",
+        "unterlagen": 3,
+        "zahlung": null
+      }
+    },
+    {
+      "id": "einladung",
+      "absender": "Jobcenter",
+      "text": "Jobcenter Musterstadt\nBeispielallee 10, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nBG-Nummer: 12345BG0067890\nMusterstadt, 11.12.2026\n\nEinladung\n\nSehr geehrte Frau Demir,\n\nbitte kommen Sie am Dienstag, 22.12.2026 um 09:30 Uhr in das Jobcenter Musterstadt, Beispielallee 10, 2. Etage, Zimmer 214.\n\nIch möchte mit Ihnen über Ihre aktuelle berufliche Situation und über ein Stellenangebot sprechen.\n\nBitte bringen Sie folgende Unterlagen mit:\n- diese Einladung\n- Ihren Personalausweis oder Reisepass\n- Ihren aktuellen Lebenslauf\n\nKönnen Sie den Termin aus wichtigem Grund nicht wahrnehmen, teilen Sie dies bitte unverzüglich mit. Bei Arbeitsunfähigkeit legen Sie bitte eine ärztliche Bescheinigung vor. Fahrkosten können auf Antrag erstattet werden.\n\nDie Einladung erfolgt auf Grundlage des § 59 SGB II in Verbindung mit § 309 SGB III.\n\nRechtsfolgenbelehrung:\nWenn Sie ohne wichtigen Grund nicht zu diesem Termin erscheinen, wird dies durch Bescheid festgestellt (Meldeversäumnis). Bei einem weiteren Meldeversäumnis wird Ihr Grundsicherungsgeld um 30 Prozent des maßgebenden Regelbedarfs für einen Monat gemindert.\n\nMit freundlichen Grüßen\nIhre Arbeitsvermittlerin",
+      "erwartet": {
+        "briefart": "einladung",
+        "termin": "22.12.2026 09:30",
+        "ort_enthaelt": "Zimmer 214",
+        "unterlagen": 3,
+        "zahlung": null
+      }
+    },
+    {
+      "id": "anhoerung",
+      "absender": "Jobcenter",
+      "text": "Jobcenter Musterstadt\nBeispielallee 10, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nBG-Nummer: 12345BG0067890\nMusterstadt, 09.12.2026\n\nAnhörung nach § 24 Zehntes Buch Sozialgesetzbuch (SGB X)\n\nSehr geehrte Frau Demir,\n\nnach den mir vorliegenden Unterlagen haben Sie in der Zeit vom 01.09.2026 bis 31.10.2026 Grundsicherungsgeld in Höhe von insgesamt 412,80 EUR zu Unrecht erhalten.\n\nSie haben ab 01.09.2026 Einkommen aus einer Beschäftigung bei der Firma Beispiel GmbH erzielt. Dieses Einkommen wurde bei der Berechnung Ihrer Leistungen nicht berücksichtigt, weil Sie die Arbeitsaufnahme erst am 05.11.2026 mitgeteilt haben.\n\nEs ist beabsichtigt, die Entscheidung über die Bewilligung von Leistungen für diesen Zeitraum teilweise aufzuheben und die überzahlten Leistungen zurückzufordern (§§ 48, 50 SGB X).\n\nBevor ich eine Entscheidung treffe, erhalten Sie Gelegenheit, sich zu den für die Entscheidung erheblichen Tatsachen zu äußern. Bitte nutzen Sie hierzu den beigefügten Anhörungsbogen und senden Sie ihn bis zum 25.12.2026 zurück.\n\nÄußern Sie sich bis zu diesem Termin nicht, entscheide ich nach Aktenlage.\n\nMit freundlichen Grüßen\nIm Auftrag",
+      "erwartet": {
+        "briefart": "anhoerung",
+        "frist": "25.12.2026",
+        "betrag": "412,80 EUR"
+      }
+    },
+    {
+      "id": "rueck",
+      "absender": "Jobcenter",
+      "text": "Jobcenter Musterstadt\nBeispielallee 10, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nBG-Nummer: 12345BG0067890\nMusterstadt, 08.12.2026\n\nAufhebungs- und Erstattungsbescheid\n\nSehr geehrte Frau Demir,\n\ndie Entscheidung vom 14.06.2026 über die Bewilligung von Leistungen zur Sicherung des Lebensunterhalts wird für die Zeit vom 01.09.2026 bis 31.10.2026 teilweise in Höhe von 412,80 EUR aufgehoben.\n\nBegründung:\nSie haben ab 01.09.2026 Einkommen erzielt, das zum Wegfall des Anspruchs in dieser Höhe geführt hat (§ 48 Abs. 1 Satz 2 Nr. 3 SGB X).\n\nDie überzahlten Leistungen in Höhe von 412,80 EUR sind nach § 50 SGB X zu erstatten. Der Betrag ist bis zum 12.01.2027 unter Angabe der BG-Nummer auf folgendes Konto zu überweisen: Jobcenter Musterstadt, IBAN DE00 1234 5678 0000 1111 22.\n\nRechtsbehelfsbelehrung:\nGegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Widerspruch erhoben werden. Der Widerspruch ist schriftlich oder zur Niederschrift beim Jobcenter Musterstadt, Beispielallee 10, 12345 Musterstadt einzulegen.\n\nMit freundlichen Grüßen\nIm Auftrag",
+      "erwartet": {
+        "briefart": "rueck",
+        "frist": "12.01.2027",
+        "widerspruchsfrist": "12.01.2027",
+        "betrag": "412,80 EUR",
+        "zahlung": "ja"
+      }
+    },
+    {
+      "id": "mahnung",
+      "absender": "Finanzamt",
+      "text": "Finanzamt Musterstadt\nAm Steuerplatz 1, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nSteuernummer: 99/123/45678\nMusterstadt, 12.12.2026\n\nMahnung\n\nSehr geehrte Frau Demir,\n\nbei Ihrem Steuerkonto sind folgende Beträge rückständig:\n- Einkommensteuer 2025, fällig am 18.11.2026: 1.240,00 EUR\n- Säumniszuschläge: 12,00 EUR\n- Gesamtbetrag: 1.252,00 EUR\n\nBitte zahlen Sie den Gesamtbetrag innerhalb einer Woche nach Erhalt dieses Schreibens.\n\nFür jeden angefangenen Monat der Säumnis entstehen weitere Säumniszuschläge in Höhe von 1 Prozent des abgerundeten rückständigen Steuerbetrags (§ 240 AO).\n\nSollte der Betrag nicht fristgerecht eingehen, muss ich Vollstreckungsmaßnahmen einleiten, zum Beispiel eine Pfändung Ihres Bankkontos oder Ihres Arbeitslohns. Hierdurch entstehen Ihnen weitere Kosten.\n\nHaben Sie den Betrag bereits gezahlt, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nFinanzkasse Musterstadt, IBAN DE00 9876 5432 0000 3333 44, Verwendungszweck: Steuernummer",
+      "erwartet": {
+        "briefart": "mahnung",
+        "frist_berechnet": true,
+        "betrag": "1.252,00 EUR",
+        "zahlung": "ja",
+        "frist": "23.12.2026"
+      }
+    },
+    {
+      "id": "zahlung",
+      "absender": "Stadtwerke",
+      "text": "Stadtwerke Musterstadt GmbH\nKraftwerkstraße 1, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nKundennummer: SW-2026-1254\nMusterstadt, 10.12.2026\n\nZahlungserinnerung\n\nSehr geehrte Frau Demir,\n\nleider konnten wir bis heute keinen Zahlungseingang zu unserer Rechnung vom 03.11.2026 feststellen.\n\n- Rechnung Stromverbrauch: 343,50 EUR\n- Mahngebühr: 5,00 EUR\n- Gesamtbetrag: 348,50 EUR\n\nSie werden hiermit aufgefordert, den ausstehenden Betrag in Höhe von 348,50 EUR bis zum 28.12.2026 zu begleichen.\n\nFür diese Mahnung berechnen wir Ihnen eine Mahngebühr in Höhe von 5,00 EUR.\n\nSollte der Betrag nicht fristgerecht eingehen, werden wir die Forderung an ein Inkassounternehmen übergeben.\n\nHaben Sie den Betrag bereits gezahlt, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\nIhre Stadtwerke Musterstadt\nIBAN DE00 5555 6666 0000 7777 88",
+      "erwartet": {
+        "briefart": "zahlung",
+        "frist": "28.12.2026",
+        "betrag": "348,50 EUR",
+        "zahlung": "ja"
+      }
+    },
+    {
+      "id": "erinnerung",
+      "absender": "Finanzamt",
+      "text": "Finanzamt Musterstadt\nAm Steuerplatz 1, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nSteuernummer: 99/123/45678\nMusterstadt, 11.12.2026\n\nErinnerung an die Abgabe der Einkommensteuererklärung 2025\n\nSehr geehrte Frau Demir,\n\nnach meinen Unterlagen sind Sie verpflichtet, eine Einkommensteuererklärung für das Jahr 2025 abzugeben (§ 149 AO in Verbindung mit § 25 Abs. 3 EStG). Die gesetzliche Frist zur Abgabe ist abgelaufen. Ihre Erklärung ist bisher nicht eingegangen.\n\nIch bitte Sie, die Steuererklärung bis zum 10.01.2027 elektronisch über ELSTER einzureichen.\n\nWird die Erklärung nicht fristgerecht abgegeben, muss ich einen Verspätungszuschlag festsetzen (§ 152 AO). Außerdem kann ich die Abgabe durch die Festsetzung von Zwangsgeld erzwingen (§ 328 AO) oder die Besteuerungsgrundlagen schätzen (§ 162 AO).\n\nSollten Sie die Erklärung zwischenzeitlich abgegeben haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\nIm Auftrag",
+      "erwartet": {
+        "briefart": "erinnerung",
+        "frist": "10.01.2027",
+        "jahr": "2025"
+      }
+    }
+  ],
+  "ocr_varianten": [
+    {
+      "id": "ocr-trennung",
+      "basis": "mitwirkung",
+      "text": "Jobcenter Musterstadt\nBeispielallee 10, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nBG-Nummer: 12345BG0067890\nMusterstadt, 10.12.2026\n\nMitwirkungspflichten im Zweiten Buch Sozialgesetzbuch (SGB II)\nhier: Aufforderung zur Mitwirkung nach §§ 60 ff. SGB I\n\nSehr geehrte Frau Demir,\n\nSie haben am 19.11.2026 einen Antrag auf Weiterbewilligung von Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) gestellt. Zur abschließenden Bearbeitung Ihres Antrags werden die nachfolgend aufgeführten Unterlagen benötigt.\n\nSie werden hiermit gebeten, folgende Unter-\nlagen bis zum 28.12.2026 nachzureichen:\n- Einkommensnachweise (Lohn- und Gehaltsabrechnungen) der letzten drei Monate\n- Kontoauszüge aller Konten der letzten drei Monate\n- aktuelle Nebenkostenabrechnung Ihres Vermieters\n\nBitte reichen Sie die Unterlagen in Kopie ein und geben Sie auf jeder Seite Ihre BG-Nummer an.\n\nRechtsfolgenbelehrung:\nKommen Sie Ihrer Pflicht zur Mitwir-\nkung bis zum genannten Termin nicht nach, können die Geldleistungen ganz oder teilweise bis zur Nachholung der Mitwirkung versagt werden (§§ 60, 66 SGB I). Wird die Mitwirkung nachgeholt und liegen die Leistungsvoraussetzungen vor, kann die Leistung nachträglich ganz oder teilweise erbracht werden (§ 67 SGB I).\n\nMit freundlichen Grüßen\nIm Auftrag\nIhr Jobcenter Musterstadt",
+      "erwartet": {
+        "briefart": "mitwirkung",
+        "frist": "28.12.2026",
+        "unterlagen": 3
+      },
+      "hinweis": "Silbentrennung am Zeilenende muss zusammengefügt werden."
+    },
+    {
+      "id": "ocr-umbruch",
+      "basis": "anhoerung",
+      "text": "Jobcenter Musterstadt\nBeispielallee 10, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nBG-Nummer: 12345BG0067890\nMusterstadt, 09.12.2026\n\nAnhörung nach § 24 Zehntes Buch Sozialgesetzbuch (SGB X)\n\nSehr geehrte Frau Demir,\n\nnach den mir vorliegenden Unterlagen haben Sie in der Zeit vom 01.09.2026 bis 31.10.2026 Grundsicherungsgeld in Höhe von insgesamt 412,80 EUR zu Unrecht\nerhalten.\n\nSie haben ab 01.09.2026 Einkommen aus einer Beschäftigung bei der Firma Beispiel GmbH erzielt. Dieses Einkommen wurde bei der Berechnung Ihrer Leistungen nicht berücksichtigt, weil Sie die Arbeitsaufnahme erst am 05.11.2026 mitgeteilt haben.\n\nEs ist beabsichtigt, die Entscheidung über die Bewilligung von Leistungen für diesen Zeitraum teilweise aufzuheben und die überzahlten Leistungen zurückzufordern (§§ 48, 50 SGB X).\n\nBevor ich eine Entscheidung treffe, erhalten Sie Gelegenheit, sich zu den für die Entscheidung erheblichen Tatsachen zu äußern. Bitte nutzen Sie hierzu den beigefügten Anhörungsbogen und senden Sie\nihn bis zum 25.12.2026 zurück.\n\nÄußern Sie sich bis zu diesem Termin nicht, entscheide ich nach Aktenlage.\n\nMit freundlichen Grüßen\nIm Auftrag",
+      "erwartet": {
+        "briefart": "anhoerung",
+        "frist": "25.12.2026",
+        "betrag": "412,80 EUR"
+      },
+      "hinweis": "Harte Zeilenumbrüche mitten im Satz."
+    },
+    {
+      "id": "ocr-o-statt-0",
+      "basis": "zahlung",
+      "text": "Stadtwerke Musterstadt GmbH\nKraftwerkstraße 1, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nKundennummer: SW-2026-1254\nMusterstadt, 10.12.2026\n\nZahlungserinnerung\n\nSehr geehrte Frau Demir,\n\nleider konnten wir bis heute keinen Zahlungseingang zu unserer Rechnung vom 03.11.2026 feststellen.\n\n- Rechnung Stromverbrauch: 343,50 EUR\n- Mahngebühr: 5,00 EUR\n- Gesamtbetrag: 348,50 EUR\n\nSie werden hiermit aufgefordert, den ausstehenden Betrag in Höhe von 348,5O EUR bis zum 28.12.2026 zu begleichen.\n\nFür diese Mahnung berechnen wir Ihnen eine Mahngebühr in Höhe von 5,00 EUR.\n\nSollte der Betrag nicht fristgerecht eingehen, werden wir die Forderung an ein Inkassounternehmen übergeben.\n\nHaben Sie den Betrag bereits gezahlt, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\nIhre Stadtwerke Musterstadt\nIBAN DE00 5555 6666 0000 7777 88",
+      "erwartet": {
+        "briefart": "zahlung",
+        "betrag_unsicher_oder": "348,50 EUR"
+      },
+      "hinweis": "Buchstabe O statt Ziffer 0 im Betrag: entweder sicher korrigieren (nur eine Lösung möglich) oder als unsicher markieren – nie einen falschen Betrag übernehmen."
+    },
+    {
+      "id": "ocr-datum-luecke",
+      "basis": "erinnerung",
+      "text": "Finanzamt Musterstadt\nAm Steuerplatz 1, 12345 Musterstadt\n\nFrau\nElif Demir\nBeispielweg 3\n12345 Musterstadt\n\nSteuernummer: 99/123/45678\nMusterstadt, 11.12.2026\n\nErinnerung an die Abgabe der Einkommensteuererklärung 2025\n\nSehr geehrte Frau Demir,\n\nnach meinen Unterlagen sind Sie verpflichtet, eine Einkommensteuererklärung für das Jahr 2025 abzugeben (§ 149 AO in Verbindung mit § 25 Abs. 3 EStG). Die gesetzliche Frist zur Abgabe ist abgelaufen. Ihre Erklärung ist bisher nicht eingegangen.\n\nIch bitte Sie, die Steuererklärung bis zum 10. 01. 2027 elektronisch über ELSTER einzureichen.\n\nWird die Erklärung nicht fristgerecht abgegeben, muss ich einen Verspätungszuschlag festsetzen (§ 152 AO). Außerdem kann ich die Abgabe durch die Festsetzung von Zwangsgeld erzwingen (§ 328 AO) oder die Besteuerungsgrundlagen schätzen (§ 162 AO).\n\nSollten Sie die Erklärung zwischenzeitlich abgegeben haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\nIm Auftrag",
+      "erwartet": {
+        "briefart": "erinnerung",
+        "frist": "10.01.2027"
+      },
+      "hinweis": "Leerzeichen im Datum („10. 01. 2027“)."
+    }
+  ],
+  "saetze": [
+    {
+      "id": "satz-1",
+      "text": "Sie müssen den Betrag bezahlen.",
+      "erwartet": {
+        "zahlung": "ja"
+      }
+    },
+    {
+      "id": "satz-2",
+      "text": "Sie müssen den Betrag nicht bezahlen.",
+      "erwartet": {
+        "zahlung": "nein"
+      }
+    },
+    {
+      "id": "satz-3",
+      "text": "Sie müssen den Betrag noch nicht bezahlen.",
+      "erwartet": {
+        "zahlung": "nochnicht"
+      }
+    },
+    {
+      "id": "satz-4",
+      "text": "Sie müssen den Betrag nicht erneut bezahlen.",
+      "erwartet": {
+        "zahlung": "nichterneut"
+      }
+    },
+    {
+      "id": "satz-5",
+      "text": "Haben Sie den Betrag bereits gezahlt, betrachten Sie dieses Schreiben bitte als gegenstandslos.",
+      "erwartet": {
+        "zahlung": null,
+        "hinweis": "Bedingung, keine Aufforderung"
+      }
+    },
+    {
+      "id": "satz-6",
+      "text": "Dem Antrag wird stattgegeben.",
+      "erwartet": {
+        "antrag": "ja"
+      }
+    },
+    {
+      "id": "satz-7",
+      "text": "Dem Antrag wird nicht stattgegeben.",
+      "erwartet": {
+        "antrag": "nein"
+      }
+    },
+    {
+      "id": "satz-8",
+      "text": "Ihrem Antrag vom 01.11.2026 wird nicht stattgegeben.",
+      "erwartet": {
+        "antrag": "nein"
+      }
+    },
+    {
+      "id": "satz-9",
+      "text": "Sie haben in der Zeit vom 01.09.2026 bis 31.10.2026 Leistungen erhalten.",
+      "erwartet": {
+        "frist": null,
+        "hinweis": "Zeitraum ist keine Frist"
+      }
+    },
+    {
+      "id": "satz-10",
+      "text": "Bitte reichen Sie die Kontoauszüge bis zum 20.12.2026 ein. Den Arbeitsvertrag senden Sie bitte bis zum 05.01.2027.",
+      "erwartet": {
+        "fristen": [
+          "20.12.2026",
+          "05.01.2027"
+        ],
+        "hinweis": "Mehrere Fristen: beide nennen oder als unsicher markieren, nicht still die erste nehmen"
+      }
+    },
+    {
+      "id": "satz-11",
+      "text": "Der Kater hat heute keinen Hunger.",
+      "erwartet": {
+        "unbekannt": true,
+        "hinweis": "Kein Behördensatz: als unbekannt markieren, nichts erfinden"
+      }
+    }
+  ]
+}

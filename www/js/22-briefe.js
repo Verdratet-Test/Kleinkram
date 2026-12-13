@@ -94,7 +94,8 @@ function briefSheet(art,o){const c=o.cid?(S.contracts||[]).find(x=>x.id===o.cid)
   <label class="f">Worum geht es?<input class="inp" id="bBs" placeholder="z. B. Ablehnung der Kostenübernahme für …"></label><p class="small muted" id="bFr"></p>
   <label class="f">Begründung<textarea class="inp" id="bBg" rows="5"></textarea></label>
   <label class="switch"><span>Begründung reiche ich nach</span><input type="checkbox" id="bNach"></label>`,
- frei:`<label class="f">Empfänger<textarea class="inp" id="bAn" rows="4"></textarea></label><label class="f">Betreff<input class="inp" id="bBs"></label><label class="f">Text<textarea class="inp" id="bBg" rows="8"></textarea></label>`};
+ /* frei lässt sich vorbelegen (o.an, o.betreff, o.text, o.ref) – z. B. mit einem Antwortbrief aus „Brief verstehen“ (37) */
+ frei:`<label class="f">Empfänger${o.an&&o.an.split('\n').length<2?' <span class="small muted">– bitte die Anschrift ergänzen</span>':''}<textarea class="inp" id="bAn" rows="4">${esc(o.an||'')}</textarea></label><label class="f">Betreff<input class="inp" id="bBs" value="${esc(o.betreff||'')}"></label>${(o.ref||[]).length?`<p class="small muted">${o.ref.map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(' · ')}</p>`:''}<label class="f">Text <span class="small muted">– Anrede und Gruß setzt Kleinkram selbst</span><textarea class="inp" id="bBg" rows="${o.text?12:8}">${esc(o.text||'')}</textarea></label>`};
  sheet(`<h2>${BRIEF_ART[art]}</h2>${meFields()}${F[art]}
  <label class="f">Versandart (steht über der Adresse)<select class="inp" id="bVa"><option value="">– keine –</option><option ${art==='kuendigung'?'selected':''}>Einschreiben</option><option>Einschreiben mit Rückschein</option><option>Per E-Mail</option><option>Per Fax</option></select></label>
  ${art==='kuendigung'?'<p class="small muted">Tipp: Wurde der Vertrag online abgeschlossen, muss der Anbieter einen Kündigungsbutton auf seiner Website haben (§ 312k BGB). Dann kannst du den Text auch dort einfügen.</p>':''}
@@ -116,7 +117,7 @@ function briefSheet(art,o){const c=o.cid?(S.contracts||[]).find(x=>x.id===o.cid)
     L.absaetze.push(`gegen Ihren Bescheid${b?` vom ${fmtDate(b)}`:''}${az?` (Aktenzeichen ${az})`:''} lege ich hiermit fristgerecht Widerspruch ein.`);
     if(s.querySelector('#bNach').checked)L.absaetze.push('Die Begründung reiche ich gesondert nach.');else if(val('bBg'))L.absaetze.push('Begründung:\n'+val('bBg'));
     L.absaetze.push('Bitte bestätigen Sie mir den Eingang des Widerspruchs schriftlich.');extra={nach:s.querySelector('#bNach').checked}}
-   if(art==='frei'){L.betreff=val('bBs')||'Schreiben';L.absaetze.push(val('bBg')||'')}
+   if(art==='frei'){L.betreff=val('bBs')||'Schreiben';if((o.ref||[]).length)L.ref=o.ref.slice(0,3);const ab=(val('bBg')||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);L.absaetze.push(...(ab.length?ab:['']))}
    const rec={id:uid(),art,datum:today(),betreff:L.betreff,L};briefe().push(rec);S.briefe=briefe().slice(-30);
    if(extra&&extra.nach)S.tasks.push({id:uid(),title:`Begründung nachreichen: ${L.betreff.slice(0,50)}`,cat:'verwaltung',due:addDays(today(),21),created:today(),postponed:0,started:false,done:null,steps:[],cost:null,bundle:'',buddy:null});
    pts(10,'Brief geschrieben');save();briefOut(L,rec,extra)}})}

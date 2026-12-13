@@ -173,7 +173,7 @@ let ECKEN=0;
  await p.evaluate(()=>{go('ich')});T(await p.evaluate(()=>[...document.querySelectorAll('#fnList .fr-t b')].map(e=>e.textContent).includes('Papier-Stapel')),'Einfache Ansicht in „Alles“: der Stapel gehört zum Anfang');
  await p.context().close();
  // bisheriger Nutzer: Hinweis
- p=await seite({name:'G2'});r=await p.evaluate(()=>{S.set.neu=['start','tempo'];save();neuZeigen();const h=document.querySelector('#sheetHost h2')&&document.querySelector('#sheetHost h2').textContent;const k=document.querySelector('#sheetHost .stack .btn.pri');const kt=k&&k.textContent;k&&k.click();return{h,kt,nach:document.querySelector('#sheetHost h2')&&document.querySelector('#sheetHost h2').textContent,start:S.start?S.start.pages[0].items.map(i=>i.id).join():''}});
+ p=await seite({name:'G2'});r=await p.evaluate(()=>{S.set.neu=NEU.map(x=>x.id).filter(x=>x!=='stapel');save();neuZeigen();   /* alles gesehen außer dem Stapel (seit v1.48 gibt es weitere Hinweise) */const h=document.querySelector('#sheetHost h2')&&document.querySelector('#sheetHost h2').textContent;const k=document.querySelector('#sheetHost .stack .btn.pri');const kt=k&&k.textContent;k&&k.click();return{h,kt,nach:document.querySelector('#sheetHost h2')&&document.querySelector('#sheetHost h2').textContent,start:S.start?S.start.pages[0].items.map(i=>i.id).join():''}});
  T(r.h==='Neu: Papier-Stapel'&&r.kt==='Stapel ansehen'&&r.nach==='Papier-Stapel','Bisherige Nutzer: einmaliger Hinweis „Neu: Papier-Stapel“, der Knopf öffnet ihn',r);
  await p.context().close();
  T(ECKEN>0,'Wird ein Blatt aus dem Stapel nicht sicher erkannt, fragt Kleinkram nach den Ecken (wie beim Rechnung-Scannen) – kam '+ECKEN+'-mal vor');

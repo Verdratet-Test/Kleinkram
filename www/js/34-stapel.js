@@ -76,7 +76,8 @@ function stapelAufheben(id){const x=stapel().find(z=>z.id===id);if(!x)return;
 function nachAblage(art,o,sid,dann){let ausStapel=false;
  if(sid&&stapel().some(z=>z.id===sid)){stapelRaus(sid);stHeute().n++;save();render();ausStapel=true}
  const weiter=()=>{if(dann){dann();return}if(!ausStapel)return;const n=stapel().length;if(!n){toast('Stapel geschafft – alles ist abgelegt.');return}stapelSheet()};
- let tipp=null;if(art==='rechnung'&&S.set.tipps!==false&&mod('papier')&&!o.tipp)tipp=vertragTipp(o)||garantieTipp(o);
+ /* eine Rechnung, die eigentlich ein Brief vom Amt ist: zuerst die Erklärung anbieten (37), sonst die bisherigen Vorschläge */
+ let tipp=null;if(art==='rechnung'&&!o.tipp){if(typeof bvTipp==='function')tipp=bvTipp(o);if(!tipp&&S.set.tipps!==false&&mod('papier'))tipp=vertragTipp(o)||garantieTipp(o)}
  if(tipp){o.tipp=1;save();setTimeout(()=>{const t=$('#toastHost');if(t)t.innerHTML='';tipp(weiter)},1000)}   /* die Punkte-Meldung liegt sonst genau über dem Knopf */
  else setTimeout(weiter,ausStapel?900:0)}
 

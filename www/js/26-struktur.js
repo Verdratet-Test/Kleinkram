@@ -78,8 +78,13 @@ async function smartPhoto(file){let im;try{im=await prepDoc(file,file._stapel?{a
  if(qr){invoiceSheet(mark(Object.assign({},inv,qr,{alts:{amount:[],iban:[]},src:{due:inv.src.due},amountSure:true})),img,'qr');return}
  const L=text.split('\n');const dated=typeof plDates==='function'?L.filter(l=>plDates(l).length).length:0;
  if(dated>=5&&!inv.iban){toast('Sieht aus wie ein Plan – suche deine Zeilen');planScan(file);return}
- if(inv.iban||(inv.amount&&/rechnung|mahnung|zahlungserinnerung|zu zahlen|betrag/i.test(text))){invoiceSheet(mark(inv),img,'ocr');return}
- newDocSheet({img,text,title:text.trim()?guessDocTitle(text):'',stapelId:sid});if(!text.trim())toast('Kein Text erkannt – als Dokument ablegen?')}
+ /* Brief vom Amt erkannt (37)? Dann zuerst die Erklärung anbieten; „Nur ablegen“ und Schließen führen auf den bisherigen Weg. */
+ const bv=typeof bvErkennen==='function'?bvErkennen(text):null;
+ if(inv.iban||(inv.amount&&/rechnung|mahnung|zahlungserinnerung|zu zahlen|betrag/i.test(text))){const alsRechnung=()=>invoiceSheet(mark(inv),img,'ocr');
+  if(bv&&bv.amt){bvAnbieten({r:bv.r,text,img,ocr:res,stapelId:sid,sonst:alsRechnung,sonstName:'Als Rechnung ablegen'});return}alsRechnung();return}
+ const alsDokument=()=>{newDocSheet({img,text,title:text.trim()?guessDocTitle(text):'',stapelId:sid});if(!text.trim())toast('Kein Text erkannt – als Dokument ablegen?')};
+ if(bv){bvAnbieten({r:bv.r,text,img,ocr:res,stapelId:sid,sonst:alsDokument,sonstName:'Nur ablegen'});return}
+ alsDokument()}
 document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='spCam'||t.id==='spGal')){const f=t.files[0];t.value='';if(f){closeSheet();smartPhoto(f)}}});
 
 /* ---------- Start: Design anwenden, ggf. Einrichtung ---------- */

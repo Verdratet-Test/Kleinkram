@@ -72,6 +72,7 @@ function pdfItemSheet(id){const p=pdfList().find(x=>x.id===id);if(!p)return;
  sheet(`<h2>${esc(p.name)}</h2><p class="small muted">${p.pages?`${p.pages} Seite${p.pages===1?'':'n'} · `:''}${pdfSize(p.size||0)} · ${fmtDate((p.created||'').slice(0,10))}${p.signed?' · unterschrieben':''}</p>
  ${p.locked?'<p class="small">Diese PDF ist mit einem Passwort geschützt. Ansehen geht nach Eingabe des Passworts, bearbeiten nicht.</p>':''}
  <button class="btn pri block" id="piE">${p.locked?'Ansehen':'Öffnen · ausfüllen · unterschreiben'}</button>
+ ${!p.locked&&typeof bvDa==='function'&&bvDa()?`<button class="btn block" data-act="bvPdf" data-id="${p.id}" style="margin-top:8px">${typeof ic==='function'?ic('bulb',18):''} Brief verstehen</button>`:''}
  <div class="grid2" style="margin-top:8px"><button class="btn" id="piS">Teilen / Drucken</button><button class="btn" id="piD">Speichern</button></div>
  <div class="grid2" style="margin-top:8px"><button class="btn ghost" id="piR">Umbenennen</button><button class="btn ghost danger" id="piX">Löschen</button></div>`,s=>{
   s.querySelector('#piE').onclick=()=>{closeSheet();pdfEdit(id)};
@@ -352,7 +353,10 @@ async function pdfFindSheet(){if(!PD)return;
 /* ---------- Brief → unterschreiben; PDF von anderen Apps ---------- */
 async function pdfFromBytes(bytes,name,src){const it=await pdfStore(bytes,name,src);if(!it)return;closeSheet();render();pdfEdit(it.id)}
 async function pdfShared(){if(!CAP)return;let r;try{r=await CapP('KleinkramNative').geteilteDatei()}catch(e){if(e&&/40 MB/.test(e.message||''))toast(e.message);return}
- if(!r||!r.data)return;if(PD)pdfClose(true);const it=await pdfStore(pdfBytes(r.data),r.name||'Dokument','geteilt');if(!it)return;UI.abl='pdf';go('ablage');toast('PDF übernommen.');pdfEdit(it.id)}
+ if(!r||!r.data)return;if(PD)pdfClose(true);const it=await pdfStore(pdfBytes(r.data),r.name||'Dokument','geteilt');if(!it)return;UI.abl='pdf';go('ablage');toast('PDF übernommen.');
+ /* steht ein Brief vom Amt drin (Textebene), zuerst die Erklärung anbieten (37) – „PDF öffnen“ und Schließen führen auf den bisherigen Weg */
+ try{if(typeof bvPdfAngebot==='function'&&await bvPdfAngebot(it.id,()=>pdfEdit(it.id)))return}catch(e){}
+ pdfEdit(it.id)}
 if(CAP){try{CapP('KleinkramNative').addListener('geteilt',()=>pdfShared())}catch(e){}setTimeout(pdfShared,900)}
 window.addEventListener('resize',()=>{if(PD){clearTimeout(PD.rz);PD.rz=setTimeout(pdfLayout,200)}});
 
