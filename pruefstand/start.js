@@ -1,4 +1,4 @@
-// Freie Startseite, „Alle Funktionen“, Dringend-Zeile, Leiste unten (v1.45) – Prüfungen im Browser.
+// Freie Startseite, „Alle Funktionen“, Dringend-Zeile, Leiste (v1.45, Leiste links seit v1.48 – eigene Prüfungen in leiste.js) – Prüfungen im Browser.
 // Aufruf: node start.js [bilder]   (mit „bilder“ entstehen zusätzlich Bildschirmfotos in ./shots/)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const BILDER=process.argv.includes('bilder');const B='http://localhost:8123';
@@ -12,10 +12,10 @@ const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung')
 
  // ---------- A) Startseite aus der Vorlage ----------
  let p=await seite();
- let r=await p.evaluate(()=>({tab:UI.tab,items:S.start.pages[0].items.map(i=>i.k+':'+i.id+(i.sz?'/'+i.sz:'')),sichtbar:[...document.querySelectorAll('#stGrid .si')].map(e=>e.dataset.wg||'app'),h1:document.querySelector('h1').textContent,nav:[...document.querySelectorAll('#nav>*')].map(e=>e.textContent.trim())}));
+ let r=await p.evaluate(()=>({tab:UI.tab,items:S.start.pages[0].items.map(i=>i.k+':'+i.id+(i.sz?'/'+i.sz:'')),sichtbar:[...document.querySelectorAll('#stGrid .si')].map(e=>e.dataset.wg||'app'),h1:document.querySelector('h1').textContent,nav:[...document.querySelectorAll('#nav [aria-current]')].map(e=>e.textContent.trim())}));
  T(r.tab==='heute'&&/Erika/.test(r.h1)&&r.items.length>=12,'Startseite steht: Begrüßung und Vorlage aus dem bisherigen „Heute“',r);
  T(['kopf','freizeit','wochenziele','eine','routinen','zahlen','miete','termine','geburtstage','bald','topf'].every(w=>r.sichtbar.includes(w))&&r.sichtbar.filter(x=>x==='app').length===4,'Alle bisherigen Abschnitte sind als Widgets da, dazu vier Symbole und „Noch zu zahlen“',r.sichtbar);
- T(JSON.stringify(r.nav)===JSON.stringify(['Start','Kalender','Aufgaben','Ablage','Alles']),'Leiste unten: Start · Kalender · Aufgaben · Ablage · Alles',r.nav);
+ T(JSON.stringify(r.nav)===JSON.stringify(['Start','Kalender','Aufgaben','Ablage','Alles']),'Leiste: Start · Kalender · Aufgaben · Ablage · Alles',r.nav);
  await shot(p,'01-start');
  // Dringend
  r=await p.evaluate(()=>{const d=document.querySelector('.dring');return d?d.textContent:''});
@@ -85,10 +85,10 @@ const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung')
  // Leiste
  await p.click('.se-slot[data-i="1"]');await p.click('#sheetHost [data-dk="wecker"]');
  await p.click('[data-act="seDone"]');await shot(p,'06-seite-geld');
- r=await p.evaluate(()=>({nav:[...document.querySelectorAll('#nav>*')].map(e=>e.textContent.trim()),chips:[...document.querySelectorAll('.st-pages .chip-btn')].map(e=>e.textContent.trim()),edit:UI.edit,gespeichert:JSON.parse(localStorage.getItem('kleinkram-v1')).start.pages.map(x=>x.name+':'+x.items.length),dock:JSON.parse(localStorage.getItem('kleinkram-v1')).set.dock}));
+ r=await p.evaluate(()=>({nav:[...document.querySelectorAll('#nav [aria-current]')].map(e=>e.textContent.trim()),chips:[...document.querySelectorAll('.st-pages .chip-btn')].map(e=>e.textContent.trim()),edit:UI.edit,gespeichert:JSON.parse(localStorage.getItem('kleinkram-v1')).start.pages.map(x=>x.name+':'+x.items.length),dock:JSON.parse(localStorage.getItem('kleinkram-v1')).set.dock}));
  T(r.edit===null&&r.nav.join()==='Start,Kalender,Wecker,Ablage,Alles'&&r.chips.join()==='Start,Geld'&&r.gespeichert[1]==='Geld:3'&&r.dock[1]==='wecker','Fertig: Leiste zeigt jetzt „Wecker“, zwei Seiten als Reiter, alles gespeichert',r);
  await p.reload();await p.waitForTimeout(500);
- T(await p.evaluate(()=>S.start.pages.length===2&&S.start.pages[1].items.length===3&&S.set.dock[1]==='wecker'&&[...document.querySelectorAll('#nav>*')].map(e=>e.textContent.trim()).join()==='Start,Kalender,Wecker,Ablage,Alles'),'Nach Neustart der App ist alles noch so');
+ T(await p.evaluate(()=>S.start.pages.length===2&&S.start.pages[1].items.length===3&&S.set.dock[1]==='wecker'&&[...document.querySelectorAll('#nav [aria-current]')].map(e=>e.textContent.trim()).join()==='Start,Kalender,Wecker,Ablage,Alles'),'Nach Neustart der App ist alles noch so');
  await p.click('#nav [data-fn="wecker"]');T(await p.evaluate(()=>/Wecker/.test(document.querySelector('#sheetHost h2').textContent)),'Favorit „Wecker“ in der Leiste öffnet den Wecker');await p.evaluate(()=>closeSheet());
  // „Rechnung scannen“ als Favorit: die Datei-Auswahl dazu gibt es auf jeder Ansicht genau einmal
  {const merk=await p.evaluate(()=>JSON.stringify(S.set.dock));

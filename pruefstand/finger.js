@@ -34,7 +34,7 @@ let ok=0,bad=0;const T=(c,t,x)=>{if(c){ok++;console.log('✓ '+t)}else{bad++;con
  await p.evaluate(()=>stDone());await p.waitForTimeout(150);
  await ts('touchStart',320,500);for(let k=1;k<=6;k++){await ts('touchMove',320-k*35,500+k);await p.waitForTimeout(16)}await ts('touchEnd');await p.waitForTimeout(250);
  T(await p.evaluate(()=>UI.pg===1&&!!document.querySelector('#stGrid .si[data-wg="zahlen"]')),'Finger: nach links wischen zeigt die Seite „Geld“',await p.evaluate(()=>UI.pg));
- await ts('touchStart',80,500);for(let k=1;k<=6;k++){await ts('touchMove',80+k*35,500+k);await p.waitForTimeout(16)}await ts('touchEnd');await p.waitForTimeout(250);
+ await ts('touchStart',110,500);for(let k=1;k<=6;k++){await ts('touchMove',110+k*35,500+k);   /* ab v1.48 liegt links die Leiste: im Inhalt anfangen */await p.waitForTimeout(16)}await ts('touchEnd');await p.waitForTimeout(250);
  T(await p.evaluate(()=>UI.pg===0),'Finger: nach rechts wischen geht zurück auf „Start“');
  // 6) Scrollen mit dem Finger löst kein „Anpassen“ aus
  q=await mitte('#stGrid .si[data-wg="routinen"]');await ts('touchStart',q.x,q.y);for(let k=1;k<=12;k++){await ts('touchMove',q.x,q.y-k*18);await p.waitForTimeout(40)}await p.waitForTimeout(500);await ts('touchEnd');await p.waitForTimeout(200);

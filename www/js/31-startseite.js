@@ -1,5 +1,5 @@
 /* Kleinkram · Startseite zum Selbst-Einrichten (wie ein Handy-Startbildschirm):
-   App-Symbole und Widgets, Anpassen-Modus, feste Dringend-Zeile, wählbare Leiste unten.
+   App-Symbole und Widgets, Anpassen-Modus, feste Dringend-Zeile, Leiste links (schmal, breit oder weg).
    Die Liste FN (alle Funktionen) nutzen auch der Katalog „Alle Funktionen“ (32) und die Einführung (33). */
 "use strict";
 
@@ -52,6 +52,11 @@ const IC={
  flag:'<path d="M6 21V4M6 5h11l-2 3.500 2 3.500H6"/>',
  trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12.500h8L17 7M10 11v5M14 11v5"/>',
  left:'<path d="M15 5l-7 7 7 7"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ rails:'<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M8.5 5v14"/>',
+ railb:'<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M13 5v14M6.2 9h4M6.2 12.5h4"/>',
+ railw:'<rect x="3.5" y="5" width="17" height="14" rx="2.2"/>',
+ zu:'<path d="M15 6l-6 6 6 6"/><path d="M5 5v14"/>',
  right:'<path d="M9 5l7 7-7 7"/>',
  check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
  pencil:'<path d="M4 20h4L19.500 8.500a2.100 2.100 0 00-3-3L5 17z"/><path d="M14.500 7.500l3 3"/>',
@@ -60,9 +65,10 @@ const IC={
 };
 const ic=(n,s,cls)=>`<svg class="ic${cls?' '+cls:''}" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||IC.grid}</svg>`;
 
-/* ---------- Alle Funktionen: eine Liste für App-Symbole, Katalog, Suche und die Leiste unten ----------
+/* ---------- Alle Funktionen: eine Liste für App-Symbole, Katalog, Suche und die Leiste ----------
    t Name · k kurzer Name (Symbol, Leiste) · th Thema · ic Symbol · mod Funktion muss eingeschaltet sein · n Nutzen in einem Satz · b Beispiel
    s Suchwörter aus dem Alltag · tab öffnet einen Bereich (pre stellt ihn vorher ein) · open öffnet ein Fenster · lab Datei-Eingabe (Kamera) · st Stand, wenn schon benutzt */
+const THIC={alltag:'task',termine:'cal',geld:'euro',papiere:'doc',zuhause:'home',handy:'phone',app:'sliders'};   /* Symbol je Thema (Katalog, Leiste) */
 const THEMEN=[['alltag','Aufgaben & Alltag'],['termine','Termine'],['geld','Geld & Rechnungen'],['papiere','Papiere & Briefe'],['zuhause','Zuhause & Vermietung'],['handy','Handy & Wecker'],['app','Kleinkram selbst']];
 const nTxt=(n,ein,mehr)=>n?`${n} ${n===1?ein:mehr}`:'';
 const FN=[
@@ -252,7 +258,7 @@ function vStart(){const P=stPages(),pg=stPage(),ed=UI.edit||null,d=new Date(),hr
  if(!body.trim())h+=`<div class="empty">${ed?'Diese Seite ist noch leer. Unten auf „Hinzufügen“ tippen.':'Diese Seite ist noch leer.'}</div>`;
  if(ed){const D=stDock();
   h+=`<button class="btn block pri" data-act="seAdd" style="margin-top:16px">${ic('plus',18)} Hinzufügen</button>
-  <section class="se-sec"><h3>Leiste unten</h3><p class="small muted">„Start“ und „Alles“ bleiben. Dazwischen passen bis zu drei Favoriten.</p>
+  <section class="se-sec"><h3>Leiste</h3><p class="small muted">„Start“ und „Alles“ bleiben. Dazwischen passen bis zu drei Favoriten.</p>
   <div class="se-dock"><span class="se-fix">${ic('dash',20)}Start</span>${[0,1,2].map(i=>{const f=FNI[D[i]];return`<button class="se-slot${f?'':' leer'}" data-act="seDock" data-i="${i}">${f?ic(f.ic,20)+esc(f.k||f.t):ic('plus',20)+'frei'}</button>`}).join('')}<span class="se-fix">${ic('grid',20)}Alles</span></div></section>
   <button class="btn block ghost" data-act="seReset" style="margin-top:18px">Zurück zur Vorlage</button><p class="small muted" style="text-align:center;margin-top:8px">Entfernen löscht nie Daten. Alles bleibt unter „Alle Funktionen“.</p>${stTools(pg,ed)}`}
  else h+=`<button class="btn block ghost se-open" data-act="seEdit">${ic('sliders',18)} Startseite anpassen</button>`;
@@ -279,20 +285,57 @@ function stAddSheet(){const pg=stPage();const row=(k,id,icn,t,sub)=>{const da=st
   sheetClose=()=>render()})}
 function stNameSheet(titel,wert,onOk){sheet(`<h2>${esc(titel)}</h2><label class="f">Name der Seite<input class="inp" id="stNm" value="${esc(wert||'')}" maxlength="18" placeholder="z. B. Geld" autofocus></label><button class="btn pri block" id="stNmOk">Speichern</button>`,s=>{const ok=()=>{const v=s.querySelector('#stNm').value.trim();if(!v){toast('Gib der Seite einen Namen.');return}closeSheet();onOk(v)};s.querySelector('#stNmOk').onclick=ok;s.querySelector('#stNm').onkeydown=e=>{if(e.key==='Enter')ok()}})}
 
-/* ---------- Leiste unten: „Start“ und „Alles“ fest, dazwischen bis zu drei Favoriten ---------- */
+/* ---------- Leiste links (seit v1.48): Schmal · Breit · Weg ----------
+   Schmal: Symbole mit Namen darunter. Breit: aufgeklappt, mit Suche, Themen und Punkten. Weg: ganz ausgeblendet,
+   unten links holen „Menü“ und „Leiste“ sie zurück. „Start“ und „Alles“ stehen fest, dazwischen bis zu drei Favoriten (S.set.dock).
+   Gemerkt wird nur Schmal oder Weg (S.set.leiste); Breit ist das aufgeklappte Menü (UI.lsOffen) und klappt nach jeder Wahl wieder zu. */
 function stDock(){if(!Array.isArray(S.set.dock))S.set.dock=['kalender','aufgaben','ablage'];return S.set.dock}
 function stDockSheet(i){const D=stDock();const L=FN.filter(f=>fnDa(f)&&fnAn(f)&&f.id!=='neu'&&f.id!=='anpassen'&&!(D.includes(f.id)&&D[i]!==f.id));
  sheet(`<h2>Platz ${i+1} in der Leiste</h2><p class="small muted">Was soll hier stehen?</p><div class="card" style="padding:4px 0"><button class="li set-row" data-dk=""><span class="set-ic">${ic('plus',20)}</span><div class="grow"><p><b>Frei lassen</b></p></div></button>
  ${L.map(f=>`<button class="li set-row" data-dk="${f.id}"><span class="set-ic">${ic(f.ic,20)}</span><div class="grow"><p><b>${esc(f.t)}</b></p><p class="small muted">${esc(f.n)}</p></div>${D[i]===f.id?`<span class="chip stamp">jetzt</span>`:''}</button>`).join('')}</div>`,s=>{
   s.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{D[i]=b.dataset.dk||null;save();closeSheet();render()})})}
-function stNav(){const D=stDock().map(id=>FNI[id]).filter(f=>f&&fnDa(f)&&fnAn(f)).slice(0,3);const svg=(n)=>ic(n,23);
- const it=[`<button class="${UI.tab==='heute'?'on':''}" data-act="go" data-to="heute" aria-current="${UI.tab==='heute'?'page':'false'}">${svg('dash')}<span>Start</span></button>`];
- D.forEach(f=>{const on=!!f.tab&&UI.tab===f.tab&&(!f.on||f.on());it.push(fnTag(f,on?'on':'',`${svg(f.ic)}<span>${esc(f.k||f.t)}</span>`,` aria-current="${on?'page':'false'}"`))});
- it.push(`<button class="${UI.tab==='ich'?'on':''}" data-act="go" data-to="ich" aria-current="${UI.tab==='ich'?'page':'false'}">${svg('grid')}<span>Alles</span></button>`);
- const n=$('#nav');n.style.gridTemplateColumns=`repeat(${it.length},1fr)`;n.innerHTML=it.join('');
- /* Liegt „Rechnung scannen“ in der Leiste, braucht jede Ansicht die (unsichtbare) Datei-Auswahl dazu – nicht nur Start, Ablage und „Alles“ */
- if(mod('papier')&&D.some(f=>f.lab)){if(!document.getElementById('scanInput'))n.insertAdjacentHTML('beforeend','<input type="file" id="scanInput" accept="image/*" capture="environment" hidden>');if(!document.getElementById('scanInputG'))n.insertAdjacentHTML('beforeend','<input type="file" id="scanInputG" accept="image/*" multiple hidden>')}
- document.body.classList.toggle('st-edit',!!UI.edit&&UI.tab==='heute')}
+const lsModus=()=>S.set.leiste==='weg'?'weg':'schmal';
+function lsItems(){const D=stDock().map(id=>FNI[id]).filter(f=>f&&fnDa(f)&&fnAn(f)).slice(0,3);
+ return[{go:'heute',ic:'dash',t:'Start',on:UI.tab==='heute'},...D.map(f=>({f,on:!!f.tab&&UI.tab===f.tab&&(!f.on||f.on())})),{go:'ich',ic:'grid',t:'Alles',on:UI.tab==='ich'}]}
+function lsKnopf(x,cls,kurz){const t=x.f?(kurz?(x.f.k||x.f.t):x.f.t):x.t,inner=`<span class="ls-p">${ic(x.f?x.f.ic:x.ic,22)}</span><span class="ls-l">${esc(t)}</span>`,cur=` aria-current="${x.on?'page':'false'}"`;
+ return x.f?fnTag(x.f,cls+(x.on?' on':''),inner,cur):`<button type="button" class="${cls}${x.on?' on':''}" data-act="go" data-to="${x.go}"${cur}>${inner}</button>`}
+function lsRing(r,sw,prog){const c=r+sw/2,u=2*Math.PI*r;return`<svg class="ls-ring" viewBox="0 0 ${2*c} ${2*c}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="${sw}"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${u.toFixed(1)}" stroke-dashoffset="${(u*(1-Math.max(0,Math.min(1,prog)))).toFixed(1)}" transform="rotate(-90 ${c} ${c})"/></svg>`}
+const lsPunkte=()=>FNI.punkte&&fnDa(FNI.punkte)&&fnAn(FNI.punkte)?FNI.punkte:null;
+function lsListe(){const q=String(UI.lsQ||'').trim();
+ if(q){const R=fnSuche(q).slice(0,8);return R.length?`<div class="ls-list">${R.map(f=>fnTag(f,'ls-r',`<span class="ls-p">${ic(f.ic,20)}</span><span class="ls-l">${esc(f.t)}</span>`)).join('')}</div>`:`<p class="small muted ls-leer">Dazu finde ich nichts. Versuch ein anderes Wort.</p>`}
+ return`<div class="ls-list">${lsItems().map(x=>lsKnopf(x,'ls-r',false)).join('')}</div><button type="button" class="ls-mini" data-act="lsPlaetze">${ic('pencil',16)} Plätze in der Leiste ändern</button>
+ <p class="ls-h">Themen</p><div class="ls-list">${THEMEN.map(([th,name])=>{const k=FN.filter(f=>f.th===th&&fnDa(f)).length;return k?`<button type="button" class="ls-r" data-act="lsThema" data-th="${th}"><span class="ls-p">${ic(THIC[th]||'grid',20)}</span><span class="ls-l">${esc(name)}</span><span class="ls-n">${k}</span></button>`:''}).join('')}</div>`}
+function lsDrawer(){const lv=level(),pk=lsPunkte(),seg=[['schmal','Schmal','rails'],['breit','Breit','railb'],['weg','Weg','railw']];
+ return`<div class="ls-scrim" data-act="lsZu" aria-hidden="true"></div><aside class="ls-dr" role="dialog" aria-modal="true" aria-label="Menü">
+ <div class="ls-kopf"><button type="button" class="ls-zu" id="lsZuB" data-act="lsZu" aria-label="Menü schließen">${ic('left',22)}</button><div class="grow"><b>Kleinkram</b><span class="small muted">${S.name?'Hallo '+esc(S.name):'Alles an einem Ort'}</span></div></div>
+ <p class="ls-h">Leiste</p><div class="ls-seg" role="radiogroup" aria-label="Ansicht der Leiste">${seg.map(([k,t,i])=>`<button type="button" role="radio" aria-checked="${k==='breit'}" class="${k==='breit'?'on':''}" data-act="lsModus" data-m="${k}">${ic(i,18)}${t}</button>`).join('')}</div>
+ <label class="ls-such">${ic('search',20)}<span class="vh">Funktion suchen</span><input id="lsQ" type="search" placeholder="Suchen: kündigen, Strom …" autocomplete="off" enterkeyhint="search"></label>
+ <div id="lsErg">${lsListe()}</div><span class="ls-sp"></span>
+ ${pk?fnTag(pk,'ls-pkt',`<span class="ls-pr">${lsRing(16,4,lv.prog)}</span><span class="grow"><b>${esc(lv.title)}</b><span class="small muted">${S.points} Punkte${lv.next?' · noch '+lv.need:''}</span></span>${ic('right',18)}`):''}
+ </aside>`}
+function stNav(){const L=lsItems(),lv=level(),m=lsModus(),edit=!!UI.edit&&UI.tab==='heute',offen=!!UI.lsOffen&&!edit,pk=lsPunkte();
+ const n=$('#nav');n.style.gridTemplateColumns='';
+ n.innerHTML=`<button type="button" class="ls-b ls-menu" data-act="lsBreit" aria-label="Menü öffnen" aria-expanded="${offen}"><span class="ls-p">${ic('menu',22)}</span><span class="ls-l">Menü</span></button>`
+  +`<button type="button" class="ls-b" data-act="lsSuche" aria-label="Suchen"><span class="ls-p">${ic('search',22)}</span><span class="ls-l">Suchen</span></button><span class="ls-tr" aria-hidden="true"></span>`
+  +L.map(x=>lsKnopf(x,'ls-b',true)).join('')+'<span class="ls-sp"></span>'
+  +(pk?fnTag(pk,'ls-b ls-pk',`<span class="ls-pr">${lsRing(19,4,lv.prog)}<b>${S.points}</b></span><span class="ls-l">Punkte</span>`,` aria-label="Punkte: ${S.points}, ${esc(lv.title)}"`):'')
+  +`<button type="button" class="ls-b" data-act="lsModus" data-m="weg" aria-label="Leiste ausblenden"><span class="ls-p">${ic('zu',22)}</span><span class="ls-l">Ausblenden</span></button>`;
+ let h=document.getElementById('lsHost');if(!h){h=document.createElement('div');h.id='lsHost';document.body.appendChild(h)}
+ h.innerHTML=(m==='weg'&&!offen&&!edit?`<div class="ls-weg" role="group" aria-label="Leiste"><button type="button" data-act="lsBreit" aria-label="Menü öffnen">${ic('menu',22)}<span>Menü</span></button><button type="button" data-act="lsModus" data-m="schmal" aria-label="Schmale Leiste zeigen">${ic('rails',22)}<span>Leiste</span></button></div>`:'')+(offen?lsDrawer():'');
+ if(offen){const q=h.querySelector('#lsQ');if(q)q.value=UI.lsQ||''}
+ /* Liegt „Rechnung scannen“ in der Leiste oder im Menü, braucht jede Ansicht die (unsichtbare) Datei-Auswahl dazu – nicht nur Start, Ablage und „Alles“ */
+ if(mod('papier')&&(L.some(x=>x.f&&x.f.lab)||offen)){if(!document.getElementById('scanInput'))n.insertAdjacentHTML('beforeend','<input type="file" id="scanInput" accept="image/*" capture="environment" hidden>');if(!document.getElementById('scanInputG'))n.insertAdjacentHTML('beforeend','<input type="file" id="scanInputG" accept="image/*" multiple hidden>')}
+ const B=document.body.classList;B.toggle('lm-weg',m==='weg');B.toggle('lm-schmal',m!=='weg');B.toggle('lm-offen',offen);B.toggle('st-edit',edit)}
+function lsZu(){if(!UI.lsOffen)return;UI.lsOffen=false;UI.lsQ='';stNav();const b=document.querySelector('.nav .ls-menu');if(b&&lsModus()==='schmal')try{b.focus({preventScroll:true})}catch(e){}}
+function lsAuf(suche){UI.lsOffen=true;UI.lsQ='';stNav();setTimeout(()=>{const q=document.getElementById(suche?'lsQ':'lsZuB');if(q)try{q.focus({preventScroll:true})}catch(e){}},60)}
+function lsSetz(m){if(m==='breit'){if(!UI.lsOffen)lsAuf();return}const vor=lsModus();S.set.leiste=m;UI.lsOffen=false;UI.lsQ='';save();stNav();if(m==='weg'&&vor!=='weg')toast('Leiste ausgeblendet. Unten links holst du sie zurück.')}
+function lsPlaetze(){const D=stDock();sheet(`<h2>Plätze in der Leiste</h2><p class="small muted">„Start“ und „Alles“ bleiben. Dazwischen passen bis zu drei Favoriten.</p><div class="card" style="padding:4px 0">${[0,1,2].map(i=>{const f=FNI[D[i]];return`<button class="li set-row" data-pl="${i}"><span class="set-ic">${ic(f?f.ic:'plus',20)}</span><div class="grow"><p><b>Platz ${i+1}</b></p><p class="small muted">${f?esc(f.t):'frei'}</p></div>${ic('right',18)}</button>`}).join('')}</div>`,s=>{
+ s.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>stDockSheet(+b.dataset.pl))})}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='lsQ'){UI.lsQ=e.target.value;const l=document.getElementById('lsErg');if(l)l.innerHTML=lsListe()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.lsOffen&&!$('#sheetHost').innerHTML){e.preventDefault();lsZu()}});
+/* Eine Wahl im aufgeklappten Menü klappt es wieder zu (Datei-Auswahl erst nach dem Öffnen des Dialogs) */
+document.addEventListener('click',e=>{if(!UI.lsOffen||!e.target.closest)return;const el=e.target.closest('.ls-dr [data-act], .ls-dr label[for]');if(!el)return;const a=el.dataset.act;if(a==='lsModus'||a==='lsZu'||a==='lsThema')return;
+ if(el.tagName==='LABEL')setTimeout(lsZu,0);else lsZu()});
 
 /* ---------- Bedienung ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;const pg=()=>stPage(),ed=UI.edit;
@@ -313,7 +356,13 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  case'sePgAdd':stNameSheet('Neue Seite','',v=>{stPages().push({id:uid(),name:v,items:[]});UI.pg=stPages().length-1;if(UI.edit)UI.edit.sel=-1;save();render()});break;
  case'sePgRen':stNameSheet('Seite umbenennen',pg().name,v=>{pg().name=v;save();render()});break;
  case'sePgDel':confirmSheet(`Seite „${pg().name}“ löschen?`,'Nur die Seite verschwindet. Deine Daten und alle Funktionen bleiben.','Seite löschen',()=>{stPages().splice(UI.pg,1);UI.pg=Math.max(0,UI.pg-1);if(UI.edit)UI.edit.sel=-1;save();render()},true);break;
- case'seDock':stDockSheet(+el.dataset.i);break;}});
+ case'seDock':stDockSheet(+el.dataset.i);break;
+ case'lsBreit':if($('#sheetHost').innerHTML)closeSheet();lsAuf(false);break;
+ case'lsSuche':lsAuf(true);break;
+ case'lsZu':lsZu();break;
+ case'lsModus':lsSetz(el.dataset.m);break;
+ case'lsPlaetze':lsPlaetze();break;
+ case'lsThema':{const th=el.dataset.th;UI.lsOffen=false;UI.lsQ='';UI.fnQ='';UI.alleAuf=true;go('ich');setTimeout(()=>{const z=document.getElementById('th-'+th);if(z)z.scrollIntoView({block:'start'})},40);break}}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role="button"][data-act]')){e.preventDefault();e.target.click()}});
 
 /* Lang drücken auf der Startseite öffnet „Anpassen“ – wie beim Handy */
