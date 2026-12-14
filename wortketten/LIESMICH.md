@@ -50,6 +50,7 @@ Werkzeuge:
 | `node test/pruefe-saetze.js` | Goldstandard: 160 Prüfsätze (`--fehler`, `--phaenomen modal`) |
 | `node test/blindtest.js` | Blindtest auf 24 fremden Briefen (`--zeige`) |
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
+| `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
 | `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps |
 
 ## Daten
