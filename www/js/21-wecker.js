@@ -30,11 +30,6 @@ async function weckerPlan(){
  const now=new Date();(S.tasks||[]).filter(t=>t.alarm&&t.due&&!t.done&&!t.archived).forEach(t=>{const[h,m]=t.alarm.split(':').map(Number);const at=P(t.due);at.setHours(h,m,0,0);if(at>now)regeln.push({id:'tk-'+t.id,h,m,days:[],date:t.due,label:t.title,sound:S.set.alarmSound||'standard',task:'aufgabe|1|1'})});
  try{const r=await WP().planen({regeln});return r.naechster||null}catch(e){return null}}
 
-/* ---------- Ansicht: Ich → Wecker ---------- */
-function weckerReg(){const nx=wNextAll();
- return reg('Wecker',wList().filter(w=>w.on).length||null,`<p class="small muted">Klingelt, bis du eine Aufgabe gelöst hast – kein schlaftrunkenes Wegdrücken mehr.</p>
- ${nx?`<div class="li"><div class="grow"><p><b>${wFmtNext(nx.t)}</b> · ${esc(nx.w.label||'Wecker')}</p><p class="small muted">${wUntil(nx.t)} · Aufgabe: ${WTASK[nx.w.task]}</p></div></div>`:'<p class="small muted">Kein Wecker aktiv.</p>'}
- <button class="btn block" data-act="wecker">${wList().length?'Wecker verwalten':'Wecker stellen'}</button>`)}
 async function weckerSheet(){let st=null;if(CAP){try{st=await WP().status()}catch(e){}}
  const warn=[];if(st){if(!st.exact)warn.push(['exact','Pünktliche Wecker erlauben']);if(!st.fullScreen)warn.push(['fullscreen','Vollbild über dem Sperrbildschirm erlauben']);if(!st.akku)warn.push(['akku','Akku-Optimierung für Kleinkram ausschalten'])}
  sheet(`<h2>Wecker</h2>

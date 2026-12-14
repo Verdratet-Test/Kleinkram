@@ -12,7 +12,8 @@ Aufruf immer in diesem Ordner (Playwright muss auffindbar sein, z. B. über `NOD
 | `node streng.js img e2e-foto` | Empfänger muss **genau** stimmen | nur Node |
 | `node iban-test.js` | IBAN-Sicherheit (Sätze, Wortsalat, Zahlendreher) | nur Node |
 | `node ocr.js [Kennung]` | Belege neu rendern und lesen → `img/` | Playwright, tesseract (deu) |
-| `python3 foto5.py <Kennungen>` | künstliche Handyfotos → `foto/` | OpenCV, numpy |
+| `python3 foto5.py [--runde 3\|4\|5] <Kennungen>` | künstliche Handyfotos → `foto/`, Ecken → `ecken<Runde>.json` (Runde 5 ohne Angabe; Runde 3 und 4 waren früher eigene Skripte) | OpenCV, numpy |
+| `sh ocr2.sh <Ordner> <Endung>` | Tesseract über alle Bilder eines Ordners, danach Zeilen wie im Handy aufgebaut; schreibt je Bild eine Lesung `<Name>.json` (Text, Zeilen, Größe) in denselben Ordner | tesseract, node |
 | `node srv.js` + `node e2e.js foto jpg "" auto` | ganze Kette im Browser: Foto → Aufbereitung → Texterkennung → Auslesen | Playwright, vorher `npm run web:build` |
 | `node ui.js`, `node flow.js` | Oberfläche (GiroCode, Ablegen, Steuer, Verwerfen-Schutz), Ablauf mit Dateiauswahl | wie oben |
 | `node live.js <Kennungen>` | Gegenprobe an der Web-App bei Cloudflare | Playwright, Fotos in `foto/` |

@@ -21,7 +21,6 @@ function gwParse(s){s=String(s??'').trim().replace(/[\s\u00a0€']|EUR/gi,'');if
  if(!/^\d+(\.\d+)?$/.test(s))return NaN;if(/\.\d{3,}$/.test(s))return'dec';return Math.round(parseFloat(s)*100)/100}
 const gwFound=()=>+gw().set.start.slice(0,4)||new Date().getFullYear();
 const gwYW=d=>{if(!d)return false;const md=d.slice(5);return md>='12-22'||md<='01-10'};
-const gwSign=it=>it.art==='ein'?1:-1;
 const gwFirmKey=w=>String(w||'').toLowerCase().replace(/\b(gmbh|ag|ug|ltd|limited|inc|llc|co|kg|se|b\.v\.|bv|sarl|s\.a\.)\b|[^a-zäöüß0-9]/g,'');
 
 /* ---------- Auswertung pro Jahr ---------- */

@@ -85,7 +85,7 @@ Alle Module teilen sich einen globalen Zustand `S` (wird in `localStorage` unter
 - **Frage des Tages:** eine Zeile in `FRAGEN` (`art`: `jn`, `my`, `wahl`, `opt`, `geb`, `tun`; `wenn(I)` sagt, ob sie noch offen ist). Höchstens eine am Tag; „Heute nicht“ kommt nach drei Tagen wieder, höchstens dreimal.
 - **Erklärung beim ersten Öffnen:** Eintrag in `EIN` (zwei bis vier Schritte `s`, optional `los:[Knopftext, erste echte Eingabe]`). Dieselben Schritte zeigt die Karte hinter dem Fragezeichen. `hilfeId()` ordnet einer Ansicht ihre Funktion zu.
 - Die Einführung legt nichts an, was nicht angetippt wurde, und ersetzt eine selbst eingerichtete Startseite nie ungefragt (`introUnberuehrt`).
-- Die alte Einrichtung (`setupStart` in `26`) bleibt nur als Rückfall, falls `33` nicht geladen ist.
+- Die alte Einrichtung von v1.30 (`setupStart`) und der alte Bereich „Mehr“ (`vMehr`) sind seit dem Aufräumen im Dez. 2026 entfernt. Als Rückfall bleibt nur die alte Ansicht „Heute“ (`vHeute` in `05`), falls die Startseite einen Fehler wirft.
 
 ## Papier-Stapel und Vorschläge (seit v1.47)
 - Ein Blatt im Stapel ist nur ein Foto (`S.stapel = [{id, d, th, scan}]`, Bild unter `st-<id>`, höchstens 2600 Pixel). Gelesen wird es erst beim Durchgehen – über denselben Weg wie ein frisches Foto (`stapelDatei` macht daraus wieder eine Datei, `smartPhoto` erkennt Rechnung, Brief oder Plan).

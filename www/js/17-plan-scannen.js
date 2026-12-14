@@ -7,7 +7,6 @@ let PL=null;
 const plMed=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 
 /* ---------- Datum & Kalenderwoche ---------- */
-function plIsoMon(Y,k){const j=new Date(Y,0,4);j.setDate(j.getDate()-((j.getDay()+6)%7)+7*(k-1));return iso(j)}
 function plIsoWeek(s){const d=P(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 function plMkDate(d,m,y,Y){d=+d;m=+m;y=y==null||y===''?(Y||new Date().getFullYear()):+y;if(y<100)y+=2000;
  if(d<1||d>31||m<1||m>12||y<2000||y>2099)return null;if(Y&&Math.abs(y-Y)>1)return null;const s=`${y}-${pad(m)}-${pad(d)}`;return P(s).getMonth()===m-1?s:null}

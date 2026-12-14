@@ -43,7 +43,6 @@ function findIbansX(txt){const U=String(txt).toUpperCase().replace(/[​·•]/g
  return out}
 /* alle eindeutig gültigen IBANs im Text (Prüfziffer muss stimmen) */
 function findIbans(txt){return findIbansX(txt).filter(x=>!x.amb).map(x=>x.iban)}
-const findIban=txt=>findIbans(txt)[0]||'';
 const INVMON={jan:1,feb:2,mär:3,mar:3,mrz:3,apr:4,mai:5,jun:6,jul:7,aug:8,sep:9,okt:10,nov:11,dez:12};
 /* alle Datumsangaben einer Zeile: 12.11.2026, 12.11.26, 12. November 2026, 2026-11-12 */
 function invDates(s){const out=[];let m;const add=(d,mo,y,i,raw)=>{y=+y<100?2000+ +y:+y;if(y<2015||y>2040||mo<1||mo>12||d<1||d>31)return;out.push({iso:`${y}-${pad(+mo)}-${pad(+d)}`,i,raw})};

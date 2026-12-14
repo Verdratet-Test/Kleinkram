@@ -1,10 +1,16 @@
-
+# macht aus den sauberen Seiten künstliche Handyfotos (Tisch, Schatten, schief, unscharf …) → foto/, Ecken → ecken<Runde>.json
 import cv2,numpy as np,os,sys
 import json
-os.makedirs('foto',exist_ok=True);rng=np.random.default_rng(505);ECK={}
-ids=sys.argv[1:]
+# Runde 3, 4 und 5 der Foto-Tests unterscheiden sich nur in Zufallswert und Reihenfolge der Arten (früher foto3.py/foto4.py).
+# Aufruf: python3 foto5.py [--runde 3|4|5] <Kennungen>   (ohne --runde: Runde 5)
+RUNDEN={3:(31,['dunkel','gekippt','ohne-rand','heller-tisch','unscharf']),4:(77,['dunkel','gekippt','ohne-rand','heller-tisch','unscharf']),5:(505,['unscharf','heller-tisch','dunkel','ohne-rand','gekippt'])}
+args=sys.argv[1:];runde=5
+if args[:1]==['--runde']:runde=int(args[1]);args=args[2:]
+seed,ARTEN=RUNDEN[runde]
+os.makedirs('foto',exist_ok=True);rng=np.random.default_rng(seed);ECK={}
+ids=args
 for n,i in enumerate(ids):
-    page=cv2.imread('img/'+i+'.png');h,w=page.shape[:2];W,H=1800,2400;mode=['unscharf','heller-tisch','dunkel','ohne-rand','gekippt'][n%5]
+    page=cv2.imread('img/'+i+'.png');h,w=page.shape[:2];W,H=1800,2400;mode=ARTEN[n%5]
     j=lambda a:int(rng.integers(-a,a))
     if mode=='ohne-rand':
         dst=np.float32([[-30+j(10),-40+j(10)],[W+20+j(10),-20+j(10)],[W+30+j(10),H+30+j(10)],[-20+j(10),H+40+j(10)]])
@@ -24,4 +30,4 @@ for n,i in enumerate(ids):
     img=np.clip(img*sh[:,:,None],0,255);img=cv2.GaussianBlur(img,(0,0),1.5 if mode=='unscharf' else 1.0);img=np.clip(img+rng.normal(0,6 if mode=='dunkel' else 4,img.shape),0,255).astype(np.uint8)
     cv2.imwrite('foto/'+i+'.jpg',img,[cv2.IMWRITE_JPEG_QUALITY,78]);print(i,mode)
 
-json.dump(ECK,open('ecken5.json','w'))
+json.dump(ECK,open('ecken%d.json'%runde,'w'))

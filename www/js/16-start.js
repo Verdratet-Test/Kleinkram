@@ -72,7 +72,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  case'setRem':remSheet();break;
  case'setGen':genSheet();break;
  case'setData':dataSheet();break;
- case'setup':if(typeof tempoSheet==='function')tempoSheet();else setupStart(true);break;
+ case'setup':tempoSheet();break;
  case'review':reviewSheet();break;
  case'clMediaPerm':AR().requestMedia().then(s=>{CL.st=Object.assign({},CL.st,s);render();if(s.media!=='granted')toast('Ohne Zugriff kann Kleinkram keine Fotos prüfen.')}).catch(e=>toast('Ging nicht: '+(e&&e.message||e)));break;
  case'clFilesPerm':AR().openFilesAccess().catch(e=>toast(e&&e.message||'Ging nicht'));break;

@@ -1,26 +1,8 @@
-/* Kleinkram · Einrichtung, Mehr-Bereich, Einstellungen, Designs, Plus für alles */
+/* Kleinkram · Funktionen, Einstellungen, Designs, Plus für alles */
 "use strict";
 const MODS=[['kalender','📅','Kalender & Termine','Termine, Geburtstage, Dienstplan abfotografieren'],['papier','🧾','Rechnungen & Papierkram','Belege, Verträge, Briefe, Steuer, Ausweis-Fristen'],
  ['haus','🏠','Vermietung & Haus','Mieteingänge, Zähler, Nebenkostenabrechnung'],['wecker','⏰','Wecker mit Aufgabe','Klingelt, bis du wirklich wach bist'],
  ['handy','🧹','Handy aufräumen','Doppelte Fotos, Alben, Speicher frei machen'],['spiel','🏆','Punkte & Motivation','Punkte, Titel, Spar-Topf, Freizeit-Sperre'],['gewerbe','💼','Gewerbe-Kasse','Einnahmen, Ausgaben und Belege fürs Nebengewerbe']];
-
-/* ---------- Einrichtung (erster Start, einmal auch für bisherige Nutzer) ---------- */
-function setupStart(again){let step=0;const old=!!(S.tasks.length||S.events.length||S.docs.length)&&!again;const el=document.createElement('div');el.id='setupScr';document.body.appendChild(el);
- const steps=[
-  ()=>`<div class="su-hero">🗂️</div><h1>${old?'Kleinkram ist aufgeräumt':'Willkommen bei Kleinkram'}</h1><p class="muted">${old?'Kleinkram kann inzwischen viel. Damit es übersichtlich bleibt, zeigen wir nur, was du wirklich brauchst. Das dauert eine Minute.':'Dein Alltag, deine Termine und dein Papierkram – an einem Ort, ohne Stress. Alles bleibt auf deinem Handy.'}</p>`,
-  ()=>`<h1>Wie heißt du?</h1><p class="muted">Damit Kleinkram dich begrüßen kann. Geht auch ohne.</p><input class="inp" id="suN" value="${esc(S.name||'')}" placeholder="Dein Vorname" autocomplete="given-name" style="font-size:1.2rem">`,
-  ()=>`<h1>Wofür willst du Kleinkram nutzen?</h1><p class="muted">Aufgaben und Routinen sind immer dabei. Alles andere kannst du später unter Mehr → Funktionen ändern.</p>
-   <div class="su-mods">${MODS.map(([k,ic,t,d])=>`<button class="su-mod${mod(k)?' on':''}" data-m="${k}"><span class="su-ic">${ic}</span><span class="grow"><b>${t}</b><span class="small muted">${d}</span></span><span class="su-ck">${ICON.check}</span></button>`).join('')}</div>`,
-  ()=>`<h1>Wähl dein Design</h1><p class="muted">Kannst du jederzeit unter Mehr → Darstellung wechseln.</p>${skinPicker()}`,
-  ()=>`<div class="su-hero">✨</div><h1>Alles bereit${S.name?', '+esc(S.name):''}!</h1><p class="muted">Ein Tipp zum Start: Mit dem <b>Plus</b> unten rechts hältst du alles fest – tippen, sprechen oder ein Foto machen. Kleinkram erkennt, ob es ein Termin, eine Aufgabe, eine Rechnung oder ein Dienstplan ist.</p>`];
- const draw=()=>{el.innerHTML=`<div class="su-box"><div class="su-dots">${steps.map((_,i)=>`<i class="${i===step?'on':i<step?'done':''}"></i>`).join('')}</div><div class="su-body">${steps[step]()}</div>
-  <div class="su-foot">${step>0?'<button class="btn ghost" id="suB">Zurück</button>':'<span></span>'}<button class="btn pri" id="suF">${step===steps.length-1?'Los geht’s':step===0?'Starten':'Weiter'}</button></div></div>`;
-  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;S.set.mods[k]=!mod(k);b.classList.toggle('on',mod(k))});
-  bindSkinPicker(el);
-  const n=el.querySelector('#suN');n&&setTimeout(()=>n.focus(),100);
-  el.querySelector('#suF').onclick=()=>{if(n)S.name=n.value.trim();if(step<steps.length-1){step++;draw();return}S.set.setupDone=true;if(!again&&typeof startVorlage==='function'){S.start=startVorlage('voll');if(typeof neuAlleGesehen==='function')neuAlleGesehen()}save();el.remove();render();scheduleAll()};
-  const b=el.querySelector('#suB');b&&(b.onclick=()=>{if(n)S.name=n.value.trim();step--;draw()})};
- draw()}
 
 /* ---------- Designs ---------- */
 function skinPicker(){const cur=S.set.skin||'frisch',m=S.set.mode||'system';
@@ -36,27 +18,6 @@ const remSheet=()=>{sheet(ichParts().rem);if(CAP)setTimeout(notifStatus,60)};
 const genSheet=()=>sheet(ichParts().set);
 const dataSheet=()=>sheet(ichParts().data);
 const motivSheet=()=>{const P=ichParts();sheet(P.pot+P.weg+P.log)};
-
-/* ---------- Mehr ---------- */
-function vMehr(){const L=level();const nx=typeof wNextAll==='function'?wNextAll():null;const ib=(S.inbox||[]).length;
- let h=head('Mehr',S.name?`Hallo ${esc(S.name)}`:'Werkzeuge & Einstellungen');
- h+=tip('mehr','Hier findest du alle Werkzeuge und Einstellungen. Was du nicht brauchst, schaltest du unter <b>Funktionen</b> aus.');
- const T=[[1,'kopf','🧠','Kopf leeren',ib?`${ib} zum Sortieren`:`${(S.notizen||[]).length} Notizen`],
-  [mod('wecker'),'wecker','⏰','Wecker',nx?wFmtNext(nx.t):'Wecker stellen'],
-  [mod('papier'),'brief','✉️','Briefe','Kündigung, Einspruch …'],
-  [mod('papier'),'pdfOpen','✍️','PDF & Unterschrift',(S.pdfs||[]).length?`${S.pdfs.length} PDF${S.pdfs.length===1?'':'s'}`:'Lesen, ausfüllen, unterschreiben'],
-  [mod('papier'),'goFristen','🪪','Ausweise & Fristen',`${(S.ablauf||[]).length} Ausweise · ${(S.warranties||[]).length} Garantien`],
-  [mod('haus'),'goHaus','🏠','Vermietung','Miete, Zähler, Nebenkosten'],
-  [mod('gewerbe'),'gwOpen','💼','Gewerbe-Kasse',(()=>{if(typeof gwYear!=='function')return'Einnahmen & Ausgaben';const Y=gwYear(new Date().getFullYear());return`Gewinn ${eur(Y.gewinn)}`})()],
-  [mod('kalender'),'planScan','📸','Plan scannen','Dienstplan → Termine'],
-  [mod('handy'),'goAufr','🧹','Handy aufräumen','Doppelte, Alben, Personen'],
-  [mod('spiel'),'motiv','🏆','Punkte & Spar-Topf',`${L.title} · ${eur(potNow())}`],
-  [mod('spiel'),'review','🗓️','Wochen-Rückblick','5 Min, 3 Ziele']].filter(x=>x[0]);
- h+=`<div class="tiles">${T.map(([,a,ic,t,sub])=>`<button class="tile" data-act="${a}"><span class="tile-ic" aria-hidden="true">${ic}</span><b>${t}</b><span class="small muted">${esc(sub)}</span></button>`).join('')}</div>`;
- const row=(a,ic,t,sub)=>`<button class="li set-row" data-act="${a}"><span class="set-ic" aria-hidden="true">${ic}</span><div class="grow"><p><b>${t}</b></p><p class="small muted">${sub}</p></div>${ICON.right||'›'}</button>`;
- h+=reg('Einstellungen',null,row('setDesign','🎨','Darstellung',`${SKINS[S.set.skin||'frisch'][0]} · ${({system:'automatisch',light:'hell',dark:'dunkel'})[S.set.mode||'system']}`)+row('setMods','🧩','Funktionen',`${MODS.filter(m=>mod(m[0])).length} von ${MODS.length} an`)+
-  (CAP?row('setRem','🔔','Erinnerungen',S.set.remind?'an':'aus'):'')+row('setGen','⚙️','Allgemein','Name, Töne, App-Sperre, Steuersätze')+row('setData','💾','Daten & Sicherung',S.lastBackup?`zuletzt gesichert ${fmtD(S.lastBackup)}`:'noch keine Sicherung')+row('setup','✨','Einrichtung neu starten','Funktionen und Design neu wählen'),true);
- h+=`<p class="small muted" style="text-align:center;margin-top:18px">Kleinkram · alles bleibt auf diesem Gerät</p>`;return h}
 
 /* ---------- Plus für alles: Foto erkennen ---------- */
 function plusTiles(){return`<div class="plus-or"><span>oder</span></div><div class="plus-tiles">
@@ -90,5 +51,5 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='spCam'||t
 /* ---------- Start: Design anwenden, ggf. Einrichtung ---------- */
 applySkin();render();
 /* Erster Start: Die Einführung in zwei Tempos (33) startet am Ende von index.html, wenn alle Module geladen sind.
-   Das hier ist nur das Netz darunter, falls das nicht passiert ist; die alte Einrichtung oben bleibt als letzter Rückfall. */
-if(!S.set.setupDone)window.addEventListener('load',()=>setTimeout(()=>{if(S.set.setupDone||document.getElementById('setupScr'))return;if(typeof introBeginn==='function')introBeginn();else setupStart(false)},400));   /* erst wenn wirklich alles geladen ist */
+   Das hier ist nur das Netz darunter, falls das nicht passiert ist. */
+if(!S.set.setupDone)window.addEventListener('load',()=>setTimeout(()=>{if(S.set.setupDone||document.getElementById('setupScr'))return;if(typeof introBeginn==='function')introBeginn()},400));   /* erst wenn wirklich alles geladen ist */
