@@ -96,6 +96,19 @@ function teilsaetze(stuecke) {
   }
   if (akt.length) roh.push({ els: akt, trenner: null });
 
+  /* Aufzählung mit Komma: „schriftlich, elektronisch oder zur Niederschrift“ – Adjektiv/Adverb am Ende, Adjektiv/Adverb am Anfang,
+     dahinter „und/oder“: kein neuer Teilsatz */
+  for (let i = roh.length - 2; i >= 0; i--) {
+    const a = roh[i], b = roh[i + 1];
+    if (a.trenner !== ',' || !a.els.length || b.els.length < 2) continue;
+    const adv = st => st.bis - st.von === 1 && st.lesarten.some(l => l.art === 'ADJ' || l.art === 'ADV') && !finLesarten(st).length;
+    const konjIn = b.els.slice(1).some(st => hat(st, l => l.art === 'KONJ' && ['und', 'alternative'].includes(l.logik)));
+    const ppAnfang = L0(b.els[0]).art === 'PP';
+    const ohneFinit = b.els.slice(0, -1).every(st => !finLesarten(st).some(l => !l.l.geraten));
+    if (adv(a.els[a.els.length - 1]) && (adv(b.els[0]) || (ppAnfang && ohneFinit)) && konjIn && !hat(b.els[0], l => l.art === 'SUBJ')) {
+      a.els = a.els.concat(b.els); a.trenner = b.trenner; roh.splice(i + 1, 1);
+    }
+  }
   /* „…, sondern …“ gehört zum vorigen Teil (Korrektur einer Satzgliedes, kein eigener Satz) */
   for (let i = roh.length - 1; i > 0; i--) {
     if (!roh[i].els[0] || wort(roh[i].els[0]) !== 'sondern') continue;
@@ -144,6 +157,11 @@ function teilsaetze(stuecke) {
           if (rest.subj) { b.subj = rest.subj; b.typ = rest.typ; }
           b.konj = konj; rest = b; erfolg = true; break;
         }
+        /* offene Satzklammer: „kann … schriftlich oder zur Niederschrift … eingelegt werden“ – der hintere Teil schließt
+           die Klammer des vorderen (Infinitiv/Partizip am Ende, kein eigenes Pronomen-Subjekt) und ist kein eigener Satz */
+        if (fv && ['können', 'müssen', 'dürfen', 'sollen', 'werden', 'wollen', 'sein', 'haben'].includes(String(fv.l.lemma).toLowerCase()) &&
+            !vorne.els.slice(fv.i + 1).some(infinit) && hEnde && infinit(hEnde) && !hatSubjekt && rest.typ !== 'ZU' &&
+            !hinten.els.slice(0, -1).some(st => finLesarten(st).some(l => !l.l.geraten) && !infinit(st))) continue;
         /* ein Teil, dessen „finites Verb“ nur geraten ist und der kein Subjekt hat, ist kein eigener Satz („ganz oder teilweise versagen“) */
         const nurGeraten = x => x.els.every(st => finLesarten(st).every(l => l.l.geraten));
         const subjektIn = x => x.els.some(st => hat(st, l => l.art === 'PRON' && l.l && l.l.pn && (l.kng & M.KASUS_MASKE.nom)) || hat(st, l => ['NP', 'N', 'NAME'].includes(l.art) && l.kng != null && (l.kng & M.KASUS_MASKE.nom)));
@@ -316,6 +334,12 @@ function verbkomplex(t, lex) {
     /* Nachfeld: Präpositionalgruppen und Fristen hinter der Klammer überspringen */
     if (!klammer.length && !teil && ['PP', 'FRIST', 'ZEIT', 'TERMIN', 'GELD'].includes(L0(st).art) && i > (fin ? fin.i + 1 : 0)) continue;
     break;
+  }
+  /* „Mitzubringen sind: …“ – zu-Infinitiv im Vorfeld vor „sein“ */
+  if (fin && struktur === 'HS' && !klammer.length && String(fin.l.lemma).toLowerCase() === 'sein' && fin.i > 0) {
+    const st0 = els[fin.i - 1];
+    const vl = verbLesarten(st0).filter(l => l.art === 'ZUINF' || l.l.vf === 'zuinf');
+    if (vl.length) klammer.push({ st: st0, i: fin.i - 1, ls: vl });
   }
   vk.teil = teil;
   vk.klammer = klammer;
@@ -889,6 +913,15 @@ function analysiereAbschnitt(seg, eng) {
     if (t.typ === 'REL') { f.relativZu = ctxText(ergebnisse, i); }
     /* verbundener Hauptsatz ohne eigenes Subjekt („…, sondern rechnen ihn … auf“, „… und senden … zurück“): Handelnder vom vorigen */
     if (t.konj && t.typ === 'HS' && !f.rollen.agens && !f.passiv && vor && vor.f && vor.f.rollen.agens) f.rollen.agens = vor.f.rollen.agens;
+    /* „zeigen Sie dies bitte an und legen eine Bescheinigung vor“: zweiter Teil ohne eigenes Subjekt ist ebenfalls Aufforderung */
+    if (t.konj === 'und' && t.typ === 'HS' && t.v1 && vor && vor.f && f.modal === 'tatsache' && !f.negiert) {
+      const v = vor.f._ersetztDurch || vor.f;
+      const eigenesSubj = t.els[1] && hat(t.els[1], l => l.art === 'PRON' && l.l && l.l.pn && (l.kng & M.KASUS_MASKE.nom));
+      if (v.modal === 'aufforderung' && !eigenesSubj) {
+        f.modal = 'aufforderung';
+        for (const k of ['bedingung', 'bedingung_neg']) if (v[k] && !f[k]) f[k] = v[k];
+      }
+    }
     if (t.konj === 'alternative' && vor && vor.f) { (vor.f.alternative = vor.f.alternative || []).push(f); f._angehaengt = true; continue; }
     /* „…, andernfalls/sonst …“ im selben Satz: Folge, wenn der vorige Auftrag nicht befolgt wird */
     if (t.typ === 'HS' && vor && vor.f && t.els.slice(0, 2).some(st => hat(st, l => l.logik === 'folge_sonst'))) {
@@ -922,8 +955,13 @@ function analysiereText(text, eng, opt = {}) {
   const segs = eng.abschnitte(text);
   const out = [];
   for (const seg of segs) {
-    const r = analysiereAbschnitt(seg, eng);
-    out.push({ nr: seg.nr, art: seg.art, text: seg.tokens.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join(''), punktZu: seg.punktZu, teile: r.teile, rahmen: r.rahmen, _stuecke: r.stuecke });
+    const text = seg.tokens.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('');
+    const { tokens, klammern, ueberschrift } = vorbereiten(seg.tokens, eng.lex);
+    const r = analysiereAbschnitt(Object.assign({}, seg, { tokens }), eng);
+    const a = { nr: seg.nr, art: seg.art, text, punktZu: seg.punktZu, teile: r.teile, rahmen: r.rahmen, _stuecke: r.stuecke };
+    if (ueberschrift) a.ueberschrift = ueberschrift;
+    if (klammern.length) a.klammern = klammern;
+    out.push(a);
   }
   /* Aufzählungspunkte an den einleitenden Satz hängen */
   for (const a of out) {
@@ -951,6 +989,35 @@ function analysiereText(text, eng, opt = {}) {
   }
   if (!opt.intern) for (const a of out) { delete a._stuecke; for (const f of a.rahmen) aufraeumen(f); }
   return { abschnitte: out };
+}
+
+/** Vor der Analyse: Einschübe in Klammern („(ELSTER)“, „(§ 347 AO)“) und eine Überschrift vor einem Doppelpunkt
+   („Zahlungshinweis: …“, „Hinweis zu den Folgen fehlender Mitwirkung: …“) sind nicht Teil des Satzbaus. */
+function vorbereiten(tokens, lex) {
+  const klammern = [];
+  let out = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].t === '(') {
+      let tiefe = 0, j = i;
+      for (; j < tokens.length; j++) { if (tokens[j].t === '(') tiefe++; else if (tokens[j].t === ')' && --tiefe === 0) break; }
+      if (j < tokens.length) { klammern.push(tokens.slice(i + 1, j).map(t => t.t).join(' ')); i = j; continue; }
+    }
+    out.push(tokens[i]);
+  }
+  /* Überschrift: bis zu 8 Wörter vor dem ersten Doppelpunkt, darin kein (kleingeschriebenes) finites Verb, danach ein großgeschriebener Satzanfang */
+  let ueberschrift = null;
+  const dp = out.findIndex(t => t.t === ':');
+  if (dp > 0 && dp <= 8 && out.length > dp + 3 && out[0].gross && out[dp + 1].art === 'WORT' && out[dp + 1].gross) {
+    const kopf = out.slice(0, dp);
+    const verb = kopf.some((t, i) => t.art === 'WORT' && (i === 0 ? false : !t.gross) && (lex.lesarten(t.t) || []).some(l => l.art === 'V' && l.l && ['fin', 'zuinf'].includes(l.l.vf) || l.art === 'ZUINF'));
+    const erstVerb = (lex.lesarten(kopf[0].t) || []).some(l => l.art === 'ZUINF' || (l.art === 'V' && l.l && l.l.vf === 'zuinf'));
+    if (!verb && !erstVerb && kopf.every(t => t.art === 'WORT' || /^[-–§.,\d]$/.test(t.t) || t.art === 'ZAHL')) {
+      ueberschrift = kopf.map(t => t.t).join(' ');
+      out = out.slice(dp + 1);
+    }
+  }
+  if (!out.length) return { tokens, klammern: [], ueberschrift: null };
+  return { tokens: out, klammern, ueberschrift };
 }
 
 function aufraeumen(f) {

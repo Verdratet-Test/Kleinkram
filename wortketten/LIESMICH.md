@@ -61,8 +61,8 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 
 | Test | Ergebnis |
 |---|---|
-| Goldstandard, 160 Sätze, Satz ganz richtig | **150/160 (93,8 %)** |
-| Goldstandard, einzelne Felder | **761/781 (97,4 %)** |
+| Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
+| Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
 | Blindtest, 24 fremde Briefe, Felder (jetzt) | **146/159 (91,8 %)** |
 

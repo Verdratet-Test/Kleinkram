@@ -138,10 +138,13 @@ function abschnitte(tokens) {
   const schliesse = (grund) => {
     if (akt.length) segs.push({ tokens: akt, grund });
     akt = [];
+    klammer = 0;
   };
+  let klammer = 0;                                 // offene runde Klammern im aktuellen Abschnitt
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i], vor = tokens[i - 1], nach = tokens[i + 1];
-    if (tok.art === 'ABSATZ') { schliesse('absatz'); zeile = []; continue; }
+    if (tok.art === 'ABSATZ') { schliesse('absatz'); zeile = []; klammer = 0; continue; }
+    if (tok.t === '(') klammer++; else if (tok.t === ')' && klammer > 0) klammer--;
     if (tok.art === 'UMBRUCH') {
       /* Zeilenende = Abschnittsende, wenn die Zeile wie eine Kopfzeile aussieht oder die nächste Zeile ein Aufzählungspunkt ist */
       const kleineWoerter = zeile.filter(t => istWort(t) && !t.gross).length;
@@ -162,6 +165,8 @@ function abschnitte(tokens) {
     }
     akt.push(tok); zeile.push(tok);
     if (tok.art === 'SZ' && /[.!?]/.test(tok.t)) {
+      /* Kein Satzende innerhalb einer Klammer („(IBAN endend auf ...4812)“) */
+      if (klammer > 0 && nach && nach.art !== 'UMBRUCH') continue;
       /* Kein Satzende, wenn klein weitergeht */
       if (nach && istWort(nach) && !nach.gross) continue;
       /* Punkt mitten in einer Nummer („1234.5678.9“) ist kein Satzende */

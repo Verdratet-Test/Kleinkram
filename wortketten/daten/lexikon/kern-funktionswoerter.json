@@ -73,7 +73,7 @@
      "formen": {"etwas": "nom,akk,dat.n"}},
     {"g": "alles", "wa": "PRON", "pn": "3sg", "beschreibung": "jede Sache",
      "formen": {"alles": "nom,akk.n", "allem": "dat.n"}},
-    {"g": "dies", "wa": "PRON", "pn": "3sg", "beschreibung": "das hier",
+    {"g": "dies", "wa": "PRON", "pn": "3sg", "typ": ["information", "abstrakt", "handlung"], "beschreibung": "das hier, meist ein Sachverhalt",
      "formen": {"dies": "nom,akk.n"}},
     {"g": "Folgendes", "wa": "PRON", "pn": "3sg", "beschreibung": "das, was danach kommt",
      "formen": {"folgendes": "nom,akk.n", "folgendem": "dat.n"}},

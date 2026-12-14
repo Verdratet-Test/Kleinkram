@@ -98,6 +98,8 @@ function rateAdj(w) {
   if (w.length < 6) return null;
   const end = '(e|en|em|er|es)';
   let m;
+  /* Verneinung mit un- vor Partizip oder Adjektiv: unaufgefordert, ungeklärten, unverbindlich */
+  if ((m = new RegExp('^(un(?:(?:ab|an|auf|aus|bei|ein|mit|nach|vor|zu)?ge.{2,}(?:t|en)|.{3,}(?:lich|bar|sam|haft|ig)))' + end + '?$').exec(w))) return m[1];
   if ((m = new RegExp('^(.{3,}(?:lich|isch|bar|haft|sam|los))' + end + '?$').exec(w))) return m[1];
   if ((m = new RegExp('^(.{3,}ig)' + end + '$').exec(w)) && !(m[2] === 'en' && /^(be|ver|er|ent|zer|ge|an|auf|aus|nach|vor|ein)/.test(w))) return m[1];
   if ((m = new RegExp('^(.{3,}(?:end|iv|ell|ös|är|ant|ent|al))' + end + '$').exec(w))) return m[1];
