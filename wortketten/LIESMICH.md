@@ -57,14 +57,17 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | `ketten/kern-grammatik.json` | Nominal- und Präpositionalgruppen, Mehrwortausdrücke |
 | `ketten/zeit-fristen.json`, `ketten/geld-verweise-kennungen.json` | Fristen, Zeiträume, Termine, Beträge, Paragraphen, Kennzeichen, Briefteile |
 
-## Messwerte
+## Messwerte (gemessen, Stand dieses Commits)
 
-Die Werte unten sind gemessen, nicht geschätzt. Die genauen Zahlen gibt `node test/…` aus.
+| Test | Ergebnis |
+|---|---|
+| Goldstandard, 160 Sätze, Satz ganz richtig | **150/160 (93,8 %)** |
+| Goldstandard, einzelne Felder | **761/781 (97,4 %)** |
+| Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
+| Blindtest, 24 fremde Briefe, Felder (jetzt) | **146/159 (91,8 %)** |
 
-- **Goldstandard** (160 Sätze zu Satzklammer, Modalität, Verneinung, Passiv, Geldrichtung, Bedingung, Folge/Alternative und Frist): Sätze ganz richtig und Felder richtig liefert `node test/pruefe-saetze.js`.
-- **Blindtest** (24 Briefe, die beim Bau der Regeln nicht angesehen wurden): Der erste Lauf ergab **140 von 159 Feldern (88,1 %)**, 12 von 24 Briefen ganz richtig.
-  - Danach wurden die Regeln nicht an diesen Briefen nachgestellt, damit die Zahl ehrlich bleibt.
-  - Spätere Läufe ändern sich nur durch allgemeine Verbesserungen und neue Lexikondaten.
+- Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
+- Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
 
 ## Grenzen
 

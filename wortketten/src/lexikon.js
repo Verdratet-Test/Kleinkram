@@ -82,7 +82,8 @@ function nomenFormen(e) {
   if (pl && !e.nur_sg) {
     for (const p of liste(pl)) {
       add(p, 'nom,gen,akk.pl');
-      add(dativPlural(p), 'dat.pl');
+      /* unveränderter Plural ohne -el/-er/-en („der Cent – die Cent“) bekommt kein Dativ-n */
+      add(p === g && !/(el|er|en)$/.test(p) ? p : dativPlural(p), 'dat.pl');
     }
   }
   return out;
