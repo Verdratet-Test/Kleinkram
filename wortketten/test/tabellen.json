@@ -20,12 +20,15 @@
    }
   },
   {
-   "name": "Strich-Tabelle, Endbetrag zahlbar nach Rechtskraft",
+   "name": "Strich-Tabelle, Endbetrag zahlbar nach Bestandskraft (Frist = Widerspruchsfrist, Zahlung danach)",
    "text": "Landratsamt Beispielkreis\nDatum: 03.03.2027\n\nBetreff: Kostenbescheid\n\nFür die Amtshandlung werden folgende Kosten festgesetzt.\n\nPosten | Grundlage | Betrag (EUR)\n----------------------------------------\nVerwaltungsgebühr | § 3 KostG | 80,00\nAuslagen (Porto) | § 10 KostG | 4,10\nSumme (zahlbar binnen 4 Wochen nach Bestandskraft) |  | 84,10\n\nBitte überweisen Sie den Betrag auf das unten genannte Konto.\n\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.\n",
    "soll": {
     "betrag": "84,10 EUR",
     "zahlung": "ja",
-    "frist": "06.05.2027"
+    "frist": "07.04.2027",
+    "weitere_fristen": [
+     "05.05.2027"
+    ]
    }
   },
   {

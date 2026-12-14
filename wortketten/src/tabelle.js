@@ -35,7 +35,9 @@ const ERGEBNIS_SPALTE = /(differenz|saldo|gesamt|summe|zu zahlen|erstattung|nach
 const FAELLIG_SPALTE = /(fällig|zahlbar|zahlungstermin|zahlungsfrist|frist)/i;
 const text = toks => toks.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('');
 
-const datumText = w => `${String(w.t).padStart(2, '0')}.${String(w.m).padStart(2, '0')}.${w.j}`;
+/* Datum ohne Jahr („15.02.“) bekommt das Jahr aus derselben Zelle („Gesamtbetrag 2026“), sonst bleibt es offen (JJJJ) und der Brief ergänzt es */
+let zellJahr = null;
+const datumText = w => `${String(w.t).padStart(2, '0')}.${String(w.m).padStart(2, '0')}.${w.j || zellJahr || 'JJJJ'}`;
 
 /** Eine Zelle lesen: Beträge, Daten, Fristen, Dauern, Periode */
 function leseZelle(toks, eng, betragsSpalte) {
@@ -48,6 +50,19 @@ function leseZelle(toks, eng, betragsSpalte) {
   if (inKlammer.length) z.zusatz = text(inKlammer);
   const { stuecke } = eng.rechne(toks.filter(t => t.t !== '(' && t.t !== ')'));
   let negativ = false;
+  const jm = /\b(20\d\d)\b/.exec(toks.filter(t => t.art !== 'DATUM').map(t => t.t).join(' '));
+  zellJahr = jm ? jm[1] : null;
+  /* alle Daten nach „fällig“/„zahlbar“ in der Zelle: Raten („Fällig: 15.02., 15.05., 15.08., 15.11.“) */
+  const faelligAb = stuecke.findIndex(st => FAELLIG.has(String(st.text).toLowerCase().replace(/:$/, '')));
+  if (faelligAb >= 0) {
+    const daten = [];
+    for (const st of stuecke.slice(faelligAb + 1)) {
+      const l = st.lesarten[0], w = l.wert;
+      if (l.art === 'DATUM' && w && w.t) daten.push(datumText(w));
+      else if (w && w.art === 'DATUM' && w.wert) daten.push(datumText(w.wert));
+    }
+    if (daten.length > 1) z.faelligkeiten = daten;
+  }
   stuecke.forEach((st, i) => {
     const l = st.lesarten[0];
     const w = l.wert;
@@ -131,6 +146,8 @@ function leseTabelle(segs, eng) {
     if (mitBetrag) z.betrag = mitBetrag.betrag;
     const alle = gelesen.filter(g => g.betrag != null);
     if (alle.length > 1) z.werte = gelesen.map((g, i) => g.betrag != null ? { spalte: kopf ? kopf[i] : i, betrag: g.betrag } : null).filter(Boolean);
+    const fl = gelesen.find(x => x.faelligkeiten);
+    if (fl) { z.faelligkeiten = fl.faelligkeiten; if (!gelesen.some(x => x.frist)) z.frist = { bis: fl.faelligkeiten[0] }; }
     for (const k of ['frist', 'datum', 'dauer', 'periode']) {
       const g = gelesen.find(x => x[k] != null);
       if (g) z[k] = g[k];
@@ -145,7 +162,9 @@ function leseTabelle(segs, eng) {
   /* Ergebnis der Rechnung */
   const mitBetrag = zeilen.filter(z => z.betrag != null);
   const ende = mitBetrag.filter(z => z.rolle === 'endbetrag');
-  const ergebnis = ende.length ? ende[ende.length - 1] : mitBetrag[mitBetrag.length - 1];
+  /* ohne Endbetrag: eine laufende (monatliche …) Leistung geht einer einmaligen Nachzahlung vor */
+  const laufend = mitBetrag.filter(z => z.periode && z.periode !== 'einmalig' && !/einmalig|nachzahlung/i.test(z.zellen.join(' ')));
+  const ergebnis = ende.length ? ende[ende.length - 1] : laufend.length ? laufend[laufend.length - 1] : mitBetrag[mitBetrag.length - 1];
   if (ergebnis) ergebnis.ergebnis = true;
   return { kopf, zeilen };
 }

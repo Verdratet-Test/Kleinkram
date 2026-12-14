@@ -623,7 +623,12 @@ function zusatzangaben(els, kands, gebraucht) {
       if (!z.frist || (z.frist.dauer && !z.frist.bis && neu.bis)) z.frist = Object.assign(neu, z.frist && z.frist.dauer ? { dauer_auch: z.frist.dauer } : {});
       return;
     }
-    if (l0.art === 'ZEIT' && l0.wert) { z.zeit = z.zeit || Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id }); return; }
+    if (l0.art === 'ZEIT' && l0.wert) {
+      const neu = Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id });
+      /* ein Zeitraum mit Ende („vom 01.10.2026 bis zum 31.03.2027“) ergänzt eine frühere Angabe ohne Ende („Antrag vom 04.09.2026“) */
+      if (!z.zeit) z.zeit = neu; else if (!z.zeit.bis && neu.bis) z.zeit = Object.assign({}, z.zeit, { von: neu.von, bis: neu.bis, zeitraum_text: neu.text });
+      return;
+    }
     if (l0.art === 'TERMIN' && l0.wert) {
       /* Datum und Uhrzeit können getrennt stehen („am 12.03.2027 … um 9:30 Uhr“): Teile zusammenführen */
       const w = normWert(l0.wert);

@@ -71,12 +71,28 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt) | **147/159 (92,5 %)** |
+| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **146/159 (91,8 %)** |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
+| 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **12/12** |
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
+
+## Ausgabe von `eng.brief(text)` (Schema)
+
+| Feld | Bedeutung |
+|---|---|
+| `briefdatum` | Datum des Briefs |
+| `briefart` | zuerst nach dem Betreff, dann nach dem Inhalt: `mahnung`, `bussgeldbescheid`, `anhoerung`, `einladung`, `aufforderung`, `bestaetigung`, `benachrichtigung`, `bewilligung`, `ablehnung`, `zahlungsaufforderung`, `bescheid`, `information` |
+| `frist` | die nächste Frist für eine Handlung des Lesers (Aufgabe, Zahlung, Abbuchung, Rate); gibt es keine, die nächste Frist, die er kennen muss (Widerspruch/Einspruch, Äußerung, Ablauf eines Dokuments). Eine Zahlungsfrist „nach Rechtskraft“ kommt nach der Rechtsbehelfsfrist. |
+| `weitere_fristen` | alle übrigen künftigen Fristen und Enddaten (Raten, Ende des Bewilligungszeitraums, Gültigkeit), aufsteigend |
+| `handlungsfrist` | nur die Frist einer Handlung des Lesers (ohne Rückfall auf die Widerspruchsfrist) |
+| `termin` | Datum und Uhrzeit eines Termins |
+| `betrag`, `betrag_periode`, `betraege` | Hauptbetrag (Zahlungsaufgabe, sonst Ergebnis der Tabelle, sonst Text), Periode, alle Beträge |
+| `zahlung` | `ja`, wenn der Leser zahlen muss (Aufforderung, Lastschrift, ihm auferlegte Gebühr), sonst `nein`; `abbuchung` nennt Datum und Betrag einer Lastschrift |
+| `antrag` | `bewilligt`, `teilweise_bewilligt`, `abgelehnt`, `unterlagen_erforderlich`, `in_bearbeitung` oder `null` |
+| `aufgaben`, `tabellen`, `betreff`, `analyse` | Einzelheiten |
 
 ## Grenzen
 

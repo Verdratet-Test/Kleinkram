@@ -27,12 +27,25 @@ try {
   }
 } catch (x) { console.error('Zusatzbriefe nicht lesbar:', x.message); }
 
-const ARTEN = { zahlung: 'zahlungsaufforderung', rueck: 'rueck', mitwirkung: 'mitwirkung', einladung: 'einladung', anhoerung: 'anhoerung', mahnung: 'mahnung', erinnerung: 'mitwirkung' };
+/* Diese Testfälle stammen aus einem älteren Schema. Umrechnung auf die heutige Ausgabe der Engine:
+   – briefart: mitwirkung/erinnerung → aufforderung, rueck → zahlungsaufforderung, zahlung → zahlungsaufforderung
+   – frist (alt) = Frist einer Handlung des Lesers → heute handlungsfrist (frist fällt heute auf die Widerspruchsfrist zurück)
+   – weitere_fristen (alt) → heute frist + weitere_fristen
+   – zahlung null (alt) = nichts zu zahlen → heute „nein“;  antrag ja/nein → bewilligt/abgelehnt */
+const ARTEN = { zahlung: 'zahlungsaufforderung', rueck: 'zahlungsaufforderung', mitwirkung: 'aufforderung', einladung: 'einladung', anhoerung: 'anhoerung', mahnung: 'mahnung', erinnerung: 'aufforderung', bussgeld: 'bussgeldbescheid' };
+const ALT = { antrag: { ja: 'bewilligt', nein: 'abgelehnt' } };
+function istWert(feld, r) {
+  if (feld === 'frist') return r.handlungsfrist;
+  if (feld === 'weitere_fristen') return [r.frist, ...(r.weitere_fristen || [])].filter(Boolean);
+  return r[feld];
+}
 function gleich(feld, soll, ist) {
   if (soll === '*') return true;
   if (Array.isArray(soll) && feld !== 'weitere_fristen') return soll.some(s => gleich(feld, s, ist));
   if (feld === 'weitere_fristen') { const s = [].concat(soll || []); return s.every(x => (ist || []).includes(x)); }
   if (feld === 'briefart') return soll === ist || ARTEN[soll] === ist || (soll === 'mahnung' && ist === 'zahlungsaufforderung');
+  if (feld === 'zahlung' && soll == null) return ist == null || ist === 'nein';
+  if (ALT[feld] && ALT[feld][soll]) return ALT[feld][soll] === ist;
   if (soll == null) return ist == null;
   return String(soll) === String(ist);
 }
@@ -45,7 +58,7 @@ for (const fa of faelle) {
   const zeilen = [];
   for (const [feld, soll] of Object.entries(fa.soll)) {
     if (soll === undefined) continue;
-    const ist = r[feld];
+    const ist = istWert(feld, r);
     const g = gleich(feld, soll, ist);
     stat[feld] = stat[feld] || { ok: 0, n: 0 };
     stat[feld].n++; if (g) stat[feld].ok++;
