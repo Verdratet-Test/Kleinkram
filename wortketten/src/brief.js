@@ -12,7 +12,7 @@ const AN_LESER = new Set(['zahlen', 'überweisen', 'erstatten', 'auszahlen', 'na
 const AUFTRAG = new Set(['pflicht', 'aufforderung']);
 const RECHTSBEHELF = new Set(['widersprechen', 'einlegen', 'klagen', 'erheben', 'beschweren', 'anfechten']);
 const BEWILLIGT = new Set(['bewilligen', 'gewähren', 'genehmigen', 'stattgeben']);
-const BEWILLIGT_PASSIV = new Set(['verlängern', 'erteilen', 'zulassen', 'anerkennen']);
+const BEWILLIGT_PASSIV = new Set(['verlängern', 'erteilen', 'zulassen', 'anerkennen', 'gestatten', 'erlauben']);
 const EINREICHEN = new Set(['einreichen', 'vorlegen', 'nachreichen', 'mitteilen', 'nachweisen', 'ausfüllen', 'unterschreiben', 'senden', 'beibringen', 'mitwirken']);
 
 const dText = d => `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()}`;
@@ -138,7 +138,9 @@ function fasseZusammen(analyse, eng) {
   /* Rechtsbehelfsfristen (Widerspruch, Einspruch, Klage) – auch wenn sie in einer Bedingung stehen */
   const rb = f => {
     if (!f || typeof f !== 'object') return;
-    if ((RECHTSBEHELF.has(handlung(f)) || RECHTSBEHELF.has(verb(f))) && f.frist) { const fd = fristDatum(f.frist, briefdatum); if (fd) { weitere.push(fd); rbDaten.push(dParse(fd)); } }
+    /* „Gegen den Beschluss findet binnen eines Monats … die Beschwerde … statt“: der Rechtsbehelf steht als Rolle im Satz */
+    const rbRolle = ['agens', 'thema'].some(r => f.rollen && f.rollen[r] && /^(widerspruch|einspruch|beschwerde|klage|rechtsbehelf|rechtsmittel|berufung|revision)$/i.test(String(f.rollen[r].lemma || '')));
+    if ((RECHTSBEHELF.has(handlung(f)) || RECHTSBEHELF.has(verb(f)) || (rbRolle && ['stattfinden', 'zulässig', 'sein', 'geben', 'bestehen', 'zustehen'].includes(handlung(f)))) && f.frist) { const fd = fristDatum(f.frist, briefdatum); if (fd) { weitere.push(fd); rbDaten.push(dParse(fd)); } }
     for (const k of ['bedingung', 'bedingung_neg', 'folge_sonst', 'inhalt', 'grund', 'zweck', 'bezug']) rb(f[k]);
     for (const x of f.alternative || []) rb(x);
     for (const w of f.weitere || []) rb(w.rahmen);
@@ -177,13 +179,16 @@ function fasseZusammen(analyse, eng) {
     }
     /* „bitten wir um Mitteilung bis spätestens 23.07.2027“: die Bitte des Absenders mit Frist ist ein Auftrag an den Leser */
     const bitteMitFrist = ['bitten', 'ersuchen'].includes(h) && agens === 'absender' && !f.negiert && !!fd;
-    const auftragAnLeser = bitteMitFrist || (AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht')));
+    /* „ordne ich hiermit an, bis spätestens zum 29.10.2027 ein … Gutachten … vorzulegen“: der Inhalt der Anordnung ist ein Auftrag an den Leser */
+    const anordnung = ['anordnen', 'verlangen', 'auffordern', 'verpflichten'].includes(h) && agens === 'absender' && f.inhalt && !f.negiert && !f.bedingung && !f.bedingung_neg
+      && ['tatsache', 'ankuendigung'].includes(f.modal) && rolle(f.inhalt, 'agens') !== 'leser' ? true : false;
+    const auftragAnLeser = anordnung || bitteMitFrist || (AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht')));
     /* Widerspruch/Einspruch/Klage ist ein Recht, kein Auftrag („Der Widerspruch ist … einzulegen“) */
     if (auftragAnLeser && !RECHTSBEHELF.has(h) && !RECHTSBEHELF.has(verb(f))) {
       const fr0 = f.frist || (f.inhalt && f.inhalt.frist);
       /* „Bei Verlust …“, „Im Falle …“ am Satzanfang ist eine Bedingung; Auflagen einer Genehmigung ebenso */
       const beiFall = /^(Bei|Im Falle?|Für den Fall|Sofern|Soweit|Falls)\b/.test(String(f.text || '').trim()) || auflage.has(f);
-      const auf = Object.assign({ handlung: h, modal: f.modal, frist: fd, text: f.text }, f.bedingung || f.bedingung_neg || beiFall ? { bedingt: true } : {},
+      const auf = Object.assign({ handlung: anordnung ? handlung(f.inhalt) : h, modal: anordnung ? 'aufforderung' : f.modal, frist: fd, text: f.text }, f.bedingung || f.bedingung_neg || beiFall ? { bedingt: true } : {},
         fr0 && fr0.bezug === 'termin' && !fr0.vor ? { bis_termin: true } : {});
       /* Datum in einer Klammer des Satzes: „(gültig bis 14.10.2027)“ – die Aufgabe ist bis zum Ablauf eines Dokuments möglich, keine dringende Frist;
          „(erster Nachweis fällig bis 31.03.2027)“ – die Frist der Aufgabe */
@@ -242,11 +247,16 @@ function fasseZusammen(analyse, eng) {
     const VERFAHREN = ['prüfen', 'überprüfen', 'bearbeiten', 'eingehen', 'begutachten', 'weiterleiten', 'erfassen', 'registrieren'];
     if (positiv && f.passiv && !['ablehnen', 'zurückweisen', 'versagen', 'entziehen', 'aufheben_ungueltig', ...VERFAHREN].includes(h) && aufAntrag(f)) antrag = antrag || 'ja';
     /* „auf Ihren Antrag … erhalten Sie anliegend das beantragte Führungszeugnis“: der Leser bekommt, was er beantragt hat */
+    /* „auf Ihren Antrag … wird dem Verein … gestattet, … Getränke abzugeben“: die Erlaubnis selbst ist die Bewilligung */
+    if (!f.negiert && !f.bedingung && !f.bedingung_neg && f.modal === 'erlaubnis' && agens !== 'absender' && (aufAntrag(f) || aufAntrag({ text: satzText.get(f) }))
+      && /\b(gestattet|erlaubt|genehmigt)\b/i.test(satzText.get(f) || '')) antrag = antrag || 'ja';
     /* „auf Ihre Online-Bestellung … übersenden wir Ihnen anliegend die beantragten Urkunden“: der Leser bekommt, was er beantragt hat */
     if (positiv && ['senden', 'übersenden', 'zusenden', 'übermitteln', 'aushändigen'].includes(h) && agens !== 'leser' && rolle(f, 'empfaenger') === 'leser'
       && (aufAntrag(f) || /\bbeantragte[nrs]?\b|\b(auf|aufgrund) Ihre[rs]? [\wäöüß-]*bestellung\b/i.test(f.text || ''))) { if (!antrag) zusendung = true; antrag = antrag || 'ja'; }
     if (positiv && h === 'erhalten' && (aufAntrag(f) || /\bbeantragte[nrs]?\b/i.test(f.text || ''))) antrag = antrag || 'ja';
-    if (h === 'ablehnen' && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal)) antrag = 'nein';
+    /* „Legen Sie … nicht vor, darf die Behörde … schließen und Ihren Antrag … ablehnen“: die Bedingung gilt für den ganzen Satz */
+    const satzBedingt = oben.some(x => satzText.get(x) === satzText.get(f) && (x.bedingung || x.bedingung_neg));
+    if (h === 'ablehnen' && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal) && !satzBedingt) antrag = 'nein';
     if (h === 'bewilligen' && (f.negiert || f.modal === 'unmoeglich')) antrag = 'nein';
     if (!termin && kuenftig(f.termin) && f.termin.uhrzeit && ['aufforderung', 'pflicht', 'ankuendigung'].includes(f.modal)) termin = f.termin;
   }
@@ -297,7 +307,9 @@ function fasseZusammen(analyse, eng) {
   for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(VERHAELTNIS))
     schwellen.add(Math.round(Number((m[1] || m[2]).replace(/\./g, '').replace(',', '.')) * 100));
   const textBetraege = [];
-  for (const x of alle) { if (schwellen.has(x.cent)) continue; const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
+  /* „können Sie … auf Antrag eine Aufwandsentschädigung von 425,00 EUR jährlich erhalten“: eine mögliche Leistung auf späteren Antrag, kein Betrag dieses Briefs */
+  const aufSpaeterenAntrag = x => ['erhalten', ...AN_LESER].includes(handlung(x.f)) && /\bauf Antrag\b/i.test(satzText.get(x.f) || x.f.text || '') && /\b(können|kann)\b/i.test(satzText.get(x.f) || x.f.text || '');
+  for (const x of alle) { if (schwellen.has(x.cent) || aufSpaeterenAntrag(x)) continue; const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
 
   /* Tabellen: Ergebnis der Rechnung (Endbetrag) und seine Fälligkeit */
   const tabellen = [];
@@ -353,6 +365,14 @@ function fasseZusammen(analyse, eng) {
      zahlung: „ja“, wenn der Leser zahlen muss (Aufforderung, Lastschrift, ihm auferlegte Gebühr), sonst „nein“. */
   /* „Mitzubringen ist der Zahlungsnachweis über die Gebühr von 255,00 EUR“: wer die Zahlung nachweisen muss, muss zahlen */
   const nachweis = aufgaben.find(a => /zahlungsnachweis|zahlungsbeleg|einzahlungsbeleg|überweisungsbeleg|nachweis über die (zahlung|entrichtung)/i.test(a.text || ''));
+  /* Verwarnungsgeldangebot: „Die Verwarnung wird nur wirksam, wenn Sie … das Verwarnungsgeld innerhalb einer Woche … überweisen“ –
+     die Zahlung steht in der Bedingung, ist aber das, was der Leser tun soll */
+  if (/verwarnungsgeld/i.test(betreff)) {
+    const inBed = f => f && typeof f === 'object' ? [f, ...['bedingung', 'bedingung_neg'].flatMap(k => inBed(f[k]))] : [];
+    const z = oben.flatMap(f => ['bedingung', 'bedingung_neg'].flatMap(k => inBed(f[k]))).find(x => istZahlen(x) && !x.negiert && rolle(x, 'agens') === 'leser' && x.frist);
+    const zd = z ? fristDatum(z.frist, briefdatum, ctx) : null;
+    if (zd) { zahlung = 'ja'; if (!aufgaben.some(a => ZAHLEN.has(a.handlung) && a.frist === zd)) aufgaben.push({ handlung: 'zahlen', modal: 'angebot', frist: zd, text: z.text }); }
+  }
   if (nachweis && zahlung !== 'nein') { zahlung = 'ja'; }
   if (zahlung !== 'ja' && (abbuchung || gebuehr)) zahlung = 'ja';
   /* Ratenplan in einer Tabelle (Vorauszahlungen, Raten mit eigenen Fälligkeiten), ohne dass Geld zum Leser fließt */
@@ -433,9 +453,14 @@ function fasseZusammen(analyse, eng) {
     if (v && b && b > bd0) enden.push(z.bis);   // auch ein künftiger Zeitraum („liegt vom 16.02. bis 20.02.2026 aus“)
   }
   /* Eine Aufgabe „bis zum Termin“ gehört zum Termin; ihre Frist ist ein weiteres Datum, keine eigene Handlungsfrist */
-  const primaer = [...aufgaben.filter(a => a.frist && !a.bedingt && !a.bis_termin && !a.gueltig && !a.wiederkehrend).map(a => a.frist), ...tabFristen, ...raten, abbuchung && abbuchung.datum]
+  /* Eine Rückmeldung („Bitte teilen Sie uns innerhalb von zwei Wochen mit, welche Stelle …“) ist ein Zwischenschritt:
+     gibt es eine eigentliche Aufgabe mit Frist (Gutachten vorlegen), ist deren Frist die Hauptfrist */
+  const RUECKMELDUNG = new Set(['mitteilen', 'melden', 'informieren', 'benachrichtigen']);
+  const sachAufgabe = aufgaben.some(a => a.frist && !a.bedingt && !a.bis_termin && !a.gueltig && !a.wiederkehrend && !RUECKMELDUNG.has(a.handlung) && kuenftigD(a.frist));
+  for (const a of aufgaben) if (sachAufgabe && RUECKMELDUNG.has(a.handlung) && a.frist) a.zwischenschritt = true;
+  const primaer = [...aufgaben.filter(a => a.frist && !a.bedingt && !a.bis_termin && !a.gueltig && !a.wiederkehrend && !a.zwischenschritt).map(a => a.frist), ...tabFristen, ...raten, abbuchung && abbuchung.datum]
     .filter(kuenftigD).filter(d => !rechtskraftFristen.has(d));
-  const sekundaer = [...weitere, ...enden.map(jahrDazu), ...rechtskraftFristen, ...aufgaben.filter(a => a.frist && (a.bedingt || a.bis_termin || a.gueltig || a.wiederkehrend)).map(a => a.frist)].filter(kuenftigD);
+  const sekundaer = [...weitere, ...enden.map(jahrDazu), ...rechtskraftFristen, ...aufgaben.filter(a => a.frist && (a.bedingt || a.bis_termin || a.gueltig || a.wiederkehrend || a.zwischenschritt)).map(a => a.frist)].filter(kuenftigD);
   const sortiert = xs => [...new Set(xs)].sort((x, y) => dParse(x) - dParse(y));
   let frist = sortiert(primaer)[0] || sortiert(sekundaer)[0] || null;
   /* Ablaufdaten zur Information (Tilgungsfrist im Register): nur unter den weiteren Daten, nie als Frist */
@@ -482,7 +507,9 @@ function fasseZusammen(analyse, eng) {
   else if (antrag === 'nein' && (B0(/anhörung/i) || /beabsichtig\w*\b[^.]{0,100}\b(abzulehnen|zu versagen|zurückzuweisen|nicht zu verlängern)/i.test(volltext))) antragS = 'in_bearbeitung';
   else if (antrag === 'nein') antragS = teilweise ? 'teilweise_bewilligt' : 'abgelehnt';
   else {
-    const antragGestellt = /(Ihr(es|em|en|e)?|einen|den|des) [\wäöüß-]*antrag|beantragt/i.test(volltext);
+    /* ein Antrag, der nur in einer Folge-Drohung vorkommt („darf die Behörde … Ihren Antrag auf Neuerteilung ablehnen“), ist kein gestellter Antrag dieses Verfahrens */
+    const textUnbedingt = abschnitte.filter(a => !(a.rahmen || []).some(x => x.bedingung || x.bedingung_neg)).map(a => a.text).join('\n');
+    const antragGestellt = /(Ihr(es|em|en|e)?|einen|den|des) [\wäöüß-]*antrag|beantragt/i.test(textUnbedingt);
     /* „Ihr beantragter Personalausweis … liegt zur Abholung bereit“ */
     if (/beantragte[nr]? .{0,40}(liegt|liegen|ist|sind) .{0,60}(bereit|eingetroffen|fertiggestellt)/i.test(volltext)) antragS = 'bewilligt';
     else if (antragGestellt && /(antrag|verfahren)[\wäöüß]*\b[^\n]{0,160}?\bpositiv (abgeschlossen|beschieden|entschieden)/i.test(volltext)) antragS = 'bewilligt';
@@ -506,6 +533,10 @@ function fasseZusammen(analyse, eng) {
   const mahnt = oben.some(f => ['mahnen', 'vollstrecken'].includes(handlung(f)) && !f.negiert && !f.bedingung && !f.bedingung_neg);
   if (B(/(?<!er)mahnung|mahnbescheid|zahlungserinnerung|vollstreckung/i) || mahnt) briefart = 'mahnung';
   else if (B(/bußgeldbescheid/i)) briefart = 'bussgeldbescheid';
+  /* „Verwarnung mit Verwarnungsgeldangebot / Anhörung“ mit Zahlungsfrist: das Angebot zu zahlen steht vorn;
+     „Ladung zum Termin … und persönlichen Anhörung“: eine Ladung mit Termin */
+  else if (B(/verwarnungsgeld/i) && zahlung === 'ja') briefart = 'zahlungsaufforderung';
+  else if (B(/ladung/i) && termin) briefart = 'einladung';
   else if (B(/anhörung/i) || (hat('äußern', 'anhören') && oben.some(f => handlung(f) === 'äußern' && f.modal === 'moeglichkeit'))) briefart = 'anhoerung';
   else if (B(/einladung|vorladung|ladung/i)) briefart = 'einladung';
   else if (B(/aufforderung|anordnung|erinnerung|anforderung|mitwirkung/i)) briefart = 'aufforderung';

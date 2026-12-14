@@ -79,6 +79,8 @@ function leseZelle(toks, eng, betragsSpalte) {
       return;
     }
     if (l.art === 'FRIST' && w) {
+      /* „Verzugszinsen bis 24.08.2027“, „Stand bis …“: Stichtag einer Berechnung, keine Fälligkeit */
+      if (/zinsen$|^(stand|berechnet|gerechnet|errechnet)$/.test(vorWort) && w.bis) { z.datum = z.datum || (typeof w.bis === 'object' ? datumText(w.bis) : w.bis); return; }
       z.frist = Object.assign({}, w);
       if (w.bis && typeof w.bis === 'object' && w.bis.t) z.frist.bis = datumText(w.bis);   // „zahlbar bis 24.11.2026“ als Fristkette
       return;

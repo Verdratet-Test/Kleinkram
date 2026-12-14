@@ -25,7 +25,7 @@ const ABK = {
   'i. H. v.': 'in Höhe von', 'Kunden-Nr.': 'Kundennummer', 'BG-Nr.': 'BG-Nummer', 'St.-Nr.': 'Steuernummer', 'Steuer-Nr.': 'Steuernummer',
   'Betr.': 'Betreff', 'IdNr.': 'Identifikationsnummer', 'lit.': 'Buchstabe', 'Vers.-Nr.': 'Versicherungsnummer', 'Rg.-Nr.': 'Rechnungsnummer',
   'allg.': 'allgemein', 'zust.': 'zuständig', 'Tsd.': 'Tausend', 'lfd.': 'laufend', 'Ref.': 'Referat', 'St.': 'Sankt',
-  'verst.': 'verstorben', 'gest.': 'gestorben', 'verw.': 'verwitwet', 'led.': 'ledig', 'verh.': 'verheiratet'
+  'verst.': 'verstorben', 'gest.': 'gestorben', 'verw.': 'verwitwet', 'led.': 'ledig', 'verh.': 'verheiratet', 'e. V.': 'eingetragener Verein', 'e.V.': 'eingetragener Verein'
 };
 const ABK_LISTE = Object.keys(ABK).sort((a, b) => b.length - a.length);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
