@@ -71,7 +71,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **147/159 (92,5 %)** ¹ |
+| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **148/159 (93,1 %)** ¹ |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
 | 10 weitere Briefe (3. Runde, 21–30) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 59/80 (73,8 %) |
@@ -81,10 +81,15 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 10 weitere Briefe (5. Runde, 41–50) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 67/80 (83,8 %) |
 | 50 Briefe gegen die Soll-Werte nach den Regeln der 5. Runde | 399/400 |
 | 10 weitere Briefe (6. Runde, 51–60) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 52/80 (65,0 %) |
-| 60 Briefe gegen die Soll-Werte nach den Regeln der 6. Runde | **478/480** |
+| 60 Briefe gegen die Soll-Werte nach den Regeln der 6. Runde | 478/480 |
+| Neufassung (v2) der Briefe 01–10: gleiche Vorlagen, neue Daten und Formulierungen, erster Lauf | 80/80 (100 %) ² |
+| 10 Briefe neuer Brieftypen (7. Runde, 61–70), ohne Lösung durchgelaufen, vom Nutzer bewertet | 68/80 (85,0 %) |
+| 70 Briefe gegen die Soll-Werte nach den Regeln der 7. Runde (dazu v2 01–10: 80/80) | **558/560** |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 
-¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 145/159.
+¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.
+
+² Kein Blindtest im strengen Sinn: Die Vorlagen der Briefe 01–10 kannte die Engine schon. Der Lauf zeigt, dass die Regeln geänderte Daten und Formulierungen vertragen; für neue Brieftypen gilt der erste Lauf der Runden 3–7 (65–85 %).
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
