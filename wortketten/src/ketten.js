@@ -66,10 +66,15 @@ function basisEintraege(tokens, lex) {
         if (tok.gross) {
           neu({ art: 'N', unbekannt: true, lemma: tok.t, kng: M.ALLE, typ: ['abstrakt'], l: { wa: 'N', lemma: tok.t, kng: M.ALLE } });
           neu({ art: 'NAME', unbekannt: true, lemma: tok.t, kng: M.ALLE, l: { wa: 'NAME', lemma: tok.t } });
+          /* am Satzanfang kann ein großgeschriebenes unbekanntes Wort auch ein Verb sein („Wirken Sie nicht mit, …“) */
+          if (satzanfang) for (const g of rateVerb(tok.n)) if (g.vf === 'fin') neu({ art: 'V', lemma: g.lemma, unbekannt: true, geraten: true, l: Object.assign({ wa: 'V', lemma: g.lemma, geraten: true }, g) });
         } else {
           neu({ art: 'UNBEKANNT', lemma: tok.t, unbekannt: true });
           /* unbekanntes kleines Wort: an der Endung geratene Adjektiv- oder Verb-Lesart, damit der Satz nicht zerfällt */
-          const adj = rateAdj(tok.n);
+          /* zwischen Begleiter und großgeschriebenem Wort steht ein Adjektiv („keinen neuen Antrag“) */
+          const zwischen = /(e|en|em|er|es)$/.test(tok.n) && i > 0 && i + 1 < tokens.length && tokens[i + 1].gross &&
+            lex.lesarten(tokens[i - 1].t).some(l => l.wa === 'ART');
+          const adj = rateAdj(tok.n) || (zwischen ? tok.n.replace(/(e|en|em|er|es)$/, '') : null);
           if (adj) neu({ art: 'ADJ', lemma: adj, unbekannt: true, geraten: true, l: { wa: 'ADJ', lemma: adj, geraten: true, flex: { stark: M.ALLE, schwach: M.ALLE, gemischt: M.ALLE } } });
           /* „-enden“ ist mehrdeutig: ausstehenden (Adjektiv) / einsenden (Verb) → beide Lesarten */
           if (!adj || /enden$/.test(tok.n)) for (const g of rateVerb(tok.n)) neu({ art: 'V', lemma: g.lemma, unbekannt: true, geraten: true, l: Object.assign({ wa: 'V', lemma: g.lemma, geraten: true }, g) });
@@ -97,6 +102,8 @@ function rateAdj(w) {
   if ((m = new RegExp('^(.{3,}ig)' + end + '$').exec(w)) && !(m[2] === 'en' && /^(be|ver|er|ent|zer|ge|an|auf|aus|nach|vor|ein)/.test(w))) return m[1];
   if ((m = new RegExp('^(.{3,}(?:end|iv|ell|ös|är|ant|ent|al))' + end + '$').exec(w))) return m[1];
   if ((m = new RegExp('^(ge.{2,}t)' + end + '$').exec(w))) return m[1];
+  /* Partizip mit Partikel als Adjektiv: angegebene, eingereichten, ausgefüllte, festgesetzten */
+  if ((m = new RegExp('^((?:ab|an|auf|aus|bei|ein|fest|mit|nach|vor|zu|zurück|weiter|hinzu|vorher|bereit|frei)ge.{2,}(?:t|en))' + end + '$').exec(w))) return m[1];
   if ((m = /^((?:be|ver|er|ent|zer|über|unter).{2,}t)(e|em|er|es)$/.exec(w))) return m[1];
   return null;
 }

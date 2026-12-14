@@ -195,6 +195,15 @@ Diese Arten werden aus der besten Abdeckung direkt in den Bedeutungsrahmen über
 | `KENNZEICHEN` | `{"art": "aktenzeichen/kundennummer/bg_nummer/steuernummer/iban/…", "wert": "…"}` | „Aktenzeichen: 123-45“, „BG-Nummer 12345BG0001234“ |
 | `BRIEFTEIL` | `{"teil": "betreff/anrede/gruss/anlage/rechtsbehelf/…"}` | „Mit freundlichen Grüßen“, „Rechtsbehelfsbelehrung“ |
 
+### Zusätzliche Wert-Felder (von den Ketten-Agenten eingeführt, von der Engine durchgereicht)
+- `TERMIN`: `uhrzeit_bis` (Zeitspanne „von 9:00 bis 12:00 Uhr“)
+- `ZEIT`: `monat`, `jahr`, `ab_monat`, `von_monat`, `bis_monat` (Monatsnamen), `tag` (Zahl oder `ende`/`beginn`), `unbefristet: true`, `rueckwirkend: true`
+- `FRIST`: `ab: "sofort"`, `uhrzeit` („bis zum 15.01.2027, 12:00 Uhr“)
+- `GELD`: `periode` („monatlich 50 €“)
+- `VERWEIS`: `in_verbindung_mit` (verschachtelter Verweis)
+- In `verweise` steht die Art der Kette als `kategorie` (`VERWEIS`/`KENNZEICHEN`). `art` bleibt die Unterart aus der Kette (z. B. `kundennummer`).
+- GELD- und KENNZEICHEN-Ketten mit Kopfnomen zählen in der Satzlogik auch als Nominalgruppe (Objekt), zum Beispiel „Bitte zahlen Sie den Betrag von 80 €“ mit thema = Betrag.
+
 ### Regeln für Ketten-Autoren
 1. Jede Kette hat eine `beschreibung`, mindestens zwei `beispiele` und, wo sinnvoll, `gegenbeispiele`.
 2. Möglichst auf Kern-Ketten aufbauen (`NP_ZAHL`, `NP_ART`, `PP`, `PP_WERT`, `INNERHALB_VON` …) statt Wörter einzeln aufzuzählen. Die Kongruenz rechnet dann der Kern.

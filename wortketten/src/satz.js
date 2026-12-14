@@ -144,6 +144,10 @@ function teilsaetze(stuecke) {
           if (rest.subj) { b.subj = rest.subj; b.typ = rest.typ; }
           b.konj = konj; rest = b; erfolg = true; break;
         }
+        /* ein Teil, dessen „finites Verb“ nur geraten ist und der kein Subjekt hat, ist kein eigener Satz („ganz oder teilweise versagen“) */
+        const nurGeraten = x => x.els.every(st => finLesarten(st).every(l => l.l.geraten));
+        const subjektIn = x => x.els.some(st => hat(st, l => l.art === 'PRON' && l.l && l.l.pn && (l.kng & M.KASUS_MASKE.nom)) || hat(st, l => ['NP', 'N', 'NAME'].includes(l.art) && l.kng != null && (l.kng & M.KASUS_MASKE.nom)));
+        if (hinten.fin && nurGeraten(hinten) && !subjektIn(hinten) && !(vorne.typ === 'ZU' && hinten.typ === 'ZU')) continue;
         const beideVerb = vorne.fin && hinten.fin || (vorne.typ === 'ZU' && hinten.typ === 'ZU');
         if (!beideVerb) continue;
         vorne.trenner = null;
@@ -180,6 +184,18 @@ function teilsaetze(stuecke) {
       continue;
     }
     const vor = out[out.length - 1];
+    /* ist der vorige Teilsatz schon geschlossen (endet mit Verb/Partikel) und folgt ein zu-Satz, gehört das Bruchstück zu diesem:
+       „Sie werden aufgefordert, am 25.01. um 8:30 Uhr in der Ausländerbehörde, Zimmer 104, persönlich vorzusprechen.“ */
+    let j2 = i + 1;
+    while (j2 < geteilt.length && geteilt[j2].typ === 'FRAG') j2++;
+    const vorZu = vor && vor.els.length && verbLesarten(vor.els[vor.els.length - 1]).length;
+    if (vorZu && j2 < geteilt.length && geteilt[j2].typ === 'ZU') {
+      const ziel = geteilt[j2];
+      ziel.els = geteilt.slice(i, j2).reduce((a, x) => a.concat(x.els), []).concat(ziel.els);
+      einordnen(ziel, true);
+      i = j2 - 1;
+      continue;
+    }
     if (vor && vor.typ !== 'REL') { vor.els = vor.els.concat(t.els); einordnen(vor, true); continue; }
     if (i + 1 < geteilt.length && geteilt[i + 1].typ !== 'FRAG') { geteilt[i + 1].els = t.els.concat(geteilt[i + 1].els); einordnen(geteilt[i + 1], true); continue; }
     out.push(t);
@@ -330,7 +346,8 @@ function verbkomplex(t, lex) {
     const regiert = k + 1 < klammer.length ? klammer[k + 1].ls[0].lemma : fin ? fin.l.lemma : null;
     const hilfsDavor = ['sein', 'haben', 'werden'].includes(String(regiert).toLowerCase()) || /^(ge)?worden$/.test(String(regiert));
     /* nach „werden“ ist ein geratenes „-ten“ meist Infinitiv (werden … bearbeiten), ein echtes Partizip hieße „bearbeitet“ */
-    const passtStark = x => hilfsDavor && !(String(regiert).toLowerCase() === 'werden' && /ten$/.test(wort(klammer[k].st)));
+    /* „-ei-en“ ist Infinitiv (überweisen, entscheiden); das Partizip hat den Ablaut (überwiesen, entschieden) */
+    const passtStark = x => hilfsDavor && !(String(regiert).toLowerCase() === 'werden' && /ten$/.test(wort(klammer[k].st))) && !/ei[^aeiouäöü]*en$/.test(wort(klammer[k].st));
     const l = ls.find(x => x.art === 'ZUINF') || ls.find(x => x.l.vf === 'part2' && (!x.l.starkGeraten || passtStark(x))) || ls.find(x => x.l.vf !== 'part2') || ls[0];
     kette.push({ lemma: l.lemma, vf: l.art === 'ZUINF' ? 'zuinf' : l.l.vf, l: l.l });
   }
@@ -539,7 +556,7 @@ function ordneZu(kands, rahmenListe, finitPn, passiv, extra) {
         belegt[s] = k;
         const eindeutig = s.length === 3 && M.kasusVon(k.kng).length === 1 ? 0.3 : 0;
         /* Subjekt: „Sie“/„wir“ vor einer vorangestellten Nominalgruppe („Ihre Unterlagen können Sie …“) */
-        const pers = s === 'nom' && (k.ref === 'leser' || k.ref === 'absender') ? 0.6 : 0;
+        const pers = s === 'nom' && (k.ref === 'leser' || k.ref === 'absender') ? 0.6 : s === 'nom' && k.i === 0 ? 0.3 : 0;   // Subjekt oft im Vorfeld
         /* Zeitmaß („15 Stunden“, „zwei Wochen“) ist meist Angabe, nicht Ergänzung – außer der Rahmen verlangt eine Zeit */
         const zeitmass = ['nom', 'akk'].includes(s) && (k.typ || []).includes('zeit') && !([].concat(typen[s] || [])).includes('zeit') ? -1.2 : 0;
         rek(ki + 1, punkte + 2 + typWert(s, k, typen) + eindeutig + pers + zeitmass);

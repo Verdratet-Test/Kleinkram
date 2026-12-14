@@ -717,6 +717,54 @@
    ]
   },
   {
+   "id": "NP_ART_ERW",
+   "art": "NP",
+   "stufe": 4,
+   "beschreibung": "Nominalgruppe mit erweitertem Partizipialattribut: Begleiter + Präpositionalgruppe(n) + Adjektiv + Nomen („das von Ihnen angegebene Konto“, „die zu Unrecht gezahlten Leistungen“)",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "name": "det"
+    },
+    {
+     "a": [
+      "PP"
+     ],
+     "mehr": true
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "mehr": true,
+     "name": "adj"
+    },
+    {
+     "a": "N",
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "det": "$det.lemma",
+     "neg": "$det.l.neg",
+     "besitz": "$det.l.besitz",
+     "def": "$det.l.def",
+     "adj": "$adj.lemma"
+    }
+   },
+   "beispiele": [
+    "das von Ihnen angegebene Konto",
+    "die zu Unrecht gezahlten Leistungen"
+   ],
+   "gegenbeispiele": [
+    "der zu Unrecht gezahlten Konto"
+   ]
+  },
+  {
    "id": "PP_KONTR",
    "art": "PP",
    "stufe": 4,
