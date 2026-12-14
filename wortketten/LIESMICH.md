@@ -25,7 +25,12 @@ Eine eigene, regelbasierte Sprach-Engine für deutsche Behördenbriefe, von Grun
    - Modalität ist Operator × Verneinung, zum Beispiel müssen + nicht = keine Pflicht, dürfen + nicht = Verbot.
    - Rollen vergibt eine Bewertung aller Zuordnungen zu den Verbrahmen.
    - Verknüpfungen: Bedingung, „es sei denn“, andernfalls, oder, Zweck, Grund und Steuerung („Wir bitten Sie, … einzureichen“ → der Leser reicht ein).
-6. **Brief** (`src/brief.js`): Fasst den Brief zusammen: Aufgaben, Frist, weitere Fristen, Termin, Betrag, Zahlung ja/nein, Antrag bewilligt/abgelehnt und Briefart. Eine Frist als Dauer wird ab Briefdatum + 4 Tage gerechnet; endet sie an einem Wochenende, gilt der Montag.
+6. **Tabellen** (`src/tabelle.js`): Zeilen mit „|“ (auch Markdown „| a | b |“) oder mit Tabulator-/breiten Leerspalten werden als Tabelle gelesen, nicht als Satz.
+   - Jede Zelle läuft durch dieselben Ketten wie der Fließtext (Beträge, Daten, Fristen, Dauern). Eine Zahl wie „40,00“ zählt als Betrag, wenn die Spaltenüberschrift „EUR“, „€“ oder „Betrag“ enthält.
+   - Jede Zeile bekommt eine Rolle: `endbetrag` („gesamt“, „Summe“, „verbleibend“, „Auszahlungsbetrag“ …), `abzug` („abzüglich“, Minuszeichen) oder `posten`. Das Ergebnis der Rechnung ist der letzte Endbetrag, sonst die letzte Zeile mit Betrag.
+   - Fälligkeiten in der Bezeichnung („fällig am 16.11.2026“, „zahlbar binnen 2 Wochen nach Rechtskraft“) oder in einer Spalte „Fälligkeit“ werden zu Fristen. „Nach Rechtskraft“ heißt: ab dem Tag nach Ablauf der Einspruchs- oder Widerspruchsfrist des Briefs.
+   - Einschübe in Klammern im Fließtext („(ELSTER)“) und Überschriften vor einem Doppelpunkt („Zahlungshinweis: …“) werden vor der Satzanalyse abgetrennt.
+7. **Brief** (`src/brief.js`): Fasst den Brief zusammen: Aufgaben, Frist, weitere Fristen, Termin, Betrag, Zahlung ja/nein, Antrag bewilligt/abgelehnt und Briefart. Eine Frist als Dauer wird ab Briefdatum + 4 Tage gerechnet; endet sie an einem Wochenende, gilt der Montag. Dazu kommen `tabellen` (Zeilen und Ergebnis) und `betrag_periode` (z. B. monatlich). Hat eine Zahlungsaufgabe im Text keine Frist, gilt die Fälligkeit aus der Tabelle (`frist_aus: "tabelle"`). Aufgaben unter einer Bedingung tragen `bedingt: true`.
 
 ## Benutzen
 
@@ -44,6 +49,7 @@ Werkzeuge:
 | `node werkzeuge/pruefe.js` | alle Daten prüfen (`--datei`, `--lesarten Wort`, `--formen Verb`, `--kette "Text"`) |
 | `node test/pruefe-saetze.js` | Goldstandard: 160 Prüfsätze (`--fehler`, `--phaenomen modal`) |
 | `node test/blindtest.js` | Blindtest auf 24 fremden Briefen (`--zeige`) |
+| `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
 | `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps |
 
 ## Daten
@@ -65,6 +71,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
 | Blindtest, 24 fremde Briefe, Felder (jetzt) | **146/159 (91,8 %)** |
+| Tabellen-Test, 4 erfundene Briefe, Felder | **12/12** |
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.

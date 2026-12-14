@@ -1,0 +1,41 @@
+{
+ "beschreibung": "Selbst erfundene Briefe mit Tabellen (keine echten Briefe). Geprüft werden Betrag, Zahlung und Frist der Zusammenfassung.",
+ "faelle": [
+  {
+   "name": "Markdown-Tabelle mit Differenzspalte (Erstattung)",
+   "text": "Stadtkasse Beispielhausen\nDatum: 02.12.2026\n\nBetreff: Erstattung von Elternbeiträgen\n\nSehr geehrte Damen und Herren,\n\nnach Prüfung Ihrer Unterlagen ergibt sich für das Kitajahr 2025/26 eine Erstattung.\n\n| Monat | gezahlt | festgesetzt | Differenz |\n|---|---|---|---|\n| August 2025 | 210,00 € | 150,00 € | 60,00 € |\n| September 2025 | 210,00 € | 150,00 € | 60,00 € |\n| Erstattungsbetrag insgesamt | | | 120,00 € |\n\nDer Betrag wird Ihnen in den nächsten Tagen auf Ihr Konto überwiesen.\n\nMit freundlichen Grüßen\n",
+   "soll": {
+    "betrag": "120,00 EUR",
+    "zahlung": "nein",
+    "frist": null
+   }
+  },
+  {
+   "name": "Tabulator-Spalten mit Fälligkeiten (Raten)",
+   "text": "Gemeinde Musterdorf\nDatum: 05.12.2026\n\nBetreff: Grundsteuerbescheid 2027\n\nFür das Grundstück wird die Grundsteuer wie folgt festgesetzt:\n\nFälligkeit\tBetrag\n15.02.2027\t112,50 EUR\n15.05.2027\t112,50 EUR\n15.08.2027\t112,50 EUR\n15.11.2027\t112,50 EUR\nJahresbetrag\t450,00 EUR\n\nBitte zahlen Sie die Beträge jeweils zum Fälligkeitstag.\n",
+   "soll": {
+    "betrag": "450,00 EUR",
+    "zahlung": "ja",
+    "frist": "15.02.2027"
+   }
+  },
+  {
+   "name": "Strich-Tabelle, Endbetrag zahlbar nach Rechtskraft",
+   "text": "Landratsamt Beispielkreis\nDatum: 03.03.2027\n\nBetreff: Kostenbescheid\n\nFür die Amtshandlung werden folgende Kosten festgesetzt.\n\nPosten | Grundlage | Betrag (EUR)\n----------------------------------------\nVerwaltungsgebühr | § 3 KostG | 80,00\nAuslagen (Porto) | § 10 KostG | 4,10\nSumme (zahlbar binnen 4 Wochen nach Bestandskraft) |  | 84,10\n\nBitte überweisen Sie den Betrag auf das unten genannte Konto.\n\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.\n",
+   "soll": {
+    "betrag": "84,10 EUR",
+    "zahlung": "ja",
+    "frist": "06.05.2027"
+   }
+  },
+  {
+   "name": "Kein Tabellenkopf, Briefkopf mit Strichen ist keine Tabelle",
+   "text": "Stadt Beispiel | Bürgeramt | Tel. 0123 456\nDatum: 01.04.2027\n\nBitte zahlen Sie 25,00 EUR bis zum 30.04.2027.\n",
+   "soll": {
+    "betrag": "25,00 EUR",
+    "zahlung": "ja",
+    "frist": "30.04.2027"
+   }
+  }
+ ]
+}

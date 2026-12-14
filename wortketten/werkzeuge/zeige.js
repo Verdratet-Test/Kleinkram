@@ -38,7 +38,21 @@ function kurz(f, tiefe = 0) {
 if (args.includes('--ketten')) for (const z of eng.ketten(text)) console.log('  ' + z);
 const erg = eng.analysiere(text);
 if (args.includes('--json')) { console.log(JSON.stringify(erg, null, 1)); process.exit(0); }
+const euro = c => (c / 100).toFixed(2).replace('.', ',') + ' EUR';
 for (const a of erg.abschnitte) {
+  if (a.art === 'tabelle') {
+    console.log('» TABELLE' + (a.tabelle.kopf ? ' [' + a.tabelle.kopf.join(' | ') + ']' : ''));
+    for (const z of a.tabelle.zeilen) {
+      const t = [z.bezeichnung];
+      if (z.betrag != null) t.push(euro(z.betrag));
+      for (const k of ['periode', 'datum']) if (z[k]) t.push(k + '=' + z[k]);
+      if (z.dauer) t.push('dauer=' + z.dauer.zahl + ' ' + z.dauer.einheit);
+      if (z.frist) t.push('fällig=' + (z.frist.bis || (z.frist.dauer ? z.frist.dauer.zahl + ' ' + z.frist.dauer.einheit + (z.frist.ab ? ' ab ' + z.frist.ab : '') : '?')));
+      t.push(z.rolle + (z.ergebnis ? ' ← ERGEBNIS' : ''));
+      console.log('   ' + t.join('  ·  '));
+    }
+    continue;
+  }
   if (!a.rahmen.length && !args.includes('--alle')) continue;
   console.log('» ' + a.text);
   for (const f of a.rahmen) console.log('   ' + kurz(f));

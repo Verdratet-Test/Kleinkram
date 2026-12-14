@@ -951,10 +951,29 @@ function verknuepfe(ziel, logik, f) {
 }
 
 /** Ganzer Text: Abschnitte, Rahmen, Verknüpfung über Satzgrenzen (andernfalls …, Aufzählungen nach Doppelpunkt) */
+/** Spalten aus Tabulatoren oder breiten Leerräumen (aus PDF kopierte Tabellen) in „|“ umwandeln –
+   nur wenn mindestens zwei aufeinanderfolgende Zeilen so gegliedert sind (ein einzelner Leerraum ist Zufall). */
+function spaltenZuStrichen(text) {
+  const zeilen = String(text).split(/\r?\n/);
+  const spaltig = zeilen.map(z => !z.includes('|') && /\S(\t+| {3,})\S/.test(z.trim()));
+  return zeilen.map((z, i) => spaltig[i] && (spaltig[i - 1] || spaltig[i + 1]) ? z.trim().replace(/\t+| {3,}/g, ' | ') : z).join('\n');
+}
+
 function analysiereText(text, eng, opt = {}) {
-  const segs = eng.abschnitte(text);
+  const segs = eng.abschnitte(spaltenZuStrichen(text));
   const out = [];
+  /* Tabellen gesondert lesen: ihre Zeilen haben keinen Satzbau */
+  const TAB = require('./tabelle.js');
+  const tabellen = TAB.findeTabellen(segs);
+  const inTabelle = new Map();
+  for (const g of tabellen) { const tab = TAB.leseTabelle(g, eng); for (const s of g) inTabelle.set(s, { g, tab }); }
   for (const seg of segs) {
+    const tb = inTabelle.get(seg);
+    if (tb) {
+      if (seg !== tb.g[0]) continue;
+      out.push({ nr: seg.nr, art: 'tabelle', text: tb.g.map(s => s.tokens.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('')).join('\n'), teile: [], rahmen: [], tabelle: tb.tab, _stuecke: [] });
+      continue;
+    }
     const text = seg.tokens.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('');
     const { tokens, klammern, ueberschrift } = vorbereiten(seg.tokens, eng.lex);
     const r = analysiereAbschnitt(Object.assign({}, seg, { tokens }), eng);

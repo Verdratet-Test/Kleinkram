@@ -310,6 +310,57 @@
    ]
   },
   {
+   "id": "ANLASS_RECHTSKRAFT",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Fristbeginn „Rechtskraft“: „Rechtskraft“, „Eintritt der Rechtskraft“, „der Rechtskraft des Bescheides“. Rechtskräftig wird ein Bescheid, wenn die Einspruchs-/Widerspruchsfrist ungenutzt abläuft.",
+   "muster": [
+    {
+     "a": "ART",
+     "l": [
+      "der"
+     ],
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "rechtskraft",
+      "bestandskraft"
+     ],
+     "kng": "1",
+     "name": "e"
+    },
+    {
+     "k": [
+      "NP_ART",
+      "NP_GEN",
+      "NP_NAME"
+     ],
+     "kasus": "gen",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "anlass": "rechtskraft",
+     "attribut": "$g.lemma"
+    }
+   },
+   "beispiele": [
+    "Rechtskraft",
+    "der Rechtskraft des Bescheides",
+    "Bestandskraft"
+   ],
+   "gegenbeispiele": [
+    "der Bescheid"
+   ]
+  },
+  {
    "id": "ANLASS_ERHALT",
    "art": "NP",
    "stufe": 5,
@@ -721,7 +772,8 @@
       "ANLASS_BEKANNTGABE",
       "ANLASS_ZUGANG",
       "ANLASS_ERHALT",
-      "ANLASS_DATUM"
+      "ANLASS_DATUM",
+      "ANLASS_RECHTSKRAFT"
      ],
      "kasus": "dat",
      "name": "a"
@@ -740,7 +792,8 @@
     "ab Bekanntgabe",
     "nach Erhalt des Bescheides",
     "nach dem Datum dieses Schreibens",
-    "nach Bekanntgabe dieses Bescheides"
+    "nach Bekanntgabe dieses Bescheides",
+    "nach Rechtskraft"
    ],
    "gegenbeispiele": [
     "nach Antrag dieses Schreibens",

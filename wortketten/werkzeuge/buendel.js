@@ -10,7 +10,7 @@ const path = require('path');
 const wurzel = path.join(__dirname, '..');
 const { ladeDaten } = require('../src/laden.js');
 
-const module_ = ['merkmale', 'token', 'lexikon', 'ketten', 'satz', 'brief', 'engine'];
+const module_ = ['merkmale', 'token', 'lexikon', 'ketten', 'satz', 'tabelle', 'brief', 'engine'];
 const daten = ladeDaten(path.join(wurzel, 'daten'));
 let out = `/* Wortketten-Engine – gebündelt am ${new Date().toISOString().slice(0, 10)}. Regelbasierte Analyse deutscher Behördensprache. */\n`;
 out += '(function (global) {\n"use strict";\nconst quellen = {};\nconst cache = {};\n';

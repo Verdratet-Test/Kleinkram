@@ -21,6 +21,9 @@ function dParse(s) {
   return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null;
 }
 function plus(d, zahl, einheit) {
+  const e0 = String(einheit || '').toLowerCase();
+  einheit = /^kalendertag/.test(e0) ? 'tag' : /^werktag/.test(e0) ? 'werktag' : /^arbeitstag/.test(e0) ? 'arbeitstag' : /^tag/.test(e0) ? 'tag'
+    : /^woche/.test(e0) ? 'woche' : /^monat/.test(e0) ? 'monat' : /^jahr/.test(e0) ? 'jahr' : e0;
   const r = new Date(d.getTime());
   if (einheit === 'tag' || einheit === 'kalendertag') r.setUTCDate(r.getUTCDate() + zahl);
   else if (einheit === 'werktag' || einheit === 'arbeitstag') { let n = zahl; while (n > 0) { r.setUTCDate(r.getUTCDate() + 1); if (r.getUTCDay() % 6) n--; } }
@@ -33,9 +36,15 @@ function plus(d, zahl, einheit) {
 const werktag = d => { const r = new Date(d.getTime()); while (r.getUTCDay() === 0 || r.getUTCDay() === 6) r.setUTCDate(r.getUTCDate() + 1); return r; };
 
 /** Frist eines Rahmens als Datum „TT.MM.JJJJ“ (Dauer wird ab Briefdatum gerechnet) */
-function fristDatum(frist, briefdatum) {
+function fristDatum(frist, briefdatum, ctx = {}) {
   if (!frist) return null;
   if (frist.bis && /\d{4}$/.test(frist.bis)) return frist.bis;
+  /* „binnen 2 Wochen nach Rechtskraft“: rechtskräftig am Tag nach Ablauf der Einspruchs-/Widerspruchsfrist */
+  if (frist.dauer && frist.ab === 'rechtskraft') {
+    if (!ctx.rechtskraft) return null;
+    const ende = plus(ctx.rechtskraft, Number(frist.dauer.zahl) || 1, frist.dauer.einheit);
+    return ende ? dText(werktag(ende)) : null;
+  }
   if (frist.dauer && briefdatum) {
     const start = dParse(briefdatum);
     if (!start) return null;
@@ -77,12 +86,25 @@ function fasseZusammen(analyse, eng) {
   const aufgaben = [], fristen = [], weitere = [], betraege = [];
   let termin = null, zahlung = null, antrag = null;
 
+  const rbDaten = [];
+  /* Rechtsbehelfsfristen (Widerspruch, Einspruch, Klage) – auch wenn sie in einer Bedingung stehen */
+  const rb = f => {
+    if (!f || typeof f !== 'object') return;
+    if ((RECHTSBEHELF.has(handlung(f)) || RECHTSBEHELF.has(verb(f))) && f.frist) { const fd = fristDatum(f.frist, briefdatum); if (fd) { weitere.push(fd); rbDaten.push(dParse(fd)); } }
+    for (const k of ['bedingung', 'bedingung_neg', 'folge_sonst', 'inhalt', 'grund', 'zweck', 'bezug']) rb(f[k]);
+    for (const x of f.alternative || []) rb(x);
+    for (const w of f.weitere || []) rb(w.rahmen);
+  };
+  for (const f of oben) rb(f);
+  /* Rechtskraft: Tag nach Ablauf der spätesten Rechtsbehelfsfrist */
+  const ctx = {};
+  if (rbDaten.length) ctx.rechtskraft = plus(new Date(Math.max(...rbDaten.map(d => d.getTime()))), 1, 'tag');
   const bd0 = dParse(briefdatum);
   const kuenftig = t => t && t.datum && (!bd0 || !dParse(t.datum) || dParse(t.datum) >= bd0);
   for (const f of oben) {
     const h = handlung(f);
     const agens = rolle(f, 'agens');
-    const fd = fristDatum(f.frist, briefdatum);
+    const fd = fristDatum(f.frist, briefdatum, ctx);
     const auftragAnLeser = AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht'));
     /* Widerspruch/Einspruch/Klage ist ein Recht, kein Auftrag („Der Widerspruch ist … einzulegen“) */
     if (auftragAnLeser && !RECHTSBEHELF.has(h) && !RECHTSBEHELF.has(verb(f))) {
@@ -104,14 +126,6 @@ function fasseZusammen(analyse, eng) {
     if (h === 'bewilligen' && (f.negiert || f.modal === 'unmoeglich')) antrag = 'nein';
     if (!termin && kuenftig(f.termin) && f.termin.uhrzeit && ['aufforderung', 'pflicht', 'ankuendigung'].includes(f.modal)) termin = f.termin;
   }
-  /* Rechtsbehelfsfristen (Widerspruch, Einspruch, Klage) – auch wenn sie in einer Bedingung stehen */
-  const rb = f => {
-    if (!f || typeof f !== 'object') return;
-    if ((RECHTSBEHELF.has(handlung(f)) || RECHTSBEHELF.has(verb(f))) && f.frist) { const fd = fristDatum(f.frist, briefdatum); if (fd) weitere.push(fd); }
-    for (const k of ['bedingung', 'bedingung_neg', 'folge_sonst', 'inhalt', 'grund', 'zweck', 'bezug']) rb(f[k]);
-    for (const x of f.alternative || []) rb(x);
-  };
-  for (const f of oben) rb(f);
   /* Termin, der nur als Tatsache genannt ist („Für Sie wurde folgender Termin reserviert: …“): Datum mit Uhrzeit nach dem Briefdatum */
   if (!termin) {
     const bd = dParse(briefdatum);
@@ -125,6 +139,40 @@ function fasseZusammen(analyse, eng) {
   const zahlBetrag = alle.find(x => istZahlen(x.f) && AUFTRAG.has(x.f.modal));
   if (zahlBetrag) betraege.push(betragText(zahlBetrag.cent));
   for (const x of alle) { const t = betragText(x.cent); if (!betraege.includes(t)) betraege.push(t); }
+
+  /* Tabellen: Ergebnis der Rechnung (Endbetrag) und seine Fälligkeit */
+  const tabellen = [];
+  for (const a of abschnitte) {
+    if (a.art !== 'tabelle' || !a.tabelle) continue;
+    const zeile = z => {
+      const o = { bezeichnung: z.bezeichnung };
+      if (z.betrag != null) o.betrag = (z.betrag < 0 ? '-' : '') + betragText(z.betrag);
+      if (z.periode) o.periode = z.periode;
+      if (z.datum) o.datum = z.datum;
+      if (z.dauer) o.dauer = `${z.dauer.zahl} ${z.dauer.einheit}`;
+      if (z.frist) { const fd = fristDatum(z.frist, briefdatum, ctx); o.faellig = fd || (z.zusatz || null); }
+      return o;
+    };
+    const erg = a.tabelle.zeilen.find(z => z.ergebnis);
+    tabellen.push({ kopf: a.tabelle.kopf, ergebnis: erg ? zeile(erg) : null, zeilen: a.tabelle.zeilen.map(zeile) });
+  }
+  const tabErgebnis = tabellen.map(t => t.ergebnis).filter(e => e && e.betrag && !e.betrag.startsWith('-'));
+  let betragPeriode = null;
+  for (const e of tabErgebnis) if (!betraege.includes(e.betrag)) betraege.push(e.betrag);
+  /* Fälligkeiten aus Tabellen (Raten, „Verbleibende Nachzahlung (fällig am …)“) */
+  const tabFristen = [];
+  for (const t of tabellen) for (const z of t.zeilen) if (z.faellig && /^\d/.test(z.faellig) && (!bd0 || dParse(z.faellig) >= bd0)) tabFristen.push(z.faellig);
+  tabFristen.sort((a, b) => dParse(a) - dParse(b));
+  /* Zahlungsaufgabe ohne Frist im Text: Fälligkeit aus der Tabelle („Gesamtbetrag (zahlbar binnen 2 Wochen nach Rechtskraft)“) */
+  if (zahlung === 'ja') {
+    const mitFrist = tabErgebnis.find(e => e.faellig && /^\d/.test(e.faellig));
+    const naechste = mitFrist ? mitFrist.faellig : tabFristen[0];
+    for (const a of aufgaben) if (ZAHLEN.has(a.handlung) && !a.frist && naechste) { a.frist = naechste; a.frist_aus = 'tabelle'; }
+    if (aufgaben.some(a => a.frist_aus === 'tabelle')) for (const d of mitFrist ? [mitFrist.faellig] : tabFristen) fristen.push(d);
+  }
+  const hauptTab = tabErgebnis.find(e => e.betrag === betraege[0]);
+  if (hauptTab && hauptTab.periode) betragPeriode = hauptTab.periode;
+  fristen.sort((a, b) => dParse(a) - dParse(b));
 
   /* Briefart aus den Aufgaben und Handlungen */
   const hs = new Set(oben.map(handlung));
@@ -142,8 +190,8 @@ function fasseZusammen(analyse, eng) {
     briefdatum, briefart,
     frist: fristen.length ? fristen[0] : null, fristen: [...new Set(fristen)], weitere_fristen: [...new Set(weitere)],
     termin: termin ? [termin.datum, termin.uhrzeit].filter(Boolean).join(' ') : null,
-    betrag: betraege.length ? betraege[0] : null, betraege,
-    zahlung, antrag, aufgaben
+    betrag: betraege.length ? betraege[0] : null, betrag_periode: betragPeriode, betraege,
+    zahlung, antrag, aufgaben, tabellen
   };
 }
 

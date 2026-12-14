@@ -101,6 +101,8 @@ function zerlege(text) {
       treffer = { art, m, wert };
       break;
     }
+    /* Zeichen, das keine Regel kennt (Steuerzeichen, Ersatzzeichen aus kaputten Dateien): überspringen statt abbrechen */
+    if (!treffer) { pos += text.codePointAt(pos) > 0xffff ? 2 : 1; continue; }
     const { art, m, wert } = treffer;
     const t = m[0];
     if (art !== 'LEER') {
@@ -154,7 +156,11 @@ function abschnitte(tokens) {
       const laenge = zeile.length ? zeile[zeile.length - 1].bis - zeile[0].von : 0;
       const letztes = zeile[zeile.length - 1];
       const offen = letztes && (letztes.art === 'WORT' && !letztes.gross || letztes.t === ',');
-      if (naechsteListe || kleineWoerter === 0 || (laenge < 45 && !offen)) schliesse('zeile');
+      /* Tabellenzeile („… | … | …“) und Trennlinie („-----“) sind immer eigene Zeilen; ebenso die Zeile davor */
+      const tabelle = zeile.some(t => t.t === '|') || (zeile.length >= 3 && zeile.every(t => /^[-=_–—+|]+$/.test(t.t)));
+      let n2 = i + 1, naechsteTabelle = false;
+      while (n2 < tokens.length && tokens[n2].art !== 'UMBRUCH' && tokens[n2].art !== 'ABSATZ') { if (tokens[n2].t === '|') { naechsteTabelle = true; break; } n2++; }
+      if (tabelle || naechsteTabelle || naechsteListe || kleineWoerter === 0 || (laenge < 45 && !offen)) schliesse('zeile');
       zeile = [];
       continue;
     }
