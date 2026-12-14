@@ -656,7 +656,7 @@ function zusatzangaben(els, kands, gebraucht) {
     if (l0.art === 'FRIST' && l0.wert) {
       const neu = Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id });
       /* „innerhalb von drei Werktagen … – spätestens bis zum 11.11.2026“: das genannte Datum geht der Dauer vor */
-      if (!z.frist || (z.frist.dauer && !z.frist.bis && neu.bis)) z.frist = Object.assign(neu, z.frist && z.frist.dauer ? { dauer_auch: z.frist.dauer } : {});
+      if (!z.frist || ((z.frist.dauer || z.frist.vor) && !z.frist.bis && neu.bis)) z.frist = Object.assign(neu, z.frist && z.frist.dauer ? { dauer_auch: z.frist.dauer } : {});
       return;
     }
     if (l0.art === 'ZEIT' && l0.wert) {
@@ -682,7 +682,7 @@ function zusatzangaben(els, kands, gebraucht) {
     if (pp && w.art === 'DATUM') {
       const praep = String(w.praep || '').toLowerCase();
       const bis = praep === 'bis' || ((praep === 'zum' || praep === 'zu') && ((vor && wort(vor) === 'bis') || spaet)) || (spaet && ['am', 'an'].includes(praep));
-      if (bis) z.frist = !z.frist || (z.frist.dauer && !z.frist.bis) ? { bis: datumText(w.wert), text: (vor && wort(vor) === 'bis' ? 'bis ' : '') + st.text } : z.frist;
+      if (bis) z.frist = !z.frist || ((z.frist.dauer || z.frist.vor) && !z.frist.bis) ? { bis: datumText(w.wert), text: (vor && wort(vor) === 'bis' ? 'bis ' : '') + st.text } : z.frist;
       else if (['ab', 'seit', 'mit wirkung ab'].includes(praep)) z.zeit = !z.zeit ? { ab: datumText(w.wert), text: st.text } : z.zeit.ab ? z.zeit : Object.assign({}, z.zeit, { ab: datumText(w.wert) });
       else if (['am', 'an'].includes(praep)) z.termin = z.termin || { datum: datumText(w.wert), text: st.text };
       else if (['vom', 'von'].includes(praep)) z.zeit = z.zeit || { datum: datumText(w.wert), text: st.text };
@@ -697,7 +697,8 @@ function zusatzangaben(els, kands, gebraucht) {
     if (pp && w.art === 'BETRAG') { if (z.betrag == null) z.betrag = w.wert.cent; return; }
     if (pp && w.art === 'UHRZEIT' && w.wert) { z.termin = Object.assign(z.termin || {}, { uhrzeit: normWert(w.wert) }); return; }
     if (l0.art === 'BETRAG' && l0.wert) { if (z.betrag == null) z.betrag = l0.wert.cent; return; }
-    if (l0.art === 'DATUM' && l0.wert && spaet) { z.frist = z.frist || { bis: datumText(l0.wert), text: st.text }; return; }
+    /* ein genanntes Datum geht einer Dauer oder einem „… vor …“ vor („72 Stunden vor Inkrafttreten – also spätestens am 12.11.2026“) */
+    if (l0.art === 'DATUM' && l0.wert && spaet) { z.frist = !z.frist || ((z.frist.dauer || z.frist.vor) && !z.frist.bis) ? { bis: datumText(l0.wert), text: st.text } : z.frist; return; }
     if (l0.art === 'DATUM' && l0.wert && vor && wort(vor) === 'bis') { z.frist = z.frist || { bis: datumText(l0.wert), text: 'bis ' + st.text }; return; }
     if (l0.art === 'UHRZEIT' && l0.wert) { z.termin = Object.assign(z.termin || {}, { uhrzeit: `${String(l0.wert.h).padStart(2, '0')}:${String(l0.wert.min).padStart(2, '0')}` }); return; }
     if (pp && ['innerhalb', 'binnen'].includes(String(w.praep || '').toLowerCase())) {

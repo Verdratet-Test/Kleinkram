@@ -78,7 +78,11 @@ function leseZelle(toks, eng, betragsSpalte) {
       z.betrag = Math.round((negativ ? -1 : 1) * w.zahl * 100);
       return;
     }
-    if (l.art === 'FRIST' && w) { z.frist = Object.assign({}, w); return; }
+    if (l.art === 'FRIST' && w) {
+      z.frist = Object.assign({}, w);
+      if (w.bis && typeof w.bis === 'object' && w.bis.t) z.frist.bis = datumText(w.bis);   // „zahlbar bis 24.11.2026“ als Fristkette
+      return;
+    }
     if (l.art === 'DATUM' && w && w.t) {
       if (FAELLIG.has(vorWort)) z.frist = z.frist || { bis: datumText(w) };
       else z.datum = z.datum || datumText(w);
@@ -135,7 +139,9 @@ function leseTabelle(segs, eng) {
   /* „Tilgungsfrist“, „Aufbewahrungsfrist“: ein Ablaufdatum zur Information, keine Fälligkeit für den Leser */
   const INFO_FRIST = /tilgung|aufbewahrung|verjährung|überliege|lösch|speicher|gültig/i;
   const infoSpalten = kopf ? kopf.map(k => INFO_FRIST.test(k)) : [];
-  const faelligSpalten = kopf ? kopf.map((k, i) => FAELLIG_SPALTE.test(k) && !infoSpalten[i] && !/gewesen|ursprünglich|bisher/i.test(k)) : [];   // „Fällig gewesen am“ ist keine offene Fälligkeit
+  /* „Fristenzeitraum“, „Turnus“: wiederkehrende Zeiträume (Schornsteinfeger, Wartung) – ihr nächstes Ende ist ein weiteres Datum, keine Zahlungsfälligkeit */
+  const periodSpalten = kopf ? kopf.map(k => /zeitraum|turnus|intervall/i.test(k) && /frist|durchführung|ausführung/i.test(k)) : [];
+  const faelligSpalten = kopf ? kopf.map((k, i) => FAELLIG_SPALTE.test(k) && !infoSpalten[i] && !periodSpalten[i] && !/gewesen|ursprünglich|bisher/i.test(k)) : [];   // „Fällig gewesen am“ ist keine offene Fälligkeit
   const ergSpalten = kopf ? kopf.map((k, i) => i > 0 && ERGEBNIS_SPALTE.test(k)) : [];
   const ergSpalte = ergSpalten.filter(Boolean).length === 1 ? ergSpalten.indexOf(true) : -1;
   const kopfPeriode = kopf ? (PERIODE.find(([re]) => kopf.some(k => re.test(k))) || [])[1] : null;
@@ -146,13 +152,31 @@ function leseTabelle(segs, eng) {
     gelesen.forEach((g, i) => {
       if (infoSpalten[i]) { if (g.frist && g.frist.bis) { g.ablauf = g.frist.bis; delete g.frist; } else if (g.datum) { g.ablauf = g.datum; delete g.datum; } }
       if (faelligSpalten[i] && g.datum && !g.frist) { g.frist = { bis: g.datum }; delete g.datum; }
+      if (periodSpalten[i]) {
+        delete g.frist; delete g.datum;
+        const jahre = (/\(([\d,\s]+)\)/.exec(g.text) || [, ''])[1].match(/\d{4}/g) || [];
+        const enden = [];
+        for (const m of g.text.matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})?\s*[–-]\s*(\d{1,2})\.(\d{1,2})\.(\d{4})?/g)) {
+          const tm = `${m[4].padStart(2, '0')}.${m[5].padStart(2, '0')}.`;
+          if (m[6]) enden.push(tm + m[6]); else if (jahre.length) for (const j of jahre) enden.push(tm + j); else enden.push(tm + 'JJJJ');
+        }
+        if (enden.length) g.ablaeufe = enden;
+      }
     });
+    /* Datum ohne Jahr („01.07. jährlich“): Jahr aus einer anderen Zelle derselben Zeile („Ab Kalenderjahr 2027“) */
+    const zeilenJahr = (/\b(20\d\d)\b/.exec(gelesen.map(g => g.text.replace(/\d{1,2}\.\d{1,2}\.\d{4}/g, '')).join(' ')) || [])[1];
+    if (zeilenJahr) for (const g of gelesen) {
+      if (g.frist && /JJJJ$/.test(g.frist.bis || '')) g.frist = Object.assign({}, g.frist, { bis: g.frist.bis.replace('JJJJ', zeilenJahr) });
+      if (/JJJJ$/.test(g.datum || '')) g.datum = g.datum.replace('JJJJ', zeilenJahr);
+    }
     const erst = gelesen[0];
     const z = { nr: s.nr, zellen: gelesen.map(g => g.text), bezeichnung: erst.bezeichnung || erst.text };
     if (erst.zusatz) z.zusatz = erst.zusatz;
     /* Wert: erste Zelle mit Betrag (die Bezeichnung selbst kann einen Betrag tragen: „Zu versteuerndes Einkommen: 46.820,00 EUR“) */
     /* Spalten mit Betrags-Überschrift zuerst („Betrag (EUR)“), erst dann Beträge in anderen Spalten („Messbetrag 112,50 EUR“) */
-    const inBetragsSpalte = gelesen.find((g, i) => i > 0 && betragsSpalten[i] && g.betrag != null);
+    /* mehrere Spalten mit „EUR“ („Steuersatz (Jahressteuer: 108,00 EUR)“ | „Betrag (EUR)“): die Spalte „Betrag“ zuerst, sonst die erste */
+    const kandidaten = gelesen.map((g, i) => ({ g, i })).filter(x => x.i > 0 && betragsSpalten[x.i] && x.g.betrag != null);
+    const inBetragsSpalte = ((kandidaten.find(x => /betrag/i.test(kopf[x.i])) || kandidaten[0]) || {}).g;
     const mitBetrag = (ergSpalte > 0 && gelesen[ergSpalte] && gelesen[ergSpalte].betrag != null ? gelesen[ergSpalte] : null)
       || inBetragsSpalte || gelesen.slice(1).find(g => g.betrag != null) || (erst.betrag != null ? erst : null);
     if (mitBetrag) z.betrag = mitBetrag.betrag;
@@ -163,7 +187,7 @@ function leseTabelle(segs, eng) {
     if (alle.length > 1) z.werte = gelesen.map((g, i) => g.betrag != null ? { spalte: kopf ? kopf[i] : i, betrag: g.betrag } : null).filter(Boolean);
     const fl = gelesen.find(x => x.faelligkeiten);
     if (fl) { z.faelligkeiten = fl.faelligkeiten; if (!gelesen.some(x => x.frist)) z.frist = { bis: fl.faelligkeiten[0] }; }
-    for (const k of ['frist', 'datum', 'dauer', 'periode', 'faellig_monatlich', 'ab', 'ablauf']) {
+    for (const k of ['frist', 'datum', 'dauer', 'periode', 'faellig_monatlich', 'ab', 'ablauf', 'ablaeufe']) {
       const g = gelesen.find(x => x[k] != null);
       if (g) z[k] = g[k];
     }

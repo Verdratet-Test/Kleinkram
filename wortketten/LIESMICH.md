@@ -79,7 +79,9 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 10 weitere Briefe (4. Runde, 31–40) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 64/80 (80,0 %) |
 | 40 Briefe gegen die Soll-Werte nach den Regeln der 4. Runde | 319/320 |
 | 10 weitere Briefe (5. Runde, 41–50) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 67/80 (83,8 %) |
-| 50 Briefe gegen die Soll-Werte nach den Regeln der 5. Runde | **399/400** |
+| 50 Briefe gegen die Soll-Werte nach den Regeln der 5. Runde | 399/400 |
+| 10 weitere Briefe (6. Runde, 51–60) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 52/80 (65,0 %) |
+| 60 Briefe gegen die Soll-Werte nach den Regeln der 6. Runde | **478/480** |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 145/159.

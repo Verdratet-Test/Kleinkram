@@ -138,8 +138,9 @@ function abschnitte(tokens) {
   const segs = [];
   let akt = [];
   let zeile = [];                                  // Token der aktuellen Zeile (für die Zeilen-Regel)
+  let absatzDavor = true;                          // stand vor dem aktuellen Abschnitt eine Leerzeile?
   const schliesse = (grund) => {
-    if (akt.length) segs.push({ tokens: akt, grund });
+    if (akt.length) { segs.push({ tokens: akt, grund, nachAbsatz: absatzDavor }); absatzDavor = false; }
     akt = [];
     klammer = 0;
   };
@@ -153,7 +154,7 @@ function abschnitte(tokens) {
   }
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i], vor = tokens[i - 1], nach = tokens[i + 1];
-    if (tok.art === 'ABSATZ') { schliesse('absatz'); zeile = []; klammer = 0; continue; }
+    if (tok.art === 'ABSATZ') { schliesse('absatz'); absatzDavor = true; zeile = []; klammer = 0; continue; }
     if (tok.t === '(') klammer++; else if (tok.t === ')' && klammer > 0) klammer--;
     if (tok.art === 'UMBRUCH') {
       /* Zeilenende = Abschnittsende, wenn die Zeile wie eine Kopfzeile aussieht oder die nächste Zeile ein Aufzählungspunkt ist */
@@ -206,7 +207,9 @@ function abschnitte(tokens) {
       : toks.some(t => t.art === 'SZ' && /[.!?]/.test(t.t)) ? 'satz' : 'zeile';
     const seg = { nr: i, tokens: toks, art, endet: s.grund === 'doppelpunkt' ? ':' : (toks[toks.length - 1].art === 'SZ' ? toks[toks.length - 1].t : '') };
     if (art === 'punkt' && einleitung !== null) seg.punktZu = einleitung;
-    if (seg.endet === ':') einleitung = i; else if (art !== 'punkt') einleitung = null;
+    /* weiterer Satz desselben Aufzählungspunkts (keine Leerzeile davor): gehört noch zur Einleitung */
+    else if (einleitung !== null && !s.nachAbsatz && segs[i - 1] && (segs[i - 1].tokens.listenpunkt || segs[i - 1].fortsetzung)) { seg.punktZu = einleitung; s.fortsetzung = true; }
+    if (seg.endet === ':') einleitung = i; else if (art !== 'punkt' && !seg.punktZu) einleitung = null;
     return seg;
   });
 }

@@ -85,7 +85,23 @@ function briefdatumAus(analyse, abschnitte) {
     const m = re.exec(a.text.trim());
     if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
   }
+  /* „Datum: …“ mitten in einem Abschnitt (die Kopfzeile davor endete klein: „Stammumfang 168 cm“ + „Datum: 22.10.2026“) */
+  for (const a of abschnitte) {
+    const m = /(?:^|\s)(?:Datum|Briefdatum)\s*:\s*(\d{1,2}\.\d{1,2}\.\d{4})\b/.exec(a.text);
+    if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
+  }
   return null;
+}
+
+/* Dauer „nach“ einem Ereignis, das nicht der Zugang des Briefs ist („binnen 14 Tagen nach Fristablauf“): kein Datum berechenbar */
+const ANKER_BRIEF = /^(dem |der |des )?(Kenntnis|Bekanntgabe|Zugang|Zustellung|Erhalt|Eingang|Empfang|Eröffnung|Rechtskraft|Bestandskraft|Erlass|Datum|Ausstellung|Zugehen|diese[sm]? )/i;
+function fremderAnker(f) {
+  const fr = f && f.frist;
+  if (!fr || !fr.dauer || fr.ab || fr.bis || !fr.text) return false;
+  const t = String(f.text || ''), i = t.indexOf(fr.text);
+  if (i < 0) return false;
+  const m = /^\s*nach\s+(.{0,30})/.exec(t.slice(i + fr.text.length));
+  return !!m && !ANKER_BRIEF.test(m[1]);
 }
 
 /** Steht im Rahmen „auf Ihren (Erst-/Weiterbewilligungs-)Antrag …“? */
@@ -100,9 +116,15 @@ function fasseZusammen(analyse, eng) {
   const briefdatum = briefdatumAus(analyse, abschnitte);
   const oben = [];
   const satzText = new Map();   // Rahmen → voller Text seines Abschnitts (mit Klammern)
-  for (const a of abschnitte) for (const f of a.rahmen) {
-    oben.push(f); for (const x of f.alternative || []) oben.push(x);
-    satzText.set(f, a.text);
+  const auflage = new Set();    // Rahmen unter „Auflagen/Nebenbestimmungen:“ – gelten nur, wenn die Erlaubnis genutzt wird
+  for (const a of abschnitte) {
+    const einl = a.punktZu != null ? abschnitte.find(x => x.nr === a.punktZu) : null;
+    const istAuflage = einl && /auflage|nebenbestimmung/i.test(einl.text);
+    for (const f of a.rahmen) {
+      oben.push(f); for (const x of f.alternative || []) oben.push(x);
+      satzText.set(f, a.text);
+      if (istAuflage) auflage.add(f);
+    }
   }
   const BEZAHLT = /(bereits|schon|vor Ort|in bar|bar|sofort|direkt)\b[^.;]{0,30}?(beglichen|bezahlt|gezahlt|entrichtet|vereinnahmt|erhoben)/i;
 
@@ -140,12 +162,14 @@ function fasseZusammen(analyse, eng) {
     const h = handlung(f);
     const agens = rolle(f, 'agens');
     /* „Bitte denken Sie daran, … spätestens bis … vorzulegen“: die Frist steht im Inhalt */
-    const fd = fristDatum(f.frist || (f.inhalt && f.inhalt.frist), briefdatum, ctx);
+    const fd = fremderAnker(f) ? null : fristDatum(f.frist || (f.inhalt && f.inhalt.frist), briefdatum, ctx);
     const auftragAnLeser = AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht'));
     /* Widerspruch/Einspruch/Klage ist ein Recht, kein Auftrag („Der Widerspruch ist … einzulegen“) */
     if (auftragAnLeser && !RECHTSBEHELF.has(h) && !RECHTSBEHELF.has(verb(f))) {
       const fr0 = f.frist || (f.inhalt && f.inhalt.frist);
-      const auf = Object.assign({ handlung: h, modal: f.modal, frist: fd, text: f.text }, f.bedingung || f.bedingung_neg ? { bedingt: true } : {},
+      /* „Bei Verlust …“, „Im Falle …“ am Satzanfang ist eine Bedingung; Auflagen einer Genehmigung ebenso */
+      const beiFall = /^(Bei|Im Falle?|Für den Fall|Sofern|Soweit|Falls)\b/.test(String(f.text || '').trim()) || auflage.has(f);
+      const auf = Object.assign({ handlung: h, modal: f.modal, frist: fd, text: f.text }, f.bedingung || f.bedingung_neg || beiFall ? { bedingt: true } : {},
         fr0 && fr0.bezug === 'termin' && !fr0.vor ? { bis_termin: true } : {});
       /* Datum in einer Klammer des Satzes: „(gültig bis 14.10.2027)“ – die Aufgabe ist bis zum Ablauf eines Dokuments möglich, keine dringende Frist;
          „(erster Nachweis fällig bis 31.03.2027)“ – die Frist der Aufgabe */
@@ -168,25 +192,39 @@ function fasseZusammen(analyse, eng) {
     /* keine Zahlungspflicht: „müssen Sie nichts zahlen“, „bitte nicht erneut überweisen“ */
     if (istZahlen(f) && (f.modal === 'keine_pflicht' || f.modal === 'verbot') && zahlung !== 'ja') zahlung = 'nein';
     /* Geld fließt zum Leser */
-    if (AN_LESER.has(h) && agens !== 'leser' && (rolle(f, 'empfaenger') === 'leser') && f.modal !== 'pflicht' && zahlung !== 'ja') zahlung = 'nein';
+    /* bewilligt/gewährt wird nur Geld, wenn ein Betrag oder eine Geldleistung genannt ist (eine bewilligte Halteverbotszone ist kein Geld) */
+    const geldThema = f.betrag != null || Object.values(f.rollen || {}).some(r => r && /(geld|leistung|zuschuss|förderung|beihilfe|rente|betrag|zahlung|erstattung|unterhalt|vorschuss|grundsicherung)/i.test(String(r.lemma || '')));
+    if (AN_LESER.has(h) && (!['bewilligen', 'gewähren'].includes(h) || geldThema) && agens !== 'leser' && (rolle(f, 'empfaenger') === 'leser') && f.modal !== 'pflicht' && zahlung !== 'ja') zahlung = 'nein';
     /* „wird … auf das von Ihnen angegebene Konto überwiesen“: die Behörde zahlt (Passiv, Ziel ist ein Konto, keine Aufforderung) */
     if (['überweisen', 'auszahlen', 'erstatten', 'gutschreiben'].includes(h) && f.passiv && agens !== 'leser' && ['tatsache', 'ankuendigung'].includes(f.modal) && !f.negiert && f.rollen && f.rollen.ziel && zahlung !== 'ja') zahlung = 'nein';
     /* Gebühr, die dem Leser auferlegt wird: „Die Gebühr beträgt 13,00 EUR“, „wird eine Verwaltungsgebühr … erhoben“ */
-    if (['betragen', 'erheben_geld', 'erheben', 'festsetzen', 'anfallen'].includes(h) && f.betrag != null && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal) && !f.bedingung
-        && (Object.values(f.rollen || {}).some(r => r && /(gebühr|kosten|auslagen|beitrag)$/i.test(String(r.lemma || ''))) || /(gebühr|kosten|auslagen)\w* in Höhe von/i.test(f.text || ''))
-        && !BEZAHLT.test(f.text || '') && !BEZAHLT.test(satzText.get(f) || '')) {
+    const st = satzText.get(f) || '';
+    const EUR = /([\d.]+,\d\d)\s*(?:EUR|€|Euro)/g;
+    const eurIm = x => [...String(x).matchAll(EUR)].map(m => Math.round(Number(m[1].replace(/\./g, '').replace(',', '.')) * 100));
+    if (['betragen', 'erheben_geld', 'erheben', 'festsetzen', 'anfallen'].includes(h) && (f.betrag != null || eurIm(st).length) && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal) && !f.bedingung
+        && (Object.values(f.rollen || {}).some(r => r && /(gebühr|kosten|auslagen|beitrag)$/i.test(String(r.lemma || ''))) || /(gebühr|kosten|auslagen)\w* (in Höhe )?von/i.test(f.text || ''))
+        && !BEZAHLT.test(f.text || '') && !BEZAHLT.test(st)
+        /* „(gesonderte Zahlungsaufforderung)“, „Rechnung folgt“: in diesem Brief wird nicht zur Zahlung aufgefordert */
+        && !/gesondert\w* (Zahlungsaufforderung|Rechnung|Kostenrechnung|Bescheid)|Rechnung folgt|wird gesondert (erhoben|in Rechnung gestellt|angefordert)/i.test(st)) {
       gebuehr = true;
-      /* „(gesamt 21,40 EUR)“: die Summe ist der Betrag; „zahlbar bis zum …“: Zahlungsfrist */
-      const g = /\b(?:gesamt|insgesamt|zusammen)\s*:?\s*([\d.]+,\d\d)\s*(?:EUR|€|Euro)/i.exec(satzText.get(f) || '');
-      const cent = g ? Math.round(Number(g[1].replace(/\./g, '').replace(',', '.')) * 100) : f.betrag;
+      /* Betrag: „(gesamt 21,40 EUR)“ oder „(16,80 EUR zzgl. MwSt. = 19,99 EUR)“ – die Summe; sonst der Betrag des Satzes */
+      const g = /\b(?:gesamt|insgesamt|zusammen)\s*:?\s*([\d.]+,\d\d)\s*(?:EUR|€|Euro)/i.exec(st) || /=\s*([\d.]+,\d\d)\s*(?:EUR|€|Euro)/.exec(st);
+      const cent = g ? Math.round(Number(g[1].replace(/\./g, '').replace(',', '.')) * 100) : f.betrag != null ? f.betrag : eurIm(st).pop();
       if (!gebuehrInfo) gebuehrInfo = { cent };
-      if (fd && !aufgaben.some(a => a.frist === fd)) { aufgaben.push({ handlung: 'zahlen', modal: 'gebuehr', frist: fd, text: f.text }); fristen.push(fd); }
+      /* „(zahlbar binnen vier Wochen an die Stadtkasse)“ */
+      let fz = fd;
+      const zb = /zahlbar (?:binnen|innerhalb)(?: von)? (\w+) (Tag|Tagen|Woche|Wochen|Monat|Monaten)\b/i.exec(st);
+      const ZW = { ein: 1, einem: 1, einer: 1, eines: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwölf: 12, vierzehn: 14, dreißig: 30 };
+      if (!fz && zb) { const n = Number(zb[1]) || ZW[zb[1].toLowerCase()]; if (n) fz = fristDatum({ dauer: { zahl: n, einheit: zb[2] } }, briefdatum, ctx); }
+      if (fz && !aufgaben.some(a => a.frist === fz)) { aufgaben.push({ handlung: 'zahlen', modal: 'gebuehr', frist: fz, text: f.text }); fristen.push(fz); }
     }
     /* Antrag: „wird Ihnen … bewilligt“, „wird Ihre Aufenthaltserlaubnis … verlängert“ */
     const positiv = !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal) && !f.bedingung && !f.bedingung_neg;
     if (positiv && (BEWILLIGT.has(h) || (BEWILLIGT_PASSIV.has(h) && f.passiv))) antrag = antrag || 'ja';
     /* „auf Ihren Antrag vom … wird … festgesetzt“: eine Entscheidung auf Antrag, die nichts ablehnt */
-    if (positiv && f.passiv && !['ablehnen', 'zurückweisen', 'versagen', 'entziehen', 'aufheben_ungueltig'].includes(h) && aufAntrag(f)) antrag = antrag || 'ja';
+    /* Verfahrensschritte („wurde … geprüft“, „ist eingegangen“) sind noch keine Entscheidung */
+    const VERFAHREN = ['prüfen', 'überprüfen', 'bearbeiten', 'eingehen', 'begutachten', 'weiterleiten', 'erfassen', 'registrieren'];
+    if (positiv && f.passiv && !['ablehnen', 'zurückweisen', 'versagen', 'entziehen', 'aufheben_ungueltig', ...VERFAHREN].includes(h) && aufAntrag(f)) antrag = antrag || 'ja';
     /* „auf Ihren Antrag … erhalten Sie anliegend das beantragte Führungszeugnis“: der Leser bekommt, was er beantragt hat */
     if (positiv && h === 'erhalten' && (aufAntrag(f) || /\bbeantragte[nrs]?\b/i.test(f.text || ''))) antrag = antrag || 'ja';
     if (h === 'ablehnen' && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal)) antrag = 'nein';
@@ -205,9 +243,12 @@ function fasseZusammen(analyse, eng) {
     const bd = dParse(briefdatum);
     const ladung = oben.some(f => ['laden', 'einladen', 'erscheinen', 'stattfinden', 'vorsprechen', 'vorladen'].includes(handlung(f)))
       || abschnitte.some(a => /^\s*Betr(eff|\.)?\s*:.*(ladung|termin)/i.test(a.text));
-    if (ladung) for (const a of abschnitte) {
+    /* ohne Ladung nur ein Zeitpunkt, der kein Fristende ist („bis 06.03.2026, 15:00 Uhr“) – Wahltag, Genehmigungszeitraum */
+    for (const a of abschnitte) {
       if (a.art === 'tabelle') continue;
-      const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})\s*,?\s*(?:um|ab)?\s*(\d{1,2})[:.](\d{2})\s*Uhr/.exec(a.text);
+      const re = ladung ? /(\d{1,2})\.(\d{1,2})\.(\d{4})\s*,?\s*(?:um|ab)?\s*(\d{1,2})[:.](\d{2})\s*Uhr/
+        : /(?<!bis\s(?:zum\s)?|spätestens\s(?:am\s)?)(\d{1,2})\.(\d{1,2})\.(\d{4}),?\s*(?:in der Zeit\s+)?(?:von|um|ab)?\s*(\d{1,2})[:.](\d{2})\s*(?:Uhr)?\s*(?:[–-]|bis)\s*\d{1,2}[:.]\d{2}/;
+      const m = re.exec(a.text);
       if (!m) continue;
       const datum = `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}`;
       if (bd && dParse(datum) <= bd) continue;
@@ -222,8 +263,12 @@ function fasseZusammen(analyse, eng) {
   const zahlBetrag = alle.find(x => istZahlen(x.f) && AUFTRAG.has(x.f.modal));
   if (zahlBetrag) betraege.push(betragText(zahlBetrag.cent));
   else if (gebuehrInfo && gebuehrInfo.cent != null) betraege.push(betragText(gebuehrInfo.cent));
+  /* Schwellen („ab einem Sachwert von 150,00 EUR“, „über einem Betrag von …“) sind kein Betrag des Briefs */
+  const schwellen = new Set();
+  for (const a of abschnitte) for (const m of String(a.text).matchAll(/\b(?:ab|über|unter|oberhalb|unterhalb)\s+(?:einem|einer)\s+[\wäöüß-]*(?:wert|betrag|summe|grenze)\s+von\s+([\d.]+,\d\d)\s*(?:EUR|€)/gi))
+    schwellen.add(Math.round(Number(m[1].replace(/\./g, '').replace(',', '.')) * 100));
   const textBetraege = [];
-  for (const x of alle) { const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
+  for (const x of alle) { if (schwellen.has(x.cent)) continue; const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
 
   /* Tabellen: Ergebnis der Rechnung (Endbetrag) und seine Fälligkeit */
   const tabellen = [];
@@ -252,6 +297,12 @@ function fasseZusammen(analyse, eng) {
   for (const t of tabellen) for (const z of t.zeilen) if (z.faellig && /^\d/.test(z.faellig) && (!bd0 || dParse(z.faellig) >= bd0)) tabFristen.push(z.faellig);
   tabFristen.sort((a, b) => dParse(a) - dParse(b));
   /* Zahlungsaufgabe ohne Frist im Text: Fälligkeit aus der Tabelle („Gesamtbetrag (zahlbar binnen 2 Wochen nach Rechtskraft)“) */
+  /* „Fälliger Gesamtbetrag (zahlbar bis 15.06.2026)“ in einer Tabelle, ohne Satz dazu: der Leser muss zahlen */
+  const tabZahlbar = tabErgebnis.find(e => e.faellig && /^\d/.test(e.faellig) && (!bd0 || dParse(e.faellig) >= bd0));
+  if (zahlung == null && tabZahlbar && !aufgaben.some(a => ZAHLEN.has(a.handlung))) {
+    zahlung = 'ja';
+    aufgaben.push({ handlung: 'zahlen', modal: 'tabelle', frist: null, text: tabZahlbar.bezeichnung });
+  }
   if (zahlung === 'ja') {
     const mitFrist = tabErgebnis.find(e => e.faellig && /^\d/.test(e.faellig));
     const naechste = mitFrist ? mitFrist.faellig : tabFristen[0];
@@ -326,12 +377,18 @@ function fasseZusammen(analyse, eng) {
     if (!offen.length) enden.push(d);
     break;
   }
+  /* „(Fälligkeitstermine: 15.03., 15.06., 15.09. und 15.12.2026)“: Liste von Fälligkeiten im Text, Jahr vom letzten Datum */
+  for (const a of abschnitte) for (const m of String(a.text).matchAll(/Fälligkeits(?:termine|tage|daten)\s*:?\s*((?:\d{1,2}\.\d{1,2}\.(?:\d{4})?\s*(?:,|und|sowie)?\s*)+)/gi)) {
+    const ds = [...m[1].matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})?/g)];
+    const jahr = (ds.map(d => d[3]).filter(Boolean).pop()) || 'JJJJ';
+    for (const d of ds) enden.push(jahrDazu(`${d[1].padStart(2, '0')}.${d[2].padStart(2, '0')}.${d[3] || jahr}`));
+  }
   /* Ein Zeitraum, der am Briefdatum läuft („für die Zeit vom 01.10.2026 bis zum 23.12.2026 ist eine Sperrzeit eingetreten“): sein Ende ist ein weiteres Datum */
   for (const f of oben) {
     const z = f.zeitangabe;
     if (!z || !z.von || !z.bis || f.negiert || f.bedingung || !bd0) continue;
     const v = dParse(z.von), b = dParse(z.bis);
-    if (v && b && v <= bd0 && b > bd0) enden.push(z.bis);
+    if (v && b && b > bd0) enden.push(z.bis);   // auch ein künftiger Zeitraum („liegt vom 16.02. bis 20.02.2026 aus“)
   }
   /* Eine Aufgabe „bis zum Termin“ gehört zum Termin; ihre Frist ist ein weiteres Datum, keine eigene Handlungsfrist */
   const primaer = [...aufgaben.filter(a => a.frist && !a.bedingt && !a.bis_termin && !a.gueltig && !a.wiederkehrend).map(a => a.frist), ...tabFristen, ...raten, abbuchung && abbuchung.datum]
@@ -340,9 +397,10 @@ function fasseZusammen(analyse, eng) {
   const sortiert = xs => [...new Set(xs)].sort((x, y) => dParse(x) - dParse(y));
   let frist = sortiert(primaer)[0] || sortiert(sekundaer)[0] || null;
   /* Ablaufdaten zur Information (Tilgungsfrist im Register): nur unter den weiteren Daten, nie als Frist */
-  const infoDaten = abschnitte.filter(a => a.art === 'tabelle' && a.tabelle).flatMap(a => a.tabelle.zeilen.map(z => z.ablauf)).filter(kuenftigD);
+  const infoDaten = abschnitte.filter(a => a.art === 'tabelle' && a.tabelle).flatMap(a => a.tabelle.zeilen.flatMap(z => [z.ablauf, ...(z.ablaeufe || []).map(jahrDazu)])).filter(kuenftigD);
   let weitereFristen = sortiert([...primaer, ...sekundaer, ...infoDaten]).filter(d => d !== frist);
 
+  let monatsFaellig = false;
   /* Wiederkehrende Fälligkeit aus einer Tabelle („Gesamtbeitrag monatlich (fällig am 15. des Folgemonats)“):
      die erste Fälligkeit ab Beginn der Leistung (Tabelle „ab 01.09.2026“, sonst „ab dem …“ im Text).
      Ein laufender Beitrag ist eine Zahlung des Lesers; seine Fälligkeit ist ein weiteres Datum, keine einmalige Handlungsfrist. */
@@ -358,7 +416,7 @@ function fasseZusammen(analyse, eng) {
     const { tag, folgemonat } = fm.faellig_monatlich;
     let d = new Date(Date.UTC(beginn.getUTCFullYear(), beginn.getUTCMonth() + (folgemonat ? 1 : 0), tag));
     if (d < beginn || (bd0 && d < bd0)) d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, tag));
-    sekundaer.push(dText(d));
+    sekundaer.push(dText(d)); monatsFaellig = true;
     zahlung = 'ja';
   }
   frist = sortiert(primaer)[0] || sortiert(sekundaer)[0] || null;
@@ -371,11 +429,15 @@ function fasseZusammen(analyse, eng) {
   const volltext = abschnitte.map(x => x.text).join('\n');
   const betreffA = abschnitte.find(x => x.ueberschrift && /^betr(eff|\.)?$/i.test(x.ueberschrift)) || abschnitte.find(x => /^\s*Betr(eff|\.)?\s*:/i.test(x.text));
   const betreff = betreffA ? betreffA.text.replace(/^\s*Betr(eff|\.)?\s*:\s*/i, '') : '';
-  let antragS = null;
+  let antragS = null, teilweiseZusatz = false;
+  const B0 = re => re.test(betreff);
   /* teilweise: ausdrücklich, oder ein Teil des Beantragten wird verneint („Die Voraussetzungen für das beantragte Merkzeichen … liegen nicht vor“) */
   const teilweise = /teilweise (bewilligt|stattgegeben|anerkannt|anerkennt|gewährt)|im Übrigen (wird|werden) .{0,60}abgelehnt|im Übrigen abgelehnt/i.test(volltext)
     || (antrag === 'ja' && /beantragte[nrs]? [^.]{0,150}\b(liegen|liegt|sind|ist) [^.]{0,80}\bnicht (vor|gegeben|erfüllt)|beantragte[nrs]? [^.]{0,150}\b(kann|können|wird|werden) [^.]{0,60}\bnicht (zuerkannt|anerkannt|gewährt|bewilligt)/i.test(volltext));
-  if (antrag === 'ja') antragS = teilweise ? 'teilweise_bewilligt' : 'bewilligt';
+  /* „… wesentliche Unterschiede …, die nicht vollständig … ausgeglichen werden konnten“: dem Antrag wird nur zum Teil entsprochen */
+  const nurTeil = /nicht vollständig\b[^.]{0,80}\b(erfüllt|gegeben|ausgeglichen|anerkannt|nachgewiesen|gleichwertig)/i.test(volltext);
+  if (antrag == null && nurTeil && /(Ihr(es|em|en|e)?|einen|den|des) [\wäöüß-]*antrag/i.test(volltext) && B0(/bescheid/i)) { antrag = 'ja'; teilweiseZusatz = true; }
+  if (antrag === 'ja') antragS = teilweise || teilweiseZusatz ? 'teilweise_bewilligt' : 'bewilligt';
   else if (antrag === 'nein') antragS = teilweise ? 'teilweise_bewilligt' : 'abgelehnt';
   else {
     const antragGestellt = /(Ihr(es|em|en|e)?|einen|den|des) [\wäöüß-]*antrag|beantragt/i.test(volltext);
@@ -407,10 +469,11 @@ function fasseZusammen(analyse, eng) {
   else if (B(/bestätigung|bescheinigung|eintragungs(bekanntmachung|nachricht|mitteilung)|vollzugsmitteilung|begleitschreiben/i) && !B(/bewilligung/i) && !(zahlung === 'ja' && aufgaben.some(a => ZAHLEN.has(a.handlung) && a.frist && !a.bedingt))) briefart = 'bestaetigung';
   else if (B(/benachrichtigung|mitteilung über die fertigstellung|abholbereit/i) && !(antrag === 'ja' && B(/bescheid/i))) briefart = 'benachrichtigung';
   /* Bescheide, die etwas feststellen oder zuweisen, sind Bescheide – auch wenn sie einem Antrag folgen; eine teilweise Bewilligung ebenso */
-  else if ((B(/(feststellungs|zuweisungs|zulassungs|einstufungs|änderungs|aufhebungs|rücknahme)bescheid/i) || (teilweise && B(/bescheid/i))) && zahlung !== 'ja') briefart = 'bescheid';
-  else if (antrag === 'ja' && !teilweise) briefart = 'bewilligung';
+  else if ((B(/(feststellungs|zuweisungs|zulassungs|einstufungs|änderungs|aufhebungs|rücknahme)bescheid/i) || ((teilweise || teilweiseZusatz) && B(/bescheid/i))) && zahlung !== 'ja') briefart = 'bescheid';
+  else if (antrag === 'ja' && !teilweise && !teilweiseZusatz) briefart = 'bewilligung';
   else if (antrag === 'nein' && !teilweise) briefart = 'ablehnung';
-  else if (zahlung === 'ja') briefart = 'zahlungsaufforderung';
+  /* Zahlungsaufforderung nur mit einem Zahlungsdatum (Frist, Fälligkeit, Rate, Abbuchung); eine Gebühr nebenbei („Rechnung beiliegend“) macht den Bescheid nicht dazu */
+  else if (zahlung === 'ja' && (aufgaben.some(a => ZAHLEN.has(a.handlung) && a.frist) || tabFristen.length || raten.length || monatsFaellig || (abbuchung && abbuchung.datum) || !B(/bescheid/i))) briefart = 'zahlungsaufforderung';
   else if (termin && aufgaben.length) briefart = 'einladung';
   else if (aufgaben.some(a => a.frist && !a.bedingt && !ZAHLEN.has(a.handlung)) || aufgaben.some(a => EINREICHEN.has(a.handlung) && !a.bedingt && !['mitteilen', 'melden'].includes(a.handlung))) briefart = 'aufforderung';
   else if (B(/bescheid|feststellung|entscheidung/i) || teilweise) briefart = 'bescheid';
