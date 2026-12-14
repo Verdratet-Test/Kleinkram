@@ -86,12 +86,15 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 10 Briefe neuer Brieftypen (7. Runde, 61–70), ohne Lösung durchgelaufen, vom Nutzer bewertet | 68/80 (85,0 %) |
 | 70 Briefe gegen die Soll-Werte nach den Regeln der 7. Runde (dazu v2 01–10: 80/80) | 558/560 |
 | 10 Briefe neuer Brieftypen (8. Runde, 71–80), ohne Lösung durchgelaufen, vom Nutzer bewertet | 67/80 (83,8 %) |
-| 80 Briefe gegen die Soll-Werte nach den Regeln der 8. Runde (dazu v2 01–10: 80/80) | **637/640** |
+| 80 Briefe gegen die Soll-Werte nach den Regeln der 8. Runde (dazu v2 01–10: 80/80) | 637/640 |
+| 10 Briefe neuer Brieftypen (9. Runde, 81–90), ohne Lösung durchgelaufen, vom Nutzer bewertet | 71/80 (88,8 %) |
+| **Blindtest 61–90 gesamt (erster Lauf, 30 neue Brieftypen)** | **206/240 (85,8 %), 10 von 30 Briefen ganz richtig** |
+| 90 Briefe gegen die Soll-Werte nach den Regeln der 9. Runde (dazu v2 01–10: 80/80) | **717/720** |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.
 
-² Kein Blindtest im strengen Sinn: Die Vorlagen der Briefe 01–10 kannte die Engine schon. Der Lauf zeigt, dass die Regeln geänderte Daten und Formulierungen vertragen; für neue Brieftypen gilt der erste Lauf der Runden 3–8 (65–85 %).
+² Kein Blindtest im strengen Sinn: Die Vorlagen der Briefe 01–10 kannte die Engine schon. Der Lauf zeigt, dass die Regeln geänderte Daten und Formulierungen vertragen; für neue Brieftypen gilt der erste Lauf der Runden 3–9 (65–89 %).
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.

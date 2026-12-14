@@ -256,7 +256,8 @@ function fasseZusammen(analyse, eng) {
     if (positiv && h === 'erhalten' && (aufAntrag(f) || /\bbeantragte[nrs]?\b/i.test(f.text || ''))) antrag = antrag || 'ja';
     /* „Legen Sie … nicht vor, darf die Behörde … schließen und Ihren Antrag … ablehnen“: die Bedingung gilt für den ganzen Satz */
     const satzBedingt = oben.some(x => satzText.get(x) === satzText.get(f) && (x.bedingung || x.bedingung_neg));
-    if (h === 'ablehnen' && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal) && !satzBedingt) antrag = 'nein';
+    /* „Ihren Antrag … müssen wir … leider ablehnen“: die Behörde lehnt ab (das „müssen“ ist ihre Begründung, keine Pflicht des Lesers) */
+    if (h === 'ablehnen' && !f.negiert && (['tatsache', 'ankuendigung'].includes(f.modal) || (f.modal === 'pflicht' && agens === 'absender')) && !satzBedingt) antrag = 'nein';
     if (h === 'bewilligen' && (f.negiert || f.modal === 'unmoeglich')) antrag = 'nein';
     if (!termin && kuenftig(f.termin) && f.termin.uhrzeit && ['aufforderung', 'pflicht', 'ankuendigung'].includes(f.modal)) termin = f.termin;
   }
@@ -292,7 +293,10 @@ function fasseZusammen(analyse, eng) {
   const zahlBetrag = alle.find(x => istZahlen(x.f) && AUFTRAG.has(x.f.modal));
   /* „Gesamtbetrag von 3.420,00 EUR (zuzüglich Säumniszuschläge von 34,00 EUR, gesamt 3.454,00 EUR)“: zu zahlen ist die Summe mit Zuschlägen */
   if (zahlBetrag) {
-    const g = /(?:zuzüglich|zzgl\.|zuz\.|einschließlich|inkl\.)[^()]{0,160}?\b(?:gesamt|insgesamt|zusammen)\s*:?\s*([\d.]+,\d\d)\s*(?:EUR|€|Euro)/i.exec(satzText.get(zahlBetrag.f) || '');
+    const st = satzText.get(zahlBetrag.f) || '';
+    /* „10,00 EUR je Kalendertag (… bei 21 Tagen somit 210,00 EUR)“: zu zahlen ist die Summe, nicht der Satz je Einheit */
+    const g = /(?:zuzüglich|zzgl\.|zuz\.|einschließlich|inkl\.)[^()]{0,160}?\b(?:gesamt|insgesamt|zusammen)\s*:?\s*([\d.]+,\d\d)\s*(?:EUR|€|Euro)/i.exec(st)
+      || /[\d.]+,\d\d\s*(?:EUR|€|Euro)\s+(?:je|pro)\s+[\wäöüß]+[^.]{0,160}?\b(?:somit|insgesamt|gesamt|zusammen|also)\s+([\d.]+,\d\d)\s*(?:EUR|€|Euro)/i.exec(st);
     const c = g ? Math.round(Number(g[1].replace(/\./g, '').replace(',', '.')) * 100) : null;
     betraege.push(betragText(c && c > zahlBetrag.cent ? c : zahlBetrag.cent));
   }
@@ -303,7 +307,7 @@ function fasseZusammen(analyse, eng) {
     schwellen.add(Math.round(Number(m[1].replace(/\./g, '').replace(',', '.')) * 100));
   /* Verhältnisse des Lesers aus einer Begründung („verfügen Sie über verwertbares Vermögen in Höhe von 58.400,00 EUR“,
      „Vermögensgrenze … von 40.000,00 EUR … um 18.400,00 EUR überschritten“) sind kein Betrag, den der Brief festsetzt */
-  const VERHAELTNIS = /\b(?:vermögen|einkommen|einkünfte|guthaben|ersparnisse|freibetrag|freibeträge|[\wäöüß]*(?:grenze|freibetrag))\b(?:(?!\.\s+\p{Lu}\p{Ll})[^;\n]){0,80}?([\d.]+,\d\d)\s*(?:EUR|€)|\bum\s+([\d.]+,\d\d)\s*(?:EUR|€)\s+(?:über|unter)schritten/giu;
+  const VERHAELTNIS = /\b(?:[\wäöüß]*(?:vermögen|einkommen|einkünfte|guthaben|ersparnisse|freibetrag|freibeträge|grenze|kaltmiete|warmmiete|miete))\b(?:(?!\.\s+\p{Lu}\p{Ll})[^;\n]){0,80}?([\d.]+,\d\d)\s*(?:EUR|€)|\bum\s+([\d.]+,\d\d)\s*(?:EUR|€)\s+(?:über|unter)schritten/giu;
   for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(VERHAELTNIS))
     schwellen.add(Math.round(Number((m[1] || m[2]).replace(/\./g, '').replace(',', '.')) * 100));
   const textBetraege = [];
@@ -391,7 +395,10 @@ function fasseZusammen(analyse, eng) {
       else {
         /* „erlischt, wenn innerhalb von drei Jahren nach ihrer Erteilung …“: Dauer ab Briefdatum (Erteilung) */
         const fr = f.frist || (f.bedingung && f.bedingung.frist);
-        if (fr && fr.dauer && bd0) { const e = plus(bd0, Number(fr.dauer.zahl) || 1, fr.dauer.einheit); if (e) enden.push(dText(e)); }
+        /* „erlischt, wenn … nicht innerhalb von zwei Jahren nach Bestandskraft (bis 20.04.2029) begonnen wird“: das genannte Datum gilt */
+        const genannt = /\(\s*(?:bis|spätestens|längstens)\s+(?:zum\s+)?(\d{2}\.\d{2}\.\d{4})\s*\)/.exec(satzText.get(f) || '');
+        if (genannt) enden.push(genannt[1]);
+        else if (fr && fr.dauer && bd0) { const e = plus(bd0, Number(fr.dauer.zahl) || 1, fr.dauer.einheit); if (e) enden.push(dText(e)); }
       }
     }
     /* „Der Ausweis wird … bis zum 31.10.2031 befristet ausgestellt“, „ist gültig bis …“ */
@@ -436,6 +443,22 @@ function fasseZusammen(analyse, eng) {
   /* „Gültig bis: 04.04.2028“ im Kopf, „besitzt eine Gültigkeit von einem Jahr … (bis zum 04.04.2028)“: Ablauf eines Dokuments */
   for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(/(?<!nicht |nicht mehr )\bgültig\s+bis\s*:?\s*(?:zum\s+)?(\d{2}\.\d{2}\.\d{4})|\bGültigkeit\b[^.]{0,80}?\bbis\s+(?:zum\s+)?(\d{2}\.\d{2}\.\d{4})/gi))
     enden.push(m[1] || m[2]);
+  for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(/\bgilt\b[^.]{0,80}?\bbis\s+(?:spätestens\s+)?(?:zum\s+)?(\d{2}\.\d{2}\.\d{4})/gi))
+    enden.push(m[1]);
+  /* „Die erste Rate ist am 30.09.2027 fällig; die weiteren Raten folgen jeweils zum 31.12., 31.03., 30.06. und 30.09.“:
+     wiederkehrende Fälligkeiten ohne Jahr, ab dem zuletzt davor genannten Datum fortgeschrieben (ein Durchlauf) */
+  for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(/\bjeweils\s+(?:zum|am)\s+((?:\d{1,2}\.\d{1,2}\.(?!\d)\s*(?:,|und|sowie)?\s*)+)/gi)) {
+    const vorher = [...String(a.text).slice(0, m.index).matchAll(/(\d{2})\.(\d{2})\.(\d{4})/g)].pop();
+    let ref = vorher ? dParse(vorher[0]) : bd0;
+    if (!ref) continue;
+    for (const d of m[1].matchAll(/(\d{1,2})\.(\d{1,2})\./g)) {
+      const tt = d[1].padStart(2, '0'), mm = d[2].padStart(2, '0');
+      let j = ref.getUTCFullYear(), x = dParse(`${tt}.${mm}.${j}`);
+      if (x && x <= ref) x = dParse(`${tt}.${mm}.${++j}`);
+      if (!x) continue;
+      enden.push(`${tt}.${mm}.${j}`); ref = x;
+    }
+  }
   /* „für den Kalendermonat Juni 2027 (01.06.2027 bis 30.06.2027)“: Zeitraum in Klammern, sein Ende ist ein weiteres Datum */
   for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(/\((?:vom\s+)?\d{2}\.\d{2}\.\d{4}\s*(?:bis(?: zum)?|–|-)\s*(\d{2}\.\d{2}\.\d{4})\)/g))
     enden.push(m[1]);
@@ -496,6 +519,9 @@ function fasseZusammen(analyse, eng) {
   const volltext = abschnitte.map(x => x.text).join('\n');
   let antragS = null, teilweiseZusatz = false;
   const B0 = re => re.test(betreff);
+  /* Der Betreff nennt die Entscheidung selbst („Bewilligungsbescheid über Krankengeld“, „Ablehnungsbescheid über Ihren Antrag …“) */
+  if (antrag == null && /\bbewilligungsbescheid\b/i.test(betreff) && !/ablehn/i.test(betreff)) antrag = 'ja';
+  if (antrag == null && /\bablehnungsbescheid\b|\bablehnung (Ihres|des) [\wäöüß-]*antrag/i.test(betreff)) antrag = 'nein';
   /* teilweise: ausdrücklich, oder ein Teil des Beantragten wird verneint („Die Voraussetzungen für das beantragte Merkzeichen … liegen nicht vor“) */
   const teilweise = /teilweise (bewilligt|stattgegeben|anerkannt|anerkennt|gewährt)|im Übrigen (wird|werden) .{0,60}abgelehnt|im Übrigen abgelehnt/i.test(volltext)
     || (antrag === 'ja' && /beantragte[nrs]? [^.]{0,150}\b(liegen|liegt|sind|ist) [^.]{0,80}\bnicht (vor|gegeben|erfüllt)|beantragte[nrs]? [^.]{0,150}\b(kann|können|wird|werden) [^.]{0,60}\bnicht (zuerkannt|anerkannt|gewährt|bewilligt)/i.test(volltext));
