@@ -720,7 +720,7 @@
    "id": "PP_KONTR",
    "art": "PP",
    "stufe": 4,
-   "beschreibung": "verschmolzene Präposition + Nomen: „zum Termin“, „im Bewilligungszeitraum“",
+   "beschreibung": "verschmolzene Präposition + Nomen, optional mit Genitiv: „zum Termin“, „im Wege der Zwangsvollstreckung“",
    "muster": [
     {
      "a": "PRAEP",
@@ -751,6 +751,19 @@
      "a": "N",
      "kng": "1",
      "name": "kopf"
+    },
+    {
+     "a": "NP",
+     "kasus": "gen",
+     "opt": true,
+     "name": "gen",
+     "nicht": {
+      "a": "NP",
+      "k": [
+       "NP_OHNE_ART",
+       "NP_ZAHL"
+      ]
+     }
     }
    ],
    "ergebnis": {
@@ -764,7 +777,8 @@
    },
    "beispiele": [
     "zum Termin",
-    "zur weiteren Bearbeitung"
+    "zur weiteren Bearbeitung",
+    "im Wege der Zwangsvollstreckung"
    ]
   },
   {

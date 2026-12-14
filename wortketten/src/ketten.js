@@ -34,12 +34,14 @@ function bereiteVor(kette) {
   return r;
 }
 
+const ABK_PRAEP = { 'in höhe von': { kasus: 'dat', bed: 'betrag' }, 'in verbindung mit': { kasus: 'dat' }, 'zu händen': { kasus: 'gen,dat' } };
+
 /* ---------- Basis-Einträge aus Token ---------- */
 function basisEintraege(tokens, lex) {
   const chart = tokens.map(() => []);
   tokens.forEach((tok, i) => {
     const neu = o => chart[i].push(Object.assign({ von: i, bis: i + 1, tok, punkte: 1 }, o));
-    if (tok.art === 'WORT' || (tok.art === 'ABK' && tok.n && !/\s/.test(tok.n))) {
+    if (tok.art === 'WORT' || (tok.art === 'ABK' && tok.lang && !/\s/.test(tok.lang))) {
       const satzanfang = i === 0 || tokens[i - 1].art === 'SZ' && /[.:!?„"(]/.test(tokens[i - 1].t) || tok.zeilenanfang;
       let ls = lex.lesarten(tok.art === 'ABK' ? tok.n : tok.t).filter(l => {
         if (l.gross === true && !tok.gross) return false;
@@ -75,6 +77,9 @@ function basisEintraege(tokens, lex) {
       }
     } else if (tok.art === 'ABK') {
       neu({ art: 'ABK', lemma: tok.lang, wert: tok.lang });
+      /* mehrwortige Abkürzungen, die wie eine Präposition wirken: „i. H. v.“ = „in Höhe von“, „i. V. m.“ */
+      const p = ABK_PRAEP[String(tok.lang).toLowerCase()];
+      if (p) neu(Object.assign({ art: 'PRAEP', lemma: tok.lang.toLowerCase(), kasus: M.kasusMaske(p.kasus), l: { wa: 'PRAEP', lemma: tok.lang.toLowerCase() } }, p.bed ? { bed: p.bed } : {}));
     } else {
       neu({ art: tok.art, wert: tok.wert || null, lemma: tok.t });
     }
@@ -96,7 +101,7 @@ function rateAdj(w) {
   return null;
 }
 
-const TEIL_ZU = /^(ab|an|auf|aus|bei|ein|fest|her|hin|mit|nach|vor|weg|zurück|zusammen|weiter|dar|bereit|frei|teil|fort|wieder|hinzu|heraus|offen|vorbei|statt|nieder|kund|gut|bekannt)zu(.{3,}en)$/;
+const TEIL_ZU = /^(ab|an|auf|aus|bei|ein|fest|her|hin|mit|nach|vor|weg|zurück|zusammen|weiter|dar|bereit|frei|teil|fort|wieder|hinzu|heraus|offen|vorbei|statt|nieder|kund|gut|bekannt)zu(.{3,}(?:en|rn|ln))$/;
 /* Infinitiv aus Stamm: änder → ändern, sammel → sammeln, reich → reichen */
 const infVon = st => /[^aeiouäöü](er|el)$/.test(st) ? st + 'n' : st + 'en';
 const TEIL_GE = /^(ab|an|auf|aus|bei|ein|fest|her|hin|hoch|mit|nach|vor|weg|zurück|zusammen|weiter|dar|bereit|frei|teil|fort|wieder|hinzu|heraus|offen|vorbei|statt|nieder|kund|gut|bekannt|wahr|zu)ge(.{2,}?)(?:e?t|en)$/;
@@ -120,6 +125,7 @@ function rateVerb(w) {
     out.push({ vf: 'fin', tempus: 'praet', modus: 'ind', pn: M.pn('1pl,3pl'), lemma: w.slice(0, -3) + 'en' });
     if (/^(be|ver|er|ent|zer|über|unter|miss|hinter|wider)..+en$/.test(w)) out.push({ vf: 'part2', lemma: w, starkGeraten: true });   // erhalten, verboten
   }
+  else if (/[^aeiouäöü](er|el)n$/.test(w)) { out.push({ vf: 'inf', lemma: w }); out.push({ vf: 'fin', tempus: 'praes', modus: 'ind', pn: M.pn('1pl,3pl'), lemma: w }); }   // sichern, handeln
   else if (/te$/.test(w)) out.push({ vf: 'fin', tempus: 'praet', modus: 'ind', pn: M.pn('1sg,3sg'), lemma: w.slice(0, -2) + 'en' });
   else if (/en$/.test(w)) {
     out.push({ vf: 'inf', lemma: w }); out.push({ vf: 'fin', tempus: 'praes', modus: 'ind', pn: M.pn('1pl,3pl'), lemma: w });

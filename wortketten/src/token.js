@@ -22,6 +22,8 @@ const ABK = {
   'Hr.': 'Herr', 'Fr.': 'Frau', 'lt.': 'laut', 'gez.': 'gezeichnet', 'i. A.': 'im Auftrag', 'i. V.': 'in Vertretung',
   'Mio.': 'Millionen', 'Anl.': 'Anlage', 'insb.': 'insbesondere', 'Art.': 'Artikel', 'Hs.': 'Halbsatz',
   'z. Hd.': 'zu Händen', 'S.': 'Satz', 'v.': 'vom', 'Std.': 'Stunden', 'Pers.': 'Person', 'Kfz.': 'Kraftfahrzeug',
+  'i. H. v.': 'in Höhe von', 'Kunden-Nr.': 'Kundennummer', 'BG-Nr.': 'BG-Nummer', 'St.-Nr.': 'Steuernummer', 'Steuer-Nr.': 'Steuernummer',
+  'Betr.': 'Betreff', 'IdNr.': 'Identifikationsnummer', 'lit.': 'Buchstabe', 'Vers.-Nr.': 'Versicherungsnummer', 'Rg.-Nr.': 'Rechnungsnummer',
   'allg.': 'allgemein', 'zust.': 'zuständig', 'Tsd.': 'Tausend', 'lfd.': 'laufend', 'Ref.': 'Referat', 'St.': 'Sankt'
 };
 const ABK_LISTE = Object.keys(ABK).sort((a, b) => b.length - a.length);
@@ -162,6 +164,8 @@ function abschnitte(tokens) {
     if (tok.art === 'SZ' && /[.!?]/.test(tok.t)) {
       /* Kein Satzende, wenn klein weitergeht */
       if (nach && istWort(nach) && !nach.gross) continue;
+      /* Punkt mitten in einer Nummer („1234.5678.9“) ist kein Satzende */
+      if (nach && nach.von === tok.bis && /^\d/.test(nach.t) && i > 0 && /\d$/.test(tokens[i - 1].t) && tokens[i - 1].bis === tok.von) continue;
       schliesse('satz');
     } else if (tok.art === 'SZ' && tok.t === ':' && nach && (nach.art === 'UMBRUCH' || nach.art === 'ABSATZ')) {
       schliesse('doppelpunkt');

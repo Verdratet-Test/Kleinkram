@@ -53,7 +53,9 @@ const L0 = st => st.lesarten[0];
 const hat = (st, pred) => st.lesarten.some(pred);
 const finLesarten = st => st.bis - st.von === 1 ? st.lesarten.filter(l => l.art === 'V' && l.l && l.l.vf === 'fin') : [];
 const verbLesarten = st => st.lesarten.filter(l => (l.art === 'V' && l.l) || l.art === 'ZUINF');
-const npLesart = st => st.lesarten.find(l => ['NP', 'N', 'NAME'].includes(l.art) || (l.art === 'PRON' && !(l.l && l.l.rel)));
+const npLesart = st => st.lesarten.find(l => ['NP', 'N', 'NAME'].includes(l.art) || (l.art === 'PRON' && !(l.l && l.l.rel))) ||
+  /* Fachketten mit Kopfnomen (GELD „den Betrag von 80 €“, KENNZEICHEN „das Kassenzeichen …“) sind auch Nominalgruppen */
+  st.lesarten.find(l => ['GELD', 'KENNZEICHEN'].includes(l.art) && l.kng != null && l.lemma);
 const ppLesart = st => st.lesarten.find(l => l.art === 'PP');
 const wort = st => st.text.toLowerCase();
 
@@ -96,7 +98,10 @@ function teilsaetze(stuecke) {
 
   /* „…, sondern …“ gehört zum vorigen Teil (Korrektur einer Satzgliedes, kein eigener Satz) */
   for (let i = roh.length - 1; i > 0; i--) {
-    if (roh[i].els[0] && wort(roh[i].els[0]) === 'sondern') { roh[i - 1].els = roh[i - 1].els.concat(roh[i].els); roh[i - 1].trenner = roh[i].trenner; roh.splice(i, 1); }
+    if (!roh[i].els[0] || wort(roh[i].els[0]) !== 'sondern') continue;
+    /* „…, sondern rechnen ihn … auf“: eigener Satz (mit Verb), Subjekt vom vorigen */
+    if (roh[i].els[1] && finLesarten(roh[i].els[1]).length) { roh[i].els = roh[i].els.slice(1); roh[i].konj = 'sondern'; continue; }
+    roh[i - 1].els = roh[i - 1].els.concat(roh[i].els); roh[i - 1].trenner = roh[i].trenner; roh.splice(i, 1);
   }
   /* Einordnung */
   for (const t of roh) einordnen(t);
@@ -535,7 +540,9 @@ function ordneZu(kands, rahmenListe, finitPn, passiv, extra) {
         const eindeutig = s.length === 3 && M.kasusVon(k.kng).length === 1 ? 0.3 : 0;
         /* Subjekt: „Sie“/„wir“ vor einer vorangestellten Nominalgruppe („Ihre Unterlagen können Sie …“) */
         const pers = s === 'nom' && (k.ref === 'leser' || k.ref === 'absender') ? 0.6 : 0;
-        rek(ki + 1, punkte + 2 + typWert(s, k, typen) + eindeutig + pers);
+        /* Zeitmaß („15 Stunden“, „zwei Wochen“) ist meist Angabe, nicht Ergänzung – außer der Rahmen verlangt eine Zeit */
+        const zeitmass = ['nom', 'akk'].includes(s) && (k.typ || []).includes('zeit') && !([].concat(typen[s] || [])).includes('zeit') ? -1.2 : 0;
+        rek(ki + 1, punkte + 2 + typWert(s, k, typen) + eindeutig + pers + zeitmass);
         delete belegt[s];
       }
     };
@@ -576,7 +583,7 @@ function zusatzangaben(els, kands, gebraucht) {
       else for (const [k, v] of Object.entries(w)) if (z.termin[k] == null) z.termin[k] = v;
       return;
     }
-    if (['VERWEIS', 'KENNZEICHEN'].includes(l0.art) && l0.wert) { (z.verweise = z.verweise || []).push(Object.assign({ art: l0.art }, normWert(l0.wert), { text: st.text })); return; }
+    if (['VERWEIS', 'KENNZEICHEN'].includes(l0.art) && l0.wert) { (z.verweise = z.verweise || []).push(Object.assign({}, normWert(l0.wert), { kategorie: l0.art, text: st.text })); return; }
     if (l0.art === 'GELD' && l0.wert && l0.wert.cent != null) { if (z.betrag == null) z.betrag = l0.wert.cent; return; }
     /* Grundformen ohne Fachketten */
     const pp = ppLesart(st);
@@ -649,7 +656,8 @@ function rahmenTeilsatz(t, lex, ctx) {
   const z = ordneZu(kands.filter(k => !rahmenListe.some(r => r.kern === k) || true), rahmenListe.map(r => r.kern ? Object.assign({}, r, { rollen: Object.assign({}, r.rollen) }) : r), finitPn, vk.passiv);
   const r = z.rahmen;
   const belegt = Object.assign({}, z.belegt);
-  if (r.kern) for (const [s, k] of Object.entries(belegt)) if (k === r.kern) delete belegt[s];
+  /* das feste Wort einer Wendung („Widerspruch einlegen“) ist keine Rolle – außer die Wendung gibt ihm ausdrücklich eine („die Kosten tragen“: thema) */
+  if (r.kern) for (const [s, k] of Object.entries(belegt)) if (k === r.kern && !(z.rollen && z.rollen[s])) delete belegt[s];
 
   const rollen = {};
   for (const [s, k] of Object.entries(belegt)) {
@@ -663,6 +671,8 @@ function rahmenTeilsatz(t, lex, ctx) {
     const k = z.belegt[Object.keys(z.rollen).find(s => z.rollen[s] === 'quelle' && z.belegt[s])];
     if (k && k.praep === 'von' && k.ref !== 'leser' && (k.typ || []).some(t => ['behoerde', 'organisation', 'person'].includes(t))) { rollen.agens = rollen.quelle; delete rollen.quelle; }
   }
+  /* Wendung ohne eigenes Thema („die Kosten tragen“): das feste Wort ist das Thema */
+  if (r.kern && r.wendung && !rollen.thema && !Object.values(z.rollen).includes('thema') && r.kern.art === 'NP') rollen.thema = rollenWert(r.kern);
   /* Imperativ: Leser ist der Handelnde */
   if (vk.imperativ && !rollen.agens) rollen.agens = { ref: 'leser', kurz: 'leser', text: 'Sie' };
 
@@ -860,6 +870,8 @@ function analysiereAbschnitt(seg, eng) {
       verknuepfe(nach.f, 'bedingung', f); f._angehaengt = true; continue;
     }
     if (t.typ === 'REL') { f.relativZu = ctxText(ergebnisse, i); }
+    /* verbundener Hauptsatz ohne eigenes Subjekt („…, sondern rechnen ihn … auf“, „… und senden … zurück“): Handelnder vom vorigen */
+    if (t.konj && t.typ === 'HS' && !f.rollen.agens && !f.passiv && vor && vor.f && vor.f.rollen.agens) f.rollen.agens = vor.f.rollen.agens;
     if (t.konj === 'alternative' && vor && vor.f) { (vor.f.alternative = vor.f.alternative || []).push(f); f._angehaengt = true; continue; }
     /* „…, andernfalls/sonst …“ im selben Satz: Folge, wenn der vorige Auftrag nicht befolgt wird */
     if (t.typ === 'HS' && vor && vor.f && t.els.slice(0, 2).some(st => hat(st, l => l.logik === 'folge_sonst'))) {
