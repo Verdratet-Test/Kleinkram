@@ -45,6 +45,14 @@ function fristDatum(frist, briefdatum, ctx = {}) {
     const ende = plus(ctx.rechtskraft, Number(frist.dauer.zahl) || 1, frist.dauer.einheit);
     return ende ? dText(werktag(ende)) : null;
   }
+  /* „zwei Wochen vor dem Termin“ */
+  if (frist.vor && /termin/i.test(String(frist.bezug || '')) && ctx.termin && ctx.termin.datum) {
+    const t = dParse(ctx.termin.datum);
+    const e = frist.vor.einheit;
+    if (!t || !['tag', 'woche', 'monat', 'werktag'].includes(String(e).toLowerCase().replace(/e?n$/, ''))) return null;
+    const ende = plus(t, -(Number(frist.vor.zahl) || 1), e);
+    return ende ? dText(ende) : null;
+  }
   if (frist.dauer && briefdatum) {
     const start = dParse(briefdatum);
     if (!start) return null;
@@ -76,6 +84,12 @@ function briefdatumAus(analyse, abschnitte) {
   return null;
 }
 
+/** Steht im Rahmen „auf Ihren (Erst-/Weiterbewilligungs-)Antrag …“? */
+function aufAntrag(f) {
+  const texte = [].concat(Object.values(f.rollen || {}).map(r => r && r.text), (f.angaben || []).map(a => a.text), f.text);
+  return texte.some(t => /(^|\s)auf (Ihren|Ihr|den|Ihre) [\wäöüß-]*antrag/i.test(String(t || '')));
+}
+
 /** Zusammenfassung eines analysierten Briefs */
 function fasseZusammen(analyse, eng) {
   const abschnitte = analyse.abschnitte;
@@ -101,6 +115,16 @@ function fasseZusammen(analyse, eng) {
   if (rbDaten.length) ctx.rechtskraft = plus(new Date(Math.max(...rbDaten.map(d => d.getTime()))), 1, 'tag');
   const bd0 = dParse(briefdatum);
   const kuenftig = t => t && t.datum && (!bd0 || !dParse(t.datum) || dParse(t.datum) >= bd0);
+  /* Termin vorab (für Fristen „… vor dem Termin“) */
+  ctx.termin = (oben.find(f => kuenftig(f.termin) && f.termin.uhrzeit) || {}).termin || null;
+  /* Lastschrift: „wird … von Ihrem Konto abgebucht/eingezogen“ – gezahlt wird, aber ohne eigenes Zutun */
+  let abbuchung = null;
+  for (const f of oben) {
+    if (['abbuchen', 'einziehen'].includes(handlung(f)) && f.passiv && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal)) {
+      abbuchung = { datum: (f.zeitangabe && f.zeitangabe.datum) || (f.termin && f.termin.datum) || null, betrag: f.betrag != null ? betragText(f.betrag) : null };
+      break;
+    }
+  }
   for (const f of oben) {
     const h = handlung(f);
     const agens = rolle(f, 'agens');
@@ -119,9 +143,13 @@ function fasseZusammen(analyse, eng) {
     if (istZahlen(f) && (f.modal === 'keine_pflicht' || f.modal === 'verbot') && zahlung !== 'ja') zahlung = 'nein';
     /* Geld fließt zum Leser */
     if (AN_LESER.has(h) && agens !== 'leser' && (rolle(f, 'empfaenger') === 'leser') && f.modal !== 'pflicht' && zahlung !== 'ja') zahlung = 'nein';
+    /* „wird … auf das von Ihnen angegebene Konto überwiesen“: die Behörde zahlt (Passiv, Ziel ist ein Konto, keine Aufforderung) */
+    if (['überweisen', 'auszahlen', 'erstatten', 'gutschreiben'].includes(h) && f.passiv && agens !== 'leser' && ['tatsache', 'ankuendigung'].includes(f.modal) && !f.negiert && f.rollen && f.rollen.ziel && zahlung !== 'ja') zahlung = 'nein';
     /* Antrag: „wird Ihnen … bewilligt“, „wird Ihre Aufenthaltserlaubnis … verlängert“ */
     const positiv = !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal) && !f.bedingung && !f.bedingung_neg;
     if (positiv && (BEWILLIGT.has(h) || (BEWILLIGT_PASSIV.has(h) && f.passiv))) antrag = antrag || 'ja';
+    /* „auf Ihren Antrag vom … wird … festgesetzt“: eine Entscheidung auf Antrag, die nichts ablehnt */
+    if (positiv && f.passiv && !['ablehnen', 'zurückweisen', 'versagen', 'entziehen', 'aufheben_ungueltig'].includes(h) && aufAntrag(f)) antrag = antrag || 'ja';
     if (h === 'ablehnen' && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal)) antrag = 'nein';
     if (h === 'bewilligen' && (f.negiert || f.modal === 'unmoeglich')) antrag = 'nein';
     if (!termin && kuenftig(f.termin) && f.termin.uhrzeit && ['aufforderung', 'pflicht', 'ankuendigung'].includes(f.modal)) termin = f.termin;
@@ -138,7 +166,8 @@ function fasseZusammen(analyse, eng) {
   for (const f of oben) sammle(f);
   const zahlBetrag = alle.find(x => istZahlen(x.f) && AUFTRAG.has(x.f.modal));
   if (zahlBetrag) betraege.push(betragText(zahlBetrag.cent));
-  for (const x of alle) { const t = betragText(x.cent); if (!betraege.includes(t)) betraege.push(t); }
+  const textBetraege = [];
+  for (const x of alle) { const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
 
   /* Tabellen: Ergebnis der Rechnung (Endbetrag) und seine Fälligkeit */
   const tabellen = [];
@@ -148,6 +177,7 @@ function fasseZusammen(analyse, eng) {
       const o = { bezeichnung: z.bezeichnung };
       if (z.betrag != null) o.betrag = (z.betrag < 0 ? '-' : '') + betragText(z.betrag);
       if (z.periode) o.periode = z.periode;
+      if (z.bezahlt) o.bezahlt = true;
       if (z.datum) o.datum = z.datum;
       if (z.dauer) o.dauer = `${z.dauer.zahl} ${z.dauer.einheit}`;
       if (z.frist) { const fd = fristDatum(z.frist, briefdatum, ctx); o.faellig = fd || (z.zusatz || null); }
@@ -156,9 +186,11 @@ function fasseZusammen(analyse, eng) {
     const erg = a.tabelle.zeilen.find(z => z.ergebnis);
     tabellen.push({ kopf: a.tabelle.kopf, ergebnis: erg ? zeile(erg) : null, zeilen: a.tabelle.zeilen.map(zeile) });
   }
-  const tabErgebnis = tabellen.map(t => t.ergebnis).filter(e => e && e.betrag && !e.betrag.startsWith('-'));
+  const tabErgebnis = tabellen.map(t => t.ergebnis).filter(e => e && e.betrag && !e.betrag.startsWith('-') && !e.bezahlt);
   let betragPeriode = null;
+  /* Reihenfolge: Betrag der Zahlungsaufgabe, dann Ergebnis der Tabellenrechnung, dann übrige Beträge aus dem Text */
   for (const e of tabErgebnis) if (!betraege.includes(e.betrag)) betraege.push(e.betrag);
+  for (const t of textBetraege) if (!betraege.includes(t)) betraege.push(t);
   /* Fälligkeiten aus Tabellen (Raten, „Verbleibende Nachzahlung (fällig am …)“) */
   const tabFristen = [];
   for (const t of tabellen) for (const z of t.zeilen) if (z.faellig && /^\d/.test(z.faellig) && (!bd0 || dParse(z.faellig) >= bd0)) tabFristen.push(z.faellig);
@@ -174,6 +206,8 @@ function fasseZusammen(analyse, eng) {
   if (hauptTab && hauptTab.periode) betragPeriode = hauptTab.periode;
   fristen.sort((a, b) => dParse(a) - dParse(b));
 
+  if (abbuchung && !zahlung) zahlung = 'lastschrift';
+
   /* Briefart aus den Aufgaben und Handlungen */
   const hs = new Set(oben.map(handlung));
   let briefart = 'information';
@@ -183,7 +217,8 @@ function fasseZusammen(analyse, eng) {
   else if (hat('äußern', 'anhören') && oben.some(f => handlung(f) === 'äußern' && f.modal === 'moeglichkeit')) briefart = 'anhoerung';
   else if (antrag === 'nein') briefart = 'ablehnung';
   else if (antrag === 'ja') briefart = 'bewilligung';
-  else if (aufgaben.some(a => EINREICHEN.has(a.handlung))) briefart = 'mitwirkung';
+  /* Mitwirkung: der Brief verlangt eine Handlung mit Frist (Unterlagen, Erklärung, Abholung) – nicht bloß „Änderungen bitte melden“ */
+  else if (aufgaben.some(a => a.frist && !a.bedingt && !ZAHLEN.has(a.handlung)) || aufgaben.some(a => EINREICHEN.has(a.handlung) && !a.bedingt && !['mitteilen', 'melden'].includes(a.handlung))) briefart = 'mitwirkung';
   if (hat('aufheben_ungueltig') && hat('erstatten')) briefart = 'rueck';
 
   return {
@@ -191,7 +226,7 @@ function fasseZusammen(analyse, eng) {
     frist: fristen.length ? fristen[0] : null, fristen: [...new Set(fristen)], weitere_fristen: [...new Set(weitere)],
     termin: termin ? [termin.datum, termin.uhrzeit].filter(Boolean).join(' ') : null,
     betrag: betraege.length ? betraege[0] : null, betrag_periode: betragPeriode, betraege,
-    zahlung, antrag, aufgaben, tabellen
+    zahlung, abbuchung, antrag, aufgaben, tabellen
   };
 }
 

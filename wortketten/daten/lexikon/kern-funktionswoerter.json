@@ -302,6 +302,7 @@
     {"g": "hundert", "wa": "ZAHLWORT", "zahl": 100, "beschreibung": "100"},
     {"g": "weiter", "wa": "ADJ", "beschreibung": "zusätzlich (nach Artikel): die weiteren Unterlagen, keine weiteren Angaben"},
     {"g": "sämtlich", "wa": "ADJ", "beschreibung": "alle (nach Artikel): die sämtlichen Kosten"},
+    {"g": "direkt", "wa": "ADJ", "beschreibung": "ohne Umweg: direkt an die Behörde, der direkte Weg"},
     {"g": "erst", "wa": "ADJ", "bed": "ordinal_1", "beschreibung": "erste"},
     {"g": "zweit", "wa": "ADJ", "bed": "ordinal_2", "beschreibung": "zweite"},
     {"g": "dritt", "wa": "ADJ", "bed": "ordinal_3", "beschreibung": "dritte"},

@@ -175,6 +175,9 @@ function abschnitte(tokens) {
       if (klammer > 0 && nach && nach.art !== 'UMBRUCH') continue;
       /* Kein Satzende, wenn klein weitergeht */
       if (nach && istWort(nach) && !nach.gross) continue;
+      /* Ordnungszahl nach Artikel/Präposition („des 18. Lebensjahres“, „zum 1. Januar“) ist kein Satzende */
+      const vv = tokens[i - 2];
+      if (vor && vor.art === 'ZAHL' && /^\d{1,3}$/.test(vor.t) && vor.bis === tok.von && vv && /^(der|des|dem|den|die|das|zum|zur|am|im|vom|ab|bis|nach|seit|vor|im|beim|ihres|ihrem|ihren|seines|seinem)$/i.test(vv.t) && nach && istWort(nach)) continue;
       /* Punkt mitten in einer Nummer („1234.5678.9“) ist kein Satzende */
       if (nach && nach.von === tok.bis && /^\d/.test(nach.t) && i > 0 && /\d$/.test(tokens[i - 1].t) && tokens[i - 1].bis === tok.von) continue;
       schliesse('satz');

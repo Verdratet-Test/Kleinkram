@@ -124,8 +124,10 @@ function leseTabelle(segs, eng) {
     const z = { nr: s.nr, zellen: gelesen.map(g => g.text), bezeichnung: erst.bezeichnung || erst.text };
     if (erst.zusatz) z.zusatz = erst.zusatz;
     /* Wert: erste Zelle mit Betrag (die Bezeichnung selbst kann einen Betrag tragen: „Zu versteuerndes Einkommen: 46.820,00 EUR“) */
+    /* Spalten mit Betrags-Überschrift zuerst („Betrag (EUR)“), erst dann Beträge in anderen Spalten („Messbetrag 112,50 EUR“) */
+    const inBetragsSpalte = gelesen.find((g, i) => i > 0 && betragsSpalten[i] && g.betrag != null);
     const mitBetrag = (ergSpalte > 0 && gelesen[ergSpalte] && gelesen[ergSpalte].betrag != null ? gelesen[ergSpalte] : null)
-      || gelesen.slice(1).find(g => g.betrag != null) || (erst.betrag != null ? erst : null);
+      || inBetragsSpalte || gelesen.slice(1).find(g => g.betrag != null) || (erst.betrag != null ? erst : null);
     if (mitBetrag) z.betrag = mitBetrag.betrag;
     const alle = gelesen.filter(g => g.betrag != null);
     if (alle.length > 1) z.werte = gelesen.map((g, i) => g.betrag != null ? { spalte: kopf ? kopf[i] : i, betrag: g.betrag } : null).filter(Boolean);
@@ -135,6 +137,8 @@ function leseTabelle(segs, eng) {
     }
     if (!z.periode && kopfPeriode && z.betrag != null) z.periode = kopfPeriode;
     const bez = String(z.bezeichnung).toLowerCase();
+    /* „Gesamtbetrag (bereits beglichen / Quittung …)“: schon bezahlt, keine offene Forderung */
+    if (/bereits (beglichen|bezahlt|gezahlt|entrichtet|überwiesen)|bezahlt am|quittung/i.test(z.zusatz || '') || /bereits (beglichen|bezahlt|gezahlt|entrichtet)/i.test(z.zellen.join(' '))) z.bezahlt = true;
     z.rolle = ENDBETRAG.test(bez) ? 'endbetrag' : (ABZUG.test(bez) || (z.betrag != null && z.betrag < 0)) ? 'abzug' : 'posten';
     zeilen.push(z);
   }

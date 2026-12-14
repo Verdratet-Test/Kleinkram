@@ -30,7 +30,7 @@ Eine eigene, regelbasierte Sprach-Engine für deutsche Behördenbriefe, von Grun
    - Jede Zeile bekommt eine Rolle: `endbetrag` („gesamt“, „Summe“, „verbleibend“, „Auszahlungsbetrag“ …), `abzug` („abzüglich“, Minuszeichen) oder `posten`. Das Ergebnis der Rechnung ist der letzte Endbetrag, sonst die letzte Zeile mit Betrag.
    - Fälligkeiten in der Bezeichnung („fällig am 16.11.2026“, „zahlbar binnen 2 Wochen nach Rechtskraft“) oder in einer Spalte „Fälligkeit“ werden zu Fristen. „Nach Rechtskraft“ heißt: ab dem Tag nach Ablauf der Einspruchs- oder Widerspruchsfrist des Briefs.
    - Einschübe in Klammern im Fließtext („(ELSTER)“) und Überschriften vor einem Doppelpunkt („Zahlungshinweis: …“) werden vor der Satzanalyse abgetrennt.
-7. **Brief** (`src/brief.js`): Fasst den Brief zusammen: Aufgaben, Frist, weitere Fristen, Termin, Betrag, Zahlung ja/nein, Antrag bewilligt/abgelehnt und Briefart. Eine Frist als Dauer wird ab Briefdatum + 4 Tage gerechnet; endet sie an einem Wochenende, gilt der Montag. Dazu kommen `tabellen` (Zeilen und Ergebnis) und `betrag_periode` (z. B. monatlich). Hat eine Zahlungsaufgabe im Text keine Frist, gilt die Fälligkeit aus der Tabelle (`frist_aus: "tabelle"`). Aufgaben unter einer Bedingung tragen `bedingt: true`.
+7. **Brief** (`src/brief.js`): Fasst den Brief zusammen: Aufgaben, Frist, weitere Fristen, Termin, Betrag, Zahlung ja/nein, Antrag bewilligt/abgelehnt und Briefart. Eine Frist als Dauer wird ab Briefdatum + 4 Tage gerechnet; endet sie an einem Wochenende, gilt der Montag. Dazu kommen `tabellen` (Zeilen und Ergebnis) und `betrag_periode` (z. B. monatlich). Hat eine Zahlungsaufgabe im Text keine Frist, gilt die Fälligkeit aus der Tabelle (`frist_aus: "tabelle"`). Aufgaben unter einer Bedingung tragen `bedingt: true`. `zahlung` ist `ja`, `nein` oder `lastschrift` (der Betrag wird abgebucht, ohne dass der Leser etwas tun muss; Datum und Betrag stehen in `abbuchung`). Fristen relativ zu einem Termin („bis spätestens zwei Wochen vor dem Termin“) werden vom Termin aus zurückgerechnet.
 
 ## Benutzen
 
@@ -70,7 +70,8 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt) | **146/159 (91,8 %)** |
+| Blindtest, 24 fremde Briefe, Felder (jetzt) | **147/159 (92,5 %)** |
+| 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **12/12** |
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.

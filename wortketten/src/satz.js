@@ -243,6 +243,8 @@ function einordnen(t, behalteSubj) {
   if (t.subj && t.subj.wort === 'um' || t.subj && t.subj.wort === 'ohne' && zus.length) { t.typ = 'ZU'; t.zuLogik = t.subj.logik; }
   else if (t.subj && t.fin) t.typ = 'NS';
   else if ((rel || relPP) && t.fin && fins[fins.length - 1].i === els.length - 1 - (els.length > 1 && !finLesarten(els[els.length - 1]).length ? 1 : 0) || (rel || relPP) && t.fin && els.length <= 6) t.typ = 'REL';
+  /* „… übermitteln zu lassen“: der Infinitiv vor einem zu-Infinitiv ist kein finites Verb */
+  else if (t.fin && zus.length && fins.every(x => zus.includes(x.st) || (els[x.i + 1] && zus.includes(els[x.i + 1])) || finLesarten(x.st).every(l => l.l.geraten))) { t.typ = 'ZU'; t.fin = false; }
   else if (t.fin) t.typ = 'HS';
   else if (zus.length) t.typ = 'ZU';
   else t.typ = 'FRAG';
@@ -615,7 +617,12 @@ function zusatzangaben(els, kands, gebraucht) {
     const l0 = L0(st);
     const vor = els[i - 1], vorvor = els[i - 2];
     const spaet = (vor && hat(vor, x => x.logik === 'spaetestens')) || (vorvor && hat(vorvor, x => x.logik === 'spaetestens') && vor && wort(vor) === 'bis');
-    if (l0.art === 'FRIST' && l0.wert) { z.frist = z.frist || Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id }); return; }
+    if (l0.art === 'FRIST' && l0.wert) {
+      const neu = Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id });
+      /* „innerhalb von drei Werktagen … – spätestens bis zum 11.11.2026“: das genannte Datum geht der Dauer vor */
+      if (!z.frist || (z.frist.dauer && !z.frist.bis && neu.bis)) z.frist = Object.assign(neu, z.frist && z.frist.dauer ? { dauer_auch: z.frist.dauer } : {});
+      return;
+    }
     if (l0.art === 'ZEIT' && l0.wert) { z.zeit = z.zeit || Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id }); return; }
     if (l0.art === 'TERMIN' && l0.wert) {
       /* Datum und Uhrzeit können getrennt stehen („am 12.03.2027 … um 9:30 Uhr“): Teile zusammenführen */
@@ -632,7 +639,7 @@ function zusatzangaben(els, kands, gebraucht) {
     if (pp && w.art === 'DATUM') {
       const praep = String(w.praep || '').toLowerCase();
       const bis = praep === 'bis' || ((praep === 'zum' || praep === 'zu') && ((vor && wort(vor) === 'bis') || spaet)) || (spaet && ['am', 'an'].includes(praep));
-      if (bis) z.frist = z.frist || { bis: datumText(w.wert), text: (vor && wort(vor) === 'bis' ? 'bis ' : '') + st.text };
+      if (bis) z.frist = !z.frist || (z.frist.dauer && !z.frist.bis) ? { bis: datumText(w.wert), text: (vor && wort(vor) === 'bis' ? 'bis ' : '') + st.text } : z.frist;
       else if (['ab', 'seit', 'mit wirkung ab'].includes(praep)) z.zeit = z.zeit || { ab: datumText(w.wert), text: st.text };
       else if (['am', 'an'].includes(praep)) z.termin = z.termin || { datum: datumText(w.wert), text: st.text };
       else if (['vom', 'von'].includes(praep)) z.zeit = z.zeit || { datum: datumText(w.wert), text: st.text };
@@ -652,6 +659,14 @@ function zusatzangaben(els, kands, gebraucht) {
         z.frist = z.frist || { dauer: { zahl: anzahl, einheit }, text: st.text };
       }
       return;
+    }
+    /* „zwei Wochen vor dem Termin“, „15 Minuten vor Beginn“: Frist relativ zu einem Bezugspunkt */
+    if (l0.id === 'DAUER_ZAHL' && l0.wert && els[i + 1]) {
+      const n = ppLesart(els[i + 1]);
+      if (n && String((n.wert || {}).praep || '').toLowerCase() === 'vor') {
+        if (!z.frist || z.frist.sofort) z.frist = { vor: { zahl: l0.wert.zahl, einheit: einheitNorm(String(l0.wert.einheit)) }, bezug: n.lemma, text: st.text + ' ' + els[i + 1].text };
+        return;
+      }
     }
     if (hat(st, x => x.logik === 'sofort') && !gebraucht.has(st)) { z.frist = z.frist || { sofort: true, text: st.text }; }
   });
@@ -1022,6 +1037,18 @@ function vorbereiten(tokens, lex) {
       if (j < tokens.length) { klammern.push(tokens.slice(i + 1, j).map(t => t.t).join(' ')); i = j; continue; }
     }
     out.push(tokens[i]);
+  }
+  /* Einschub zwischen zwei Gedankenstrichen („– spätestens bis zum 11.11.2026 –“): Striche weg, Inhalt bleibt im Satz */
+  const striche = out.map((t, i) => /^[–—]$/.test(t.t) || (t.t === '-' && out[i - 1] && out[i + 1] && out[i - 1].bis < t.von && t.bis < out[i + 1].von) ? i : -1).filter(i => i >= 0);
+  if (striche.length >= 2 && striche.length % 2 === 0 && out.some(t => t.t === '.')) { const weg = new Set(striche); out = out.filter((t, i) => !weg.has(i)); }
+  /* Anschrift im Satz („für den Wohnraum Fliederweg 8, 99102 Musterstadt, ein …“): die Kommas um „PLZ Ort“ trennen keine Teilsätze */
+  for (let i = 0; i < out.length - 2; i++) {
+    if (out[i].t === ',' && out[i + 1].art === 'ZAHL' && /^\d{5}$/.test(out[i + 1].t) && out[i + 2].art === 'WORT' && out[i + 2].gross) {
+      let j = i + 3;
+      while (j < out.length && out[j].art === 'WORT' && out[j].gross && j < i + 5) j++;
+      if (out[j] && out[j].t === ',') out.splice(j, 1);
+      out.splice(i, 1);
+    }
   }
   /* Überschrift: bis zu 8 Wörter vor dem ersten Doppelpunkt, darin kein (kleingeschriebenes) finites Verb, danach ein großgeschriebener Satzanfang */
   let ueberschrift = null;
