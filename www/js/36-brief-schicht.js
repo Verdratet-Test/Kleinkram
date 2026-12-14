@@ -51,8 +51,14 @@ function bvEngineListe(){return Object.values(BV_ENGINES).filter(a=>{try{return!
 function bvEngine(){const L=bvEngineListe();return L.find(a=>a.id===S.set.bvEngine)||L[0]||null}
 /* Einziger Zugang der Oberfläche. Liefert null, wenn keine Engine da ist, der Text zu kurz ist oder die Engine stolpert –
    dann verhält sich Kleinkram so, als gäbe es „Brief verstehen“ nicht. */
-function bvLesen(text,opt){const E=bvEngine();text=String(text||'');if(!E||text.trim().length<40)return null;
- try{const r=E.lesen(text,opt||{});if(!r||typeof r.text!=='string')return null;r.engine=E.id;r.engineName=E.name;r.version=E.version||'';return r}
+const BV_MERK=new Map();   /* die letzten Auswertungen: Derselbe Text wird beim Erkennen, Anbieten, Öffnen und Ablegen mehrmals gebraucht */
+function bvLesen(text,opt){const E=bvEngine();text=String(text||'');if(!E||text.trim().length<40)return null;opt=opt||{};
+ /* Schlüssel: Engine, vorgegebene Briefart, heutiger Tag, alle Brief-Einstellungen (S.set.bv…, z. B. „Zweiter Leser“) und der Text.
+    Das Ergebnis wird von der Oberfläche nur gelesen, nie verändert – deshalb darf es wiederverwendet werden. */
+ let key=null;try{if(!opt.heute)key=[E.id,opt.art||'',today(),Object.keys(S.set).filter(k=>/^bv/.test(k)).sort().map(k=>k+'='+S.set[k]).join(),text].join('\u0001')}catch(e){key=null}
+ if(key&&BV_MERK.has(key))return BV_MERK.get(key);
+ try{const r=E.lesen(text,opt);if(!r||typeof r.text!=='string')return null;r.engine=E.id;r.engineName=E.name;r.version=E.version||'';
+  if(key){BV_MERK.set(key,r);if(BV_MERK.size>8)BV_MERK.delete(BV_MERK.keys().next().value)}return r}
  catch(e){try{console.error('Brief-Engine',E.id,e)}catch(x){}return null}}
 
 /* ---------- Adapter für die Engine aus 35-brief-engine.js (window.BRIEF) ---------- */
@@ -76,8 +82,16 @@ bvEngineMelden('a',(()=>{
      und ist keine gewählt, dann keine – in Erklärungen stehen dann alle nebeneinander, nie still die erste. */
   const mehrere=!!(f.fristKandidaten&&f.fristKandidaten.length>1);
   const fristD=ov=>ov&&ov.frist?P(ov.frist):mehrere?null:f.frist?f.frist.d:null;
+  /* Fehlt ein Datum, wird „bis {frist}“ nicht zu „bis (steht nicht im Brief)“: Die Wendung fällt weg, am Satzanfang heißt es „Rechtzeitig …“ */
+  const OHNE={de:[[/,\s*bis (?:zum )?\{K\}/g,''],[/(^|[.?!:–]\s+)Bis (?:zum )?\{K\}\s*/g,'$1Rechtzeitig '],[/\s+bis (?:zum )?\{K\}/g,'']],
+   tr:[[/,\s*son tarih \{K\}/g,''],[/(^|[.?!:–]\s+)\{K\} tarihine kadar\s*/g,'$1Zamanında '],[/\s*\{K\} tarihine kadar/g,'']],
+   ar:[[/[،,]\s*قبل \{K\}/g,''],[/\s*قبل \{K\}/g,' في الوقت المحدد']],uk:[[/,\s*до \{K\}/g,''],[/\s+до \{K\}/g,' вчасно']],en:[[/,\s*by \{K\}/g,''],[/\s+by \{K\}/g,' in time']]};
+  const ohneDatum=(t,l,ov)=>{const fehlt={frist:!fristD(ov)&&!mehrere,wfrist:!f.wfrist};let s=String(t);
+   for(const k of Object.keys(fehlt))if(fehlt[k])for(const[re,ers]of OHNE[lang(l).id]||[])s=s.replace(new RegExp(re.source.replace('\\{K\\}','\\{'+k+'\\}'),re.flags),ers);return s};
+  /* Ohne gefundenen Betrag sagt die Antwort auf „Muss ich zahlen?“ das direkt (payOhne), statt „Betrag: (steht nicht im Brief)“ */
+  const payT=b=>!f.betrag&&b.payOhne?b.payOhne:b.pay;
   const fill=(t,l,ov)=>{const miss='('+U(l).missing+')',fr=fristD(ov);
-   return String(t).replace(/\{(\w+)\}/g,(m,k)=>k==='frist'?(fr?fD(fr,l):mehrere?f.fristKandidaten.map(x=>fD(x.d,l)).join(' / '):miss):k==='wfrist'?(f.wfrist?fD(f.wfrist.d,l):miss):k==='termin'?(f.termin?fD(f.termin.d,l,!!zeit(f.termin.d)):miss):k==='ort'?(f.ort?f.ort.text:miss):k==='betrag'?(f.betrag?fE(f.betrag.wert,l):miss):k==='jahr'?(f.jahr||miss):k==='absender'?(f.absender?f.absender.text:ABS[lang(l).id]):m)};
+   return ohneDatum(t,l,ov).replace(/\{(\w+)\}/g,(m,k)=>k==='frist'?(fr?fD(fr,l):mehrere?f.fristKandidaten.map(x=>fD(x.d,l)).join(' / '):miss):k==='wfrist'?(f.wfrist?fD(f.wfrist.d,l):miss):k==='termin'?(f.termin?fD(f.termin.d,l,!!zeit(f.termin.d)):miss):k==='ort'?(f.ort?f.ort.text:miss):k==='betrag'?(f.betrag?fE(f.betrag.wert,l):miss):k==='jahr'?(f.jahr||miss):k==='absender'?(f.absender?f.absender.text:ABS[lang(l).id]):m)};
   /* geschützte Stellen (⟦n⟧) in der Schreibweise der Sprache einsetzen; alles andere wird maskiert */
   const tokHtml=(c,l)=>esc(c).replace(/⟦L?(\d+)⟧/g,(m,i)=>{const t=r.tk[+i];if(!t)return'';const v=t.art==='datum'?fD(t.d,l):t.art==='betrag'?fE(t.wert,l):t.art==='uhr'?pad(t.h)+':'+pad(t.min):t.roh;return`<span class="bv-tok">${esc(v)}</span>`});
   /* Satzmuster ausfüllen: {1} = erste Fundstelle, [ … ] nur, wenn die Fundstellen darin da sind, {n?} ist nur Bedingung */
@@ -96,13 +110,13 @@ bvEngineMelden('a',(()=>{
    artName:(a,l)=>{const t=Bx.TYPES[intern(a)];return t?t[lang(l).id].name:a},
    texte(l){const u=U(l);return{rtl:lang(l).dir==='rtl',loc:lang(l).loc,warum:u.why,tun:u.todo,wennNicht:u.ifnot,fragen:u.ask,woerter:u.words,antworten:u.reply,frist:u.frist,termin:u.termin,widerspruch:u.wfrist,betrag:u.betrag,
     fehlt:u.missing,berechnet:u.calc,zeigen:u.show,heute:u.today,noch:n=>u.left(n),vorbei:n=>u.over(n),antwortSagt:u.sum,achtung:u.achtung,neg:u.neg,antrag:u.antrag,welche:u.welche,keins:u.keins,unsicher:u.unsicher,mehrFristen:u.mehrFristen,ungeprueft:u.ungeprueft}},
-   erklaert(l,ov){const u=U(l),b=T(l);return{name:b.name,warum:fill(b.why,l,ov),tun:neg?u.negTodo.slice():b.todo.map(t=>fill(t,l,ov)),wennNicht:fill(b.ifNot,l,ov),zahlen:neg?u.neg[f.zahlung.z]:fill(b.pay,l,ov),negiert:neg}},
+   erklaert(l,ov){const u=U(l),b=T(l);return{name:b.name,warum:fill(b.why,l,ov),tun:neg?u.negTodo.slice():b.todo.map(t=>fill(t,l,ov)),wennNicht:fill(b.ifNot,l,ov),zahlen:neg?u.neg[f.zahlung.z]:fill(payT(b),l,ov),negiert:neg}},
    fragen(l){const u=U(l),b=T(l),z=[],src=f.termin||f.frist||f.wfrist;
     if(f.termin)z.push(`${u.termin}: ${fD(f.termin.d,l,!!zeit(f.termin.d))} (${rest(f.terminTage,u)})`);
     if(f.fristKandidaten)z.push(u.mehrFristen+' '+f.fristKandidaten.map(k=>fD(k.d,l)).join(' · '));else if(f.frist)z.push(`${u.frist}: ${fD(f.frist.d,l)} (${rest(f.fristTage,u)})${f.frist.calc?' – '+u.calc:''}`);
     if(f.wfrist)z.push(`${u.wfrist}: ${fD(f.wfrist.d,l)} (${rest(f.wfristTage,u)}) – ${u.calc}`);
     return[{q:u.q[0],a:[fill(b.why,l)],s:null,e:null},
-     neg?{q:u.q[1],a:[u.neg[f.zahlung.z]],s:f.zahlung.s,e:f.zahlung.e}:{q:u.q[1],a:[fill(b.pay,l)],s:f.betrag?f.betrag.s:null,e:f.betrag?f.betrag.e:null},
+     neg?{q:u.q[1],a:[u.neg[f.zahlung.z]],s:f.zahlung.s,e:f.zahlung.e}:{q:u.q[1],a:[fill(payT(b),l)],s:f.betrag?f.betrag.s:null,e:f.betrag?f.betrag.e:null},
      {q:u.q[2],a:z.length?z:[u.noDate],s:src?src.s:null,e:src?src.e:null},
      {q:u.q[3],a:[fill(b.ifNot,l)],s:f.folgen?f.folgen.s:null,e:f.folgen?f.folgen.e:null},
      f.unterlagen&&f.unterlagen.length?{q:u.q[4],a:[u.docsNote],liste:f.unterlagen.map(x=>x.text),s:f.unterlagen[0].s,e:f.unterlagen[f.unterlagen.length-1].e}:{q:u.q[4],a:[u.noDocs],s:null,e:null}]},

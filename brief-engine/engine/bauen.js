@@ -9,7 +9,7 @@ const out = `/* Kleinkram – Brief verstehen: Engine (regelbasiert, ohne KI, al
 'use strict';
 ${teile.join('\n\n')}
 
-const BRIEF = { version: '0.9.0', analysieren: ENGINE.analysieren, ergebnis: ENGINE.ergebnis, vereinfachen: ENGINE.vereinfachen, musterFinden: ENGINE.musterFinden, tageBis: ENGINE.tageBis, dmy: ENGINE.dmy, plusTage: ENGINE.plusTage,
+const BRIEF = { version: '0.10.0', analysieren: ENGINE.analysieren, kombi: ENGINE.kombi, ergebnis: ENGINE.ergebnis, vereinfachen: ENGINE.vereinfachen, musterFinden: ENGINE.musterFinden, tageBis: ENGINE.tageBis, dmy: ENGINE.dmy, plusTage: ENGINE.plusTage,
   LANGS, UI, TYPES, GLOSSAR, REPLIES, MUSTER, LISTE, beispielBriefe };
 if (typeof window !== 'undefined') window.BRIEF = BRIEF;
 if (typeof module !== 'undefined') module.exports = BRIEF;

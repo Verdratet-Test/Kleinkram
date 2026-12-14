@@ -147,7 +147,7 @@
     },
     {
       "kennung": "E-KOMMEN",
-      "muster": "^[Bb]itte kommen Sie am (?:\\w+, )?(⟦\\d+⟧) um (⟦\\d+⟧) in (?:das|die|den) (.+?)[.]?$",
+      "muster": "^[Bb]itte kommen Sie am (?:\\w+, (?:den )?)?(⟦\\d+⟧),? um (⟦\\d+⟧) in (?:das|die|den) (.+?)[.]?$",
       "flags": "",
       "status": "ungeprueft",
       "vorlagen": {
@@ -741,6 +741,1644 @@
         "en": "Your application[ of {1}] has been refused.",
         "ar": "تم رفض طلبك[ المقدّم في {1}].",
         "uk": "Вашу заяву[ від {1}] відхилено."
+      }
+    },
+    {
+      "kennung": "R-WIDERSPRUCH2",
+      "muster": "^Gegen diesen Bescheid können Sie innerhalb eines Monats nach (?:seiner |dessen )?Bekanntgabe Widerspruch (?:einlegen|erheben)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht einverstanden, können Sie Widerspruch einlegen – innerhalb eines Monats, nachdem der Brief angekommen ist.",
+        "tr": "Katılmıyorsanız, mektup size ulaştıktan sonra bir ay içinde itiraz (Widerspruch) edebilirsiniz.",
+        "en": "If you disagree, you can object (Widerspruch) within one month after the letter arrived.",
+        "ar": "إذا لم تكن موافقًا، يمكنك تقديم اعتراض (Widerspruch) خلال شهر من وصول الرسالة.",
+        "uk": "Якщо ви не згодні, можете подати заперечення (Widerspruch) протягом місяця після отримання листа."
+      }
+    },
+    {
+      "kennung": "R-EINSPRUCH",
+      "muster": "^Gegen diesen Bescheid (?:kann|können Sie) innerhalb eines Monats nach (?:seiner |dessen )?Bekanntgabe Einspruch (?:eingelegt werden|einlegen)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht einverstanden, können Sie Einspruch einlegen – innerhalb eines Monats, nachdem der Brief angekommen ist.",
+        "tr": "Katılmıyorsanız, mektup size ulaştıktan sonra bir ay içinde itiraz (Einspruch) edebilirsiniz.",
+        "en": "If you disagree, you can object (Einspruch) within one month after the letter arrived.",
+        "ar": "إذا لم تكن موافقًا، يمكنك تقديم اعتراض (Einspruch) خلال شهر من وصول الرسالة.",
+        "uk": "Якщо ви не згодні, можете подати заперечення (Einspruch) протягом місяця після отримання листа."
+      }
+    },
+    {
+      "kennung": "I-NICHTSTUN",
+      "muster": "^Sie müssen nichts (?:weiter |mehr )?(?:tun|unternehmen|veranlassen)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen nichts tun.",
+        "tr": "Bir şey yapmanız gerekmiyor.",
+        "en": "You don't need to do anything.",
+        "ar": "لا يلزمك فعل شيء.",
+        "uk": "Вам нічого не потрібно робити."
+      }
+    },
+    {
+      "kennung": "I-NICHTSZAHLEN",
+      "muster": "^Sie müssen nichts (?:zahlen|bezahlen|überweisen)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen nichts bezahlen.",
+        "tr": "Bir şey ödemeniz gerekmiyor.",
+        "en": "You don't need to pay anything.",
+        "ar": "لا يلزمك دفع أي شيء.",
+        "uk": "Вам нічого не потрібно платити."
+      }
+    },
+    {
+      "kennung": "Z-BITTE-BIS",
+      "muster": "^Bitte (?:überweisen|zahlen) Sie den (?:Gesamtbetrag|Betrag|offenen Betrag|Rechnungsbetrag)(?: von (⟦\\d+⟧))? bis (?:spätestens )?(?:zum )?(⟦\\d+⟧)(?: auf (?:unser|das (?:unten )?(?:genannte|angegebene)) Konto)?[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte zahlen Sie den Betrag[ von {1}] bis {2}.",
+        "tr": "Lütfen tutarı[ ({1})] {2} tarihine kadar ödeyin.",
+        "en": "Please pay the amount[ of {1}] by {2}.",
+        "ar": "يرجى دفع المبلغ[ ({1})] قبل {2}.",
+        "uk": "Будь ласка, сплатіть суму[ ({1})] до {2}."
+      }
+    },
+    {
+      "kennung": "T-NEIN2",
+      "muster": "^Ihr Antrag(?: vom (⟦\\d+⟧))?(?: auf ([^.]+?))? wird abgelehnt[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag[ vom {1}][ auf {2}] wurde abgelehnt.",
+        "tr": "[{1} tarihli ]başvurunuz[ ({2})] reddedildi.",
+        "en": "Your application[ ({2})][ of {1}] has been refused.",
+        "ar": "تم رفض طلبك[ ({2})][ المقدّم في {1}].",
+        "uk": "Вашу заяву[ ({2})][ від {1}] відхилено."
+      }
+    },
+    {
+      "kennung": "T-JA2",
+      "muster": "^(?:Dem|Ihrem) Antrag auf ([^.]+?)(?: vom (⟦\\d+⟧))? wird stattgegeben[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag auf {1}[ vom {2}] wurde genehmigt.",
+        "tr": "[{2} tarihli ]başvurunuz ({1}) onaylandı.",
+        "en": "Your application ({1})[ of {2}] has been approved.",
+        "ar": "تمت الموافقة على طلبك ({1})[ المقدّم في {2}].",
+        "uk": "Вашу заяву ({1})[ від {2}] схвалено."
+      }
+    },
+    {
+      "kennung": "G-FRAGEN",
+      "muster": "^Bei Fragen (?:stehen wir Ihnen|steht Ihnen [^.]+?) gerne zur Verfügung[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bei Fragen können Sie sich melden.",
+        "tr": "Sorularınız olursa iletişime geçebilirsiniz.",
+        "en": "If you have questions, you can get in touch.",
+        "ar": "إذا كانت لديك أسئلة، يمكنك التواصل معهم.",
+        "uk": "Якщо маєте запитання, можете звернутися."
+      }
+    },
+    {
+      "kennung": "I-AENDERUNG",
+      "muster": "^Bitte teilen Sie uns (?:alle )?Änderungen(?:, zum Beispiel [^.]+?,)? (?:unverzüglich|umgehend|sofort) mit[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte melden Sie Änderungen sofort.",
+        "tr": "Lütfen değişiklikleri hemen bildirin.",
+        "en": "Please report any changes immediately.",
+        "ar": "يرجى الإبلاغ عن أي تغييرات فورًا.",
+        "uk": "Будь ласка, негайно повідомляйте про зміни."
+      }
+    },
+    {
+      "kennung": "R-RECHTSBEHELF",
+      "muster": "^Gegen (?:diesen Bescheid|diese[ns]? [^.,]{1,40}?|die [A-ZÄÖÜ][^.,]{1,40}?|den [A-ZÄÖÜ][^.,]{1,40}?) (?:kann|können Sie)(?: jeder Betroffene)? innerhalb eines Monats nach (?:seiner |dessen |ihrer )?Bekanntgabe(?: [^.]{0,200}?)? (Einspruch|Widerspruch)(?: [^.]{0,140}?)? (?:eingelegt werden|einlegen|erheben|erhoben werden)[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht einverstanden, können Sie {1} einlegen – innerhalb eines Monats, nachdem der Brief angekommen ist.",
+        "tr": "Katılmıyorsanız, mektup size ulaştıktan sonra bir ay içinde itiraz ({1}) edebilirsiniz.",
+        "en": "If you disagree, you can object ({1}) within one month after the letter arrived.",
+        "ar": "إذا لم تكن موافقًا، يمكنك تقديم اعتراض ({1}) خلال شهر من وصول الرسالة.",
+        "uk": "Якщо ви не згодні, можете подати заперечення ({1}) протягом місяця після отримання листа."
+      }
+    },
+    {
+      "kennung": "R-ZULAESSIG",
+      "muster": "^Gegen (?:diesen Bescheid|die[sn]?e? [^.]{1,60}?) ist (?:der )?(Widerspruch|Einspruch) zulässig[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie können dagegen {1} einlegen.",
+        "tr": "Buna itiraz ({1}) edebilirsiniz.",
+        "en": "You can object to this ({1}).",
+        "ar": "يمكنك الاعتراض على ذلك ({1}).",
+        "uk": "Ви можете подати на це заперечення ({1})."
+      }
+    },
+    {
+      "kennung": "R-FORMFRIST",
+      "muster": "^(?:Der (?:Widerspruch|Einspruch)|Er) ist (?:[^.]{0,160}? )?innerhalb eines Monats nach Bekanntgabe(?: [^.]{0,120}?)? einzulegen[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Dafür haben Sie einen Monat Zeit, nachdem der Brief angekommen ist.",
+        "tr": "Bunun için mektup size ulaştıktan sonra bir ay süreniz var.",
+        "en": "You have one month after the letter arrived to do this.",
+        "ar": "لديك لذلك مهلة شهر من وصول الرسالة.",
+        "uk": "На це у вас є місяць після отримання листа."
+      }
+    },
+    {
+      "kennung": "M-EINREICHEN",
+      "muster": "^Bitte reichen Sie (?:diese|die(?: genannten| angeforderten| fehlenden)?) Unterlagen(?: [^.]{0,80}?)? bis (?:spätestens )?(?:zum )?(⟦\\d+⟧) ein[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte schicken Sie diese Unterlagen bis {1}.",
+        "tr": "Lütfen bu belgeleri {1} tarihine kadar gönderin.",
+        "en": "Please send these documents by {1}.",
+        "ar": "يرجى إرسال هذه المستندات قبل {1}.",
+        "uk": "Будь ласка, надішліть ці документи до {1}."
+      }
+    },
+    {
+      "kennung": "Z-UEBERWEISEN-ANGABE",
+      "muster": "^Bitte überweisen Sie den (?:fälligen |offenen )?(?:Gesamt)?[Bb]etrag(?: von (⟦\\d+⟧))? bis (?:spätestens )?(?:zum )?(⟦\\d+⟧) unter Angabe ([^.]+?) auf (?:das|unser)[^.]*Konto[^.]*?[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte zahlen Sie den Betrag[ von {1}] bis {2}. Bei der Überweisung angeben: {3}.",
+        "tr": "Lütfen tutarı[ ({1})] {2} tarihine kadar ödeyin. Havalede belirtin: {3}.",
+        "en": "Please pay the amount[ of {1}] by {2}. State in the transfer: {3}.",
+        "ar": "يرجى دفع المبلغ[ ({1})] قبل {2}. اذكر في التحويل: {3}.",
+        "uk": "Будь ласка, сплатіть суму[ ({1})] до {2}. Вкажіть у переказі: {3}."
+      }
+    },
+    {
+      "kennung": "I-AENDERUNG2",
+      "muster": "^(?:Sie sind verpflichtet, jede Änderung|Sie sind verpflichtet, (?:der|dem|uns) ?\\S* unverzüglich mitzuteilen|Bitte (?:informieren|benachrichtigen) Sie (?:uns|die \\S+) unverzüglich, (?:falls|wenn)|Bitte teilen Sie uns (?:jede|alle) Änderung)",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Melden Sie Änderungen in Ihrer Lage sofort – welche genau, steht im Originalsatz.",
+        "tr": "Durumunuzdaki değişiklikleri hemen bildirin – hangileri olduğu orijinal cümlede yazıyor.",
+        "en": "Report changes in your situation immediately – which ones is in the original sentence.",
+        "ar": "أبلغ فورًا عن أي تغيير في وضعك – التفاصيل في الجملة الأصلية.",
+        "uk": "Негайно повідомляйте про зміни у вашій ситуації – які саме, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "A-VORWURF",
+      "muster": "^Ihnen wird (?:vorgeworfen|zur Last gelegt),\\s*(?:am (⟦\\d+⟧)(?: um (⟦\\d+⟧))?)?.*?(?:[Oo]rdnungswidrigkeit|Verstoß)(?:en)? begangen zu haben[.:]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt wirft Ihnen einen Verstoß vor (Ordnungswidrigkeit)[ – am {1}][ um {2}]:",
+        "tr": "Kurum sizi bir kural ihlaliyle (Ordnungswidrigkeit) suçluyor[ – {1}][ saat {2}]:",
+        "en": "The office accuses you of an offence (Ordnungswidrigkeit)[ – on {1}][ at {2}]:",
+        "ar": "تتهمك الجهة بمخالفة (Ordnungswidrigkeit)[ – بتاريخ {1}][ الساعة {2}]:",
+        "uk": "Установа звинувачує вас у порушенні (Ordnungswidrigkeit)[ – {1}][ о {2}]:"
+      }
+    },
+    {
+      "kennung": "A-TEMPO-IO",
+      "muster": "^Sie (?:überschritten|haben) die zulässige Höchstgeschwindigkeit innerhalb geschlossener Ortschaften um (\\d+) km\\/h(?: überschritten)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Vorwurf: Sie sind innerorts {1} km/h zu schnell gefahren.",
+        "tr": "Suçlama: Yerleşim yeri içinde hız sınırını {1} km/s aştınız.",
+        "en": "Accusation: you drove {1} km/h too fast in a built-up area.",
+        "ar": "التهمة: تجاوزت السرعة المسموح بها داخل المدينة بمقدار {1} كم/س.",
+        "uk": "Звинувачення: ви перевищили швидкість у населеному пункті на {1} км/год."
+      }
+    },
+    {
+      "kennung": "A-TEMPO-AO",
+      "muster": "^Sie (?:überschritten|haben) die zulässige Höchstgeschwindigkeit außerhalb geschlossener Ortschaften um (\\d+) km\\/h(?: überschritten)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Vorwurf: Sie sind außerorts {1} km/h zu schnell gefahren.",
+        "tr": "Suçlama: Yerleşim yeri dışında hız sınırını {1} km/s aştınız.",
+        "en": "Accusation: you drove {1} km/h too fast outside a built-up area.",
+        "ar": "التهمة: تجاوزت السرعة المسموح بها خارج المدينة بمقدار {1} كم/س.",
+        "uk": "Звинувачення: ви перевищили швидкість за межами населеного пункту на {1} км/год."
+      }
+    },
+    {
+      "kennung": "A-ERLAUBT",
+      "muster": "^Zulässige (?:Höchst)?[Gg]eschwindigkeit:\\s*(\\d+) km\\/h[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Erlaubt waren {1} km/h.",
+        "tr": "İzin verilen hız: {1} km/s.",
+        "en": "The limit was {1} km/h.",
+        "ar": "السرعة المسموح بها: {1} كم/س.",
+        "uk": "Дозволено було {1} км/год."
+      }
+    },
+    {
+      "kennung": "A-GEMESSEN",
+      "muster": "^(?:Festgestellte|Gemessene|Vorwerfbare) Geschwindigkeit(?: \\(nach (?:Toleranzabzug|Abzug der (?:Mess)?[Tt]oleranz) von (\\d+) km\\/h\\))?:\\s*(\\d+) km\\/h[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Gemessen wurden {2} km/h[ – {1} km/h Messtoleranz sind schon abgezogen].",
+        "tr": "Ölçülen hız: {2} km/s[ – {1} km/s ölçüm toleransı zaten düşüldü].",
+        "en": "Measured: {2} km/h[ – the measuring tolerance of {1} km/h is already deducted].",
+        "ar": "السرعة المقيسة: {2} كم/س[ – بعد خصم هامش القياس {1} كم/س].",
+        "uk": "Виміряно {2} км/год[ – допуск вимірювання {1} км/год уже віднято]."
+      }
+    },
+    {
+      "kennung": "A-VORSCHRIFTEN",
+      "muster": "^Verletzte (?:Vorschriften|Rechtsvorschriften|Bestimmungen):",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Hier stehen die Gesetze, gegen die Sie verstoßen haben sollen.",
+        "tr": "Burada ihlal ettiğiniz iddia edilen yasa maddeleri yazıyor.",
+        "en": "This lists the rules you are said to have broken.",
+        "ar": "هنا تُذكر القوانين التي يُقال إنك خالفتها.",
+        "uk": "Тут вказано закони, які ви нібито порушили."
+      }
+    },
+    {
+      "kennung": "A-BEWEIS",
+      "muster": "^Beweismittel:\\s*(.+?)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Beweise des Amtes: {1}.",
+        "tr": "Kurumun delilleri: {1}.",
+        "en": "The office's evidence: {1}.",
+        "ar": "أدلة الجهة: {1}.",
+        "uk": "Докази установи: {1}."
+      }
+    },
+    {
+      "kennung": "A-GELEGENHEIT",
+      "muster": "^(?:Nach ⟦L\\d+⟧,? )?(?:Sie erhalten|erhalten Sie|Sie haben|haben Sie)(?: hiermit)? (?:die )?Gelegenheit,? sich (?:zu (?:dem|diesem) (?:Vorwurf|Sachverhalt)|zur Sache|hierzu|dazu)?\\s*(?:bis (?:spätestens )?(?:zum )?(⟦\\d+⟧)|(innerhalb [^.]*?nach (?:Zugang|Erhalt) (?:dieses Schreibens|dieser Anhörung|des Schreibens)))?\\s*zu äußern[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie dürfen Ihre Sicht dazu schreiben[ – bis {1}]. Das ist freiwillig.[{2?} Die Frist steht oben.]",
+        "tr": "Bu konuda görüşünüzü yazabilirsiniz[ – {1} tarihine kadar]. Bu isteğe bağlıdır.[{2?} Son tarih yukarıda yazıyor.]",
+        "en": "You may give your side in writing[ – by {1}]. This is voluntary.[{2?} The deadline is shown above.]",
+        "ar": "يمكنك كتابة وجهة نظرك في ذلك[ – قبل {1}]. هذا اختياري.[{2?} المهلة مذكورة في الأعلى.]",
+        "uk": "Ви можете письмово висловити свою позицію[ – до {1}]. Це добровільно.[{2?} Строк вказано вище.]"
+      }
+    },
+    {
+      "kennung": "A-SCHWEIGEN",
+      "muster": "^Es steht Ihnen frei, sich (?:zur Sache|zu dem Vorwurf|zum Vorwurf|zur Beschuldigung) zu äußern(?: oder (?:nicht auszusagen|zu schweigen|sich nicht zu äußern|keine Angaben zu machen))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen zum Vorwurf nichts sagen – Sie dürfen schweigen.",
+        "tr": "Suçlama hakkında bir şey söylemek zorunda değilsiniz – susma hakkınız var.",
+        "en": "You don't have to say anything about the accusation – you may remain silent.",
+        "ar": "لست مُلزمًا بقول أي شيء عن التهمة – يحق لك التزام الصمت.",
+        "uk": "Ви не зобов'язані нічого казати щодо звинувачення – ви маєте право мовчати."
+      }
+    },
+    {
+      "kennung": "A-PERSONALIEN",
+      "muster": "^(?:Zu )?Angaben (?:über|zu) Ihre[rn]? (?:Personalien|Person) (?:sind Sie|müssen Sie) (?:jedoch |aber )?(?:verpflichtet|machen)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Angaben zu Ihrer Person (Name, Geburtsdatum, Adresse) müssen Sie aber machen.",
+        "tr": "Ancak kimlik bilgilerinizi (ad, doğum tarihi, adres) vermek zorundasınız.",
+        "en": "But you must give your personal details (name, date of birth, address).",
+        "ar": "لكن يجب عليك تقديم بياناتك الشخصية (الاسم، تاريخ الميلاد، العنوان).",
+        "uk": "Але дані про свою особу (ім'я, дата народження, адреса) ви зобов'язані надати."
+      }
+    },
+    {
+      "kennung": "A-FAHRER",
+      "muster": "^Sollten Sie das Fahrzeug (?:zur Tatzeit )?nicht selbst geführt haben,",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht selbst gefahren? Dann nennen Sie bitte den Fahrer oder die Fahrerin – wie, steht im Originalsatz.",
+        "tr": "Aracı kendiniz kullanmadınız mı? O zaman lütfen sürücüyü bildirin – nasıl yapılacağı orijinal cümlede yazıyor.",
+        "en": "Weren't you driving yourself? Then please name the driver – how is in the original sentence.",
+        "ar": "لم تكن أنت من يقود؟ عندها يرجى ذكر اسم السائق – الطريقة مذكورة في الجملة الأصلية.",
+        "uk": "Ви не були за кермом? Тоді, будь ласка, вкажіть водія – як саме, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "Z-NOCHKEIN",
+      "muster": "^(?:Zahlen|Überweisen) Sie (?:bitte )?(?:aufgrund dieses (?:Anhörungs)?[Ss]chreibens )?noch (?:keinen (?:Geld)?[Bb]etrag|kein Geld|nichts)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Zahlen Sie jetzt noch nichts.",
+        "tr": "Şimdilik hiçbir şey ödemeyin.",
+        "en": "Don't pay anything yet.",
+        "ar": "لا تدفع أي شيء الآن.",
+        "uk": "Поки що нічого не платіть."
+      }
+    },
+    {
+      "kennung": "Z-BESCHEID-SPAETER",
+      "muster": "^Sollte (?:ein|der) Bußgeldbescheid erlassen werden, (?:wird (?:dieser|er) (?:Ihnen )?gesondert|erhalten Sie (?:diesen|ihn) gesondert)[^.]*[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Kommt später ein Bußgeldbescheid, bekommen Sie ihn extra – erst dann steht drin, was Sie zahlen müssen.",
+        "tr": "Daha sonra bir para cezası kararı (Bußgeldbescheid) gelirse, size ayrıca gönderilir – ne ödemeniz gerektiği ancak o zaman yazar.",
+        "en": "If a fine notice (Bußgeldbescheid) follows later, you will get it separately – only then does it say what you must pay.",
+        "ar": "إذا صدر لاحقًا قرار غرامة (Bußgeldbescheid)، سيُرسل إليك بشكل منفصل – وفيه فقط يُذكر ما يجب دفعه.",
+        "uk": "Якщо пізніше буде винесено постанову про штраф (Bußgeldbescheid), ви отримаєте її окремо – лише там буде вказано, скільки платити."
+      }
+    },
+    {
+      "kennung": "B-GELDBUSSE",
+      "muster": "^Gegen Sie wird wegen einer am (⟦\\d+⟧)(?: um (⟦\\d+⟧))? .*?Ordnungswidrigkeit.*? eine Geldbuße festgesetzt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Gegen Sie wurde ein Bußgeld festgesetzt – wegen eines Verstoßes am {1}[ um {2}].",
+        "tr": "Size bir ihlal nedeniyle para cezası verildi (tarih: {1}[, saat {2}]).",
+        "en": "A fine has been set against you for an offence on {1}[ at {2}].",
+        "ar": "فُرضت عليك غرامة بسبب مخالفة بتاريخ {1}[ الساعة {2}].",
+        "uk": "Вам призначено штраф за порушення {1}[ о {2}]."
+      }
+    },
+    {
+      "kennung": "B-VERWARNUNG",
+      "muster": "^Da (?:auf )?(?:das|Ihr) Verwarnungsgeld(?:angebot)?(?: vom (⟦\\d+⟧))? .*?kein(?:e)? Zahlung.*?Bußgeldbescheid.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Verwarnungsgeld[ vom {1}] wurde nicht rechtzeitig bezahlt. Deshalb kommt jetzt dieser Bußgeldbescheid – mit zusätzlichen Gebühren.",
+        "tr": "Uyarı cezasını (Verwarnungsgeld)[ – {1} tarihli –] zamanında ödemediniz. Bu yüzden şimdi bu para cezası kararı geldi – ek ücretlerle birlikte.",
+        "en": "The warning fine (Verwarnungsgeld)[ of {1}] was not paid in time. That is why this fine notice now follows – with extra fees.",
+        "ar": "لم تُدفع غرامة الإنذار (Verwarnungsgeld)[ بتاريخ {1}] في الوقت المحدد. لذلك صدر الآن قرار الغرامة هذا – مع رسوم إضافية.",
+        "uk": "Попереджувальний штраф (Verwarnungsgeld)[ від {1}] не було сплачено вчасно. Тому тепер надійшла ця постанова про штраф – з додатковими зборами."
+      }
+    },
+    {
+      "kennung": "Z-UEBERWEISEN-KZ",
+      "muster": "^(?:Bitte )?[Üü]berweisen Sie (?:bitte )?den (?:Gesamt)?[Bb]etrag(?: von (⟦\\d+⟧))? unter (?:zwingender |genauer |vollständiger )?Angabe (?:des|der|Ihres|Ihrer) (?:Kassenzeichens|Aktenzeichens|Steuernummer|Kundennummer)(?: ([\\w\\/-]+))? auf\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Überweisen Sie den Betrag[ von {1}] auf das Konto im Brief und geben Sie unbedingt die Nummer an[: {2}].",
+        "tr": "Tutarı[ ({1})] mektuptaki hesaba havale edin ve mutlaka numarayı belirtin[: {2}].",
+        "en": "Transfer the amount[ of {1}] to the account in the letter and be sure to state the reference number[: {2}].",
+        "ar": "حوّل المبلغ[ ({1})] إلى الحساب المذكور في الرسالة واذكر الرقم بالتأكيد[: {2}].",
+        "uk": "Перекажіть суму[ ({1})] на рахунок, вказаний у листі, і обов'язково вкажіть номер[: {2}]."
+      }
+    },
+    {
+      "kennung": "R-OWI-EINSPRUCH",
+      "muster": "^Dieser Bußgeldbescheid wird rechtskräftig(?: und vollstreckbar)?, wenn Sie nicht innerhalb von (?:zwei|2) Wochen nach (?:seiner )?Zustellung .*?Einspruch einlegen.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht einverstanden, können Sie Einspruch einlegen – innerhalb von zwei Wochen, nachdem der Bescheid angekommen ist. Sonst wird er endgültig und muss bezahlt werden.",
+        "tr": "Katılmıyorsanız, karar size ulaştıktan sonra iki hafta içinde itiraz (Einspruch) edebilirsiniz. Aksi halde karar kesinleşir ve ödenmesi gerekir.",
+        "en": "If you disagree, you can object (Einspruch) within two weeks after the decision arrived. Otherwise it becomes final and must be paid.",
+        "ar": "إذا لم تكن موافقًا، يمكنك تقديم اعتراض (Einspruch) خلال أسبوعين من وصول القرار. وإلا يصبح نهائيًا ويجب دفعه.",
+        "uk": "Якщо ви не згодні, можете подати заперечення (Einspruch) протягом двох тижнів після отримання рішення. Інакше воно стане остаточним і його треба буде сплатити."
+      }
+    },
+    {
+      "kennung": "R-NACHTEILIG",
+      "muster": "^Bei (?:einem )?Einspruch kann (?:auch )?eine (?:für Sie )?(?:nachteiligere|ungünstigere) Entscheidung (?:ergehen|getroffen werden)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Achtung: Nach einem Einspruch kann die Entscheidung auch schlechter für Sie ausfallen.",
+        "tr": "Dikkat: İtirazdan sonra karar sizin için daha kötü de olabilir.",
+        "en": "Note: after an objection the decision may also turn out worse for you.",
+        "ar": "تنبيه: بعد الاعتراض قد يكون القرار أسوأ بالنسبة لك.",
+        "uk": "Увага: після заперечення рішення може бути й гіршим для вас."
+      }
+    },
+    {
+      "kennung": "R-KLAGE",
+      "muster": "^Gegen diese[ns]? (?:Bescheid|Entscheidung|Verfügung)\\b[^.]*? (?:kann|können Sie) innerhalb eines Monats nach (?:seiner |ihrer |dessen )?(?:Bekanntgabe|Zustellung) Klage\\b.*?(?:erhoben werden|erheben)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sind Sie nicht einverstanden, können Sie vor Gericht klagen – innerhalb eines Monats, nachdem der Brief angekommen ist. Welches Gericht, steht im Originalsatz.",
+        "tr": "Katılmıyorsanız, mektup size ulaştıktan sonra bir ay içinde mahkemede dava açabilirsiniz. Hangi mahkeme olduğu orijinal cümlede yazıyor.",
+        "en": "If you disagree, you can take legal action in court within one month after the letter arrived. Which court is in the original sentence.",
+        "ar": "إذا لم تكن موافقًا، يمكنك رفع دعوى أمام المحكمة خلال شهر من وصول الرسالة. اسم المحكمة مذكور في الجملة الأصلية.",
+        "uk": "Якщо ви не згодні, можете подати позов до суду протягом місяця після отримання листа. Який суд – написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "B-VERLAENGERT",
+      "muster": "^Auf Ihren Antrag vom (⟦\\d+⟧) (?:hin )?wird Ihre (\\S+)[^.]*? bis (?:zum )?(⟦\\d+⟧) verlängert[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag vom {1} ist genehmigt: Ihre {2} gilt jetzt bis {3}.",
+        "tr": "{1} tarihli başvurunuz kabul edildi: {2} belgeniz artık {3} tarihine kadar geçerli.",
+        "en": "Your application of {1} has been approved: your {2} is now valid until {3}.",
+        "ar": "تمت الموافقة على طلبك المقدم في {1}: أصبح {2} الخاص بك ساريًا حتى {3}.",
+        "uk": "Вашу заяву від {1} схвалено: ваш документ {2} тепер дійсний до {3}."
+      }
+    },
+    {
+      "kennung": "B-ARBEIT",
+      "muster": "^Die (?:Ausübung einer )?Erwerbstätigkeit ist (?:uneingeschränkt|ohne Einschränkungen?) (?:gestattet|erlaubt)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie dürfen ohne Einschränkung arbeiten.",
+        "tr": "Kısıtlama olmadan çalışabilirsiniz.",
+        "en": "You may work without restrictions.",
+        "ar": "يحق لك العمل دون قيود.",
+        "uk": "Ви можете працювати без обмежень."
+      }
+    },
+    {
+      "kennung": "AB-BEREIT",
+      "muster": "^Ihr\\b.*?\\bliegt (?:ab (?:dem )?(⟦\\d+⟧) |ab sofort )?.*?zur (?:persönlichen )?(?:Abholung|Aushändigung) bereit[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Dokument ist fertig und liegt zum Abholen bereit[ – ab {1}].",
+        "tr": "Belgeniz hazır ve teslim alınabilir[ – {1} tarihinden itibaren].",
+        "en": "Your document is ready for collection[ – from {1}].",
+        "ar": "مستندك جاهز ويمكن استلامه[ – اعتبارًا من {1}].",
+        "uk": "Ваш документ готовий, його можна забрати[ – з {1}]."
+      }
+    },
+    {
+      "kennung": "AB-PIN",
+      "muster": "^Der PIN-Brief wurde Ihnen (?:bereits )?.*?(?:zugesandt|zugeschickt|verschickt)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Den Brief mit Ihrer PIN hat man Ihnen schon separat geschickt.",
+        "tr": "PIN mektubunuz size ayrıca gönderildi.",
+        "en": "The letter with your PIN has already been sent to you separately.",
+        "ar": "أُرسلت إليك رسالة الرقم السري (PIN) بشكل منفصل.",
+        "uk": "Лист із PIN-кодом вам уже надіслали окремо."
+      }
+    },
+    {
+      "kennung": "AB-PIN-VORHER",
+      "muster": "^Vor der Abholung sollten Sie den PIN-Brief .*?erhalten haben\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bevor Sie das Dokument abholen, sollten Sie den Brief mit Ihrer PIN bekommen haben.",
+        "tr": "Belgeyi almadan önce PIN mektubunuzu almış olmalısınız.",
+        "en": "Before collecting the document, you should have received the letter with your PIN.",
+        "ar": "قبل استلام المستند، يجب أن تكون قد استلمت رسالة الرقم السري (PIN).",
+        "uk": "Перш ніж забрати документ, ви маєте отримати лист із PIN-кодом."
+      }
+    },
+    {
+      "kennung": "E-RESERVIERT",
+      "muster": "^Für (?:die Abholung|Sie|Ihre Vorsprache|Ihren Besuch) wurde (?:für Sie )?(?:folgender |ein )?(?:verbindlicher )?Termin reserviert:\\s*(?:\\w+, (?:den )?)?(⟦\\d+⟧),? um (⟦\\d+⟧),?\\s*(.+?)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Termin: {1} um {2}. Ort: {3}.",
+        "tr": "Randevunuz: {1}, saat {2}. Yer: {3}.",
+        "en": "Your appointment: {1} at {2}. Place: {3}.",
+        "ar": "موعدك: {1} الساعة {2}. المكان: {3}.",
+        "uk": "Ваша зустріч: {1} о {2}. Місце: {3}."
+      }
+    },
+    {
+      "kennung": "E-MITBRINGEN2",
+      "muster": "^Bitte bringen Sie (?:zu (?:diesem|dem|Ihrem) \\S+ |zur \\S+ |zum \\S+ )?(?:unbedingt |bitte |auch )?(?!folgende|Folgendes)(.+?) mit(?:, (?:damit|da|weil)\\b[^.]*)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte bringen Sie mit: {1}.",
+        "tr": "Lütfen yanınıza alın: {1}.",
+        "en": "Please bring: {1}.",
+        "ar": "يرجى إحضار: {1}.",
+        "uk": "Будь ласка, візьміть із собою: {1}."
+      }
+    },
+    {
+      "kennung": "E-MITZUBRINGEN",
+      "muster": "^Mitzubringen (?:sind|ist):?\\s*(.+?)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte bringen Sie mit: {1}.",
+        "tr": "Lütfen yanınıza alın: {1}.",
+        "en": "Please bring: {1}.",
+        "ar": "يرجى إحضار: {1}.",
+        "uk": "Будь ласка, візьміть із собою: {1}."
+      }
+    },
+    {
+      "kennung": "E-ERSCHEINEN",
+      "muster": "^Bitte erscheinen Sie (?:zur [^.]*? )?am (?:\\w+, (?:den )?)?(⟦\\d+⟧),? um (⟦\\d+⟧)(?: (?:in|im) (.+?))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte kommen Sie am {1} um {2}[ hierhin: {3}].",
+        "tr": "Lütfen {1} günü saat {2} gelin[ – yer: {3}].",
+        "en": "Please come on {1} at {2}[ to: {3}].",
+        "ar": "يرجى الحضور في {1} الساعة {2}[ إلى: {3}].",
+        "uk": "Будь ласка, приходьте {1} о {2}[ сюди: {3}]."
+      }
+    },
+    {
+      "kennung": "E-ABSAGEN",
+      "muster": "^(?:Sollten|Können) Sie den Termin nicht wahrnehmen(?: können)?, (?:sagen Sie (?:diesen|ihn) bitte|bitten wir Sie, (?:diesen|ihn))[^.]*?ab(?:zusagen)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Können Sie nicht kommen? Sagen Sie den Termin vorher ab – Frist und Weg stehen im Originalsatz.",
+        "tr": "Gelemiyor musunuz? Randevuyu önceden iptal edin – süre ve yol orijinal cümlede yazıyor.",
+        "en": "Can't come? Cancel the appointment in advance – the deadline and how are in the original sentence.",
+        "ar": "لا تستطيع الحضور؟ ألغِ الموعد مسبقًا – المهلة والطريقة مذكورتان في الجملة الأصلية.",
+        "uk": "Не можете прийти? Скасуйте зустріч заздалегідь – строк і спосіб вказано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "AB-VOLLMACHT1",
+      "muster": "^(?:Eine )?(?:Aushändigung|Abholung|Übergabe) (?:an|durch) (?:bevollmächtigte (?:Dritte|Personen)|eine bevollmächtigte Person|Dritte) ist nur mit (?:einer )?schriftlicher? Vollmacht.*möglich[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Eine andere Person darf es nur mit Ihrer schriftlichen Vollmacht abholen – weitere Bedingungen im Originalsatz.",
+        "tr": "Başka biri ancak sizin yazılı vekaletnamenizle teslim alabilir – diğer şartlar orijinal cümlede.",
+        "en": "Someone else may only collect it with your written authorisation – further conditions are in the original sentence.",
+        "ar": "يمكن لشخص آخر استلامه فقط بتفويض خطي منك – الشروط الأخرى في الجملة الأصلية.",
+        "uk": "Інша особа може отримати документ лише з вашою письмовою довіреністю – інші умови в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "AB-VOLLMACHT2",
+      "muster": "^Sollten Sie (?:den|das|die) \\S+ nicht persönlich abholen können, kann eine (?:von Ihnen )?(?:schriftlich )?bevollmächtigte Person (?:das|den|die) \\S+ (?:entgegennehmen|abholen)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Können Sie nicht selbst kommen, darf eine Person mit Ihrer schriftlichen Vollmacht es abholen.",
+        "tr": "Kendiniz gelemiyorsanız, yazılı vekaletnamenizi taşıyan biri teslim alabilir.",
+        "en": "If you can't come yourself, a person with your written authorisation may collect it.",
+        "ar": "إذا لم تستطع الحضور بنفسك، يمكن لشخص يحمل تفويضًا خطيًا منك استلامه.",
+        "uk": "Якщо ви не можете прийти самі, документ може забрати особа з вашою письмовою довіреністю."
+      }
+    },
+    {
+      "kennung": "AB-VOLLMACHT3",
+      "muster": "^Die bevollmächtigte Person muss sich .*?(?:Ausweis\\w*|ausweisen).*?[Vv]ollmacht vorlegen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Diese Person muss ihren eigenen Ausweis und Ihre ausgefüllte Vollmacht zeigen.",
+        "tr": "Bu kişi kendi kimliğini ve sizin doldurduğunuz vekaletnameyi göstermelidir.",
+        "en": "That person must show their own ID and your completed authorisation form.",
+        "ar": "يجب على هذا الشخص إظهار بطاقة هويته وتفويضك المملوء.",
+        "uk": "Ця особа має показати своє посвідчення і заповнену вами довіреність."
+      }
+    },
+    {
+      "kennung": "AB-FRIST",
+      "muster": "^Bitte holen Sie (?:Ihr|Ihren|Ihre|das|den|die) \\S+ innerhalb (?:von )?[^.]*? ab[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte holen Sie das Dokument rechtzeitig ab – die Frist steht oben.",
+        "tr": "Lütfen belgeyi zamanında teslim alın – son tarih yukarıda yazıyor.",
+        "en": "Please collect the document in time – the deadline is shown above.",
+        "ar": "يرجى استلام المستند في الوقت المحدد – المهلة مذكورة في الأعلى.",
+        "uk": "Будь ласка, заберіть документ вчасно – строк вказано вище."
+      }
+    },
+    {
+      "kennung": "AB-EID",
+      "muster": "^(?:Hinweis zur Online-Ausweisfunktion \\(eID\\):\\s*)?Die Online-Ausweisfunktion ist bei allen Personalausweisen (?:gesetzlich )?eingeschaltet[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Die Online-Funktion (eID) ist bei jedem Personalausweis eingeschaltet.",
+        "tr": "Çevrimiçi kimlik işlevi (eID) her kimlik kartında açıktır.",
+        "en": "The online ID function (eID) is switched on for every ID card.",
+        "ar": "وظيفة الهوية الإلكترونية (eID) مفعّلة في كل بطاقة هوية.",
+        "uk": "Онлайн-функція (eID) увімкнена в кожному посвідченні особи."
+      }
+    },
+    {
+      "kennung": "G-UNTERSTUETZEN",
+      "muster": "^Bei Fragen [^.]*?(?:unterstützen wir Sie|helfen wir Ihnen) gerne?( vor Ort)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bei Fragen hilft Ihnen das Amt gern[{1?} vor Ort].",
+        "tr": "Sorularınız olursa kurum size[{1?} yerinde] yardımcı olur.",
+        "en": "If you have questions, the office will gladly help you[{1?} in person].",
+        "ar": "إذا كانت لديك أسئلة، تساعدك الجهة بكل سرور[{1?} في المكتب].",
+        "uk": "Якщо є питання, установа охоче допоможе[{1?} на місці]."
+      }
+    },
+    {
+      "kennung": "T-BUCHUNG",
+      "muster": "^Eine vorherige Terminbuchung ist (?:zwingend |unbedingt )?erforderlich[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie müssen vorher einen Termin buchen.",
+        "tr": "Önceden randevu almanız gerekiyor.",
+        "en": "You must book an appointment in advance.",
+        "ar": "يجب عليك حجز موعد مسبقًا.",
+        "uk": "Потрібно заздалегідь записатися."
+      }
+    },
+    {
+      "kennung": "T-BUCHUNG2",
+      "muster": "^Eine vorherige Terminbuchung ist \\S[^.]*? erforderlich[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Zu bestimmten Zeiten müssen Sie vorher einen Termin buchen – welche, steht im Originalsatz.",
+        "tr": "Belirli saatlerde önceden randevu almanız gerekiyor – hangileri olduğu orijinal cümlede.",
+        "en": "At certain times you must book an appointment in advance – which ones is in the original sentence.",
+        "ar": "في أوقات معينة يجب حجز موعد مسبقًا – الأوقات مذكورة في الجملة الأصلية.",
+        "uk": "У певний час потрібно заздалегідь записатися – коли саме, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "I-EINGANG",
+      "muster": "^Wir bestätigen (?:Ihnen )?(?:hiermit )?den (rechtzeitigen )?Eingang Ihres Antrags\\b.*?(?: am (⟦\\d+⟧))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt bestätigt: Ihr Antrag ist[{1?} rechtzeitig] angekommen[ – am {2}].",
+        "tr": "Kurum onaylıyor: Başvurunuz[{1?} zamanında] ulaştı[ – {2} tarihinde].",
+        "en": "The office confirms: your application arrived[{1?} in time][ – on {2}].",
+        "ar": "تؤكد الجهة: وصل طلبك[{1?} في الوقت المحدد][ – بتاريخ {2}].",
+        "uk": "Установа підтверджує: вашу заяву отримано[{1?} вчасно][ – {2}]."
+      }
+    },
+    {
+      "kennung": "I-FIKTION",
+      "muster": "^Da Ihr (?:bisheriger )?Aufenthaltstitel am (⟦\\d+⟧) abläuft\\b.*?(?:als fortbestehend|fort)\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr bisheriger Aufenthaltstitel läuft am {1} ab, gilt aber weiter, bis das Amt über Ihren Antrag entschieden hat.",
+        "tr": "Mevcut oturum izniniz {1} tarihinde sona eriyor, ancak kurum başvurunuz hakkında karar verene kadar geçerli olmaya devam ediyor.",
+        "en": "Your current residence title expires on {1}, but stays valid until the office decides on your application.",
+        "ar": "تنتهي صلاحية تصريح إقامتك الحالي في {1}، لكنه يبقى ساريًا حتى تبتّ الجهة في طلبك.",
+        "uk": "Ваш нинішній дозвіл на проживання спливає {1}, але залишається чинним, доки установа не ухвалить рішення щодо вашої заяви."
+      }
+    },
+    {
+      "kennung": "I-NEBENBEST",
+      "muster": "^(?:Sämtliche|Alle) bisherigen Nebenbestimmungen\\b.*?gelten (?:unverändert )?(?:fort|weiter)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Alle bisherigen Regeln und Erlaubnisse, zum Beispiel zum Arbeiten, gelten weiter wie bisher.",
+        "tr": "Önceki tüm kurallar ve izinler, örneğin çalışma izni, aynen geçerli olmaya devam ediyor.",
+        "en": "All previous conditions and permissions, e.g. to work, continue to apply as before.",
+        "ar": "تبقى جميع الشروط والأذونات السابقة، مثل إذن العمل، سارية كما كانت.",
+        "uk": "Усі попередні умови й дозволи, наприклад на роботу, діють і далі без змін."
+      }
+    },
+    {
+      "kennung": "I-FIKTIONSBESCH",
+      "muster": "^.*?stellen wir Ihnen eine Fiktionsbescheinigung\\b.*?aus[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt stellt Ihnen eine Fiktionsbescheinigung aus – ein Papier, das zeigt, dass Ihr Aufenthalt weiter erlaubt ist. Sie können es zum Beispiel beim Arbeitgeber oder bei Behörden zeigen.",
+        "tr": "Kurum size bir Fiktionsbescheinigung düzenliyor – oturumunuzun hâlâ geçerli olduğunu gösteren bir belge. Bunu örneğin işverene veya resmi kurumlara gösterebilirsiniz.",
+        "en": "The office issues you a Fiktionsbescheinigung – a paper showing that your stay is still allowed. You can show it e.g. to your employer or to authorities.",
+        "ar": "تصدر لك الجهة شهادة استمرار (Fiktionsbescheinigung) – وثيقة تثبت أن إقامتك ما زالت مسموحة. يمكنك إظهارها مثلًا لصاحب العمل أو للجهات الرسمية.",
+        "uk": "Установа видає вам Fiktionsbescheinigung – документ, який підтверджує, що ваше перебування й далі дозволене. Його можна показувати, наприклад, роботодавцю чи в установах."
+      }
+    },
+    {
+      "kennung": "G-GEBUEHR",
+      "muster": "^Die Gebühr (?:hierfür |dafür )?beträgt (⟦\\d+⟧)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das kostet {1}.",
+        "tr": "Ücreti {1}.",
+        "en": "The fee is {1}.",
+        "ar": "الرسوم: {1}.",
+        "uk": "Це коштує {1}."
+      }
+    },
+    {
+      "kennung": "I-NICHTERSATZ",
+      "muster": "^Dieses Schreiben ersetzt nicht die (?:amtliche )?Fiktionsbescheinigung\\b.*Wiedereinreise.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Wichtig: Dieser Brief ist nicht die Fiktionsbescheinigung selbst. Mit diesem Brief allein dürfen Sie nach einer Auslandsreise nicht wieder einreisen.",
+        "tr": "Önemli: Bu mektup Fiktionsbescheinigung’un kendisi değildir. Yalnızca bu mektupla yurt dışı seyahatinden sonra Almanya’ya yeniden giremezsiniz.",
+        "en": "Important: this letter is not the Fiktionsbescheinigung itself. With this letter alone you may not re-enter Germany after a trip abroad.",
+        "ar": "مهم: هذه الرسالة ليست شهادة الاستمرار (Fiktionsbescheinigung) نفسها. لا يحق لك بهذه الرسالة وحدها العودة إلى ألمانيا بعد السفر إلى الخارج.",
+        "uk": "Важливо: цей лист – не сама Fiktionsbescheinigung. Лише з цим листом ви не зможете повернутися до Німеччини після поїздки за кордон."
+      }
+    },
+    {
+      "kennung": "I-ANMELDUNG",
+      "muster": "^Hiermit wird (?:amtlich )?bestätigt, dass Sie (?:Ihre Anmeldung|sich)\\b.*?(?:vorgenommen haben|angemeldet haben)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt bestätigt: Sie sind richtig angemeldet.",
+        "tr": "Kurum onaylıyor: İkamet kaydınız usulüne uygun yapıldı.",
+        "en": "The office confirms: your registration of address is done correctly.",
+        "ar": "تؤكد الجهة: تم تسجيل سكنك بشكل صحيح.",
+        "uk": "Установа підтверджує: вашу реєстрацію місця проживання оформлено правильно."
+      }
+    },
+    {
+      "kennung": "I-DATEN",
+      "muster": "^Die (?:nachstehend|nachfolgend|unten|folgend) aufgeführten Daten wurden\\b.*?gespeichert[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Diese Daten hat das Amt gespeichert:",
+        "tr": "Kurumun kaydettiği bilgiler şunlar:",
+        "en": "The office has stored these details:",
+        "ar": "هذه هي البيانات التي حفظتها الجهة:",
+        "uk": "Ці дані установа зберегла:"
+      }
+    },
+    {
+      "kennung": "I-GEBUEHRENFREI",
+      "muster": "^Die (?:Ausstellung|Bearbeitung|Erteilung)\\b[^.]*? ist (?:gebührenfrei|kostenfrei|kostenlos)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das kostet nichts.",
+        "tr": "Bunun için ücret alınmıyor.",
+        "en": "This is free of charge.",
+        "ar": "هذا مجاني.",
+        "uk": "Це безкоштовно."
+      }
+    },
+    {
+      "kennung": "I-AUFBEWAHREN",
+      "muster": "^Bitte bewahren Sie (?:diese[ns]?|das|den|die) \\S+ (?:sorgfältig |gut )?auf( und prüfen Sie (?:die Richtigkeit (?:sämtlicher|aller|der) Angaben|alle Angaben))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte heben Sie das Schreiben gut auf[{1?} und prüfen Sie, ob alle Angaben stimmen].",
+        "tr": "Lütfen bu yazıyı iyi saklayın[{1?} ve tüm bilgilerin doğru olup olmadığını kontrol edin].",
+        "en": "Please keep this letter safe[{1?} and check that all details are correct].",
+        "ar": "يرجى الاحتفاظ بهذه الرسالة جيدًا[{1?} والتحقق من صحة جميع البيانات].",
+        "uk": "Будь ласка, збережіть цей лист[{1?} і перевірте, чи всі дані правильні]."
+      }
+    },
+    {
+      "kennung": "I-UNSTIMMIG",
+      "muster": "^(?:Unstimmigkeiten|Fehler|Abweichungen) (?:melden|teilen) Sie (?:uns )?bitte (?:unverzüglich|umgehend|sofort)\\b.*?(?:mit)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ist etwas falsch? Melden Sie es sofort beim Amt.",
+        "tr": "Bir yanlışlık mı var? Hemen kuruma bildirin.",
+        "en": "Is something wrong? Tell the office right away.",
+        "ar": "هل هناك خطأ؟ أبلغ الجهة فورًا.",
+        "uk": "Щось неправильно? Негайно повідомте установу."
+      }
+    },
+    {
+      "kennung": "I-DATENWIDERSPRUCH",
+      "muster": "^Sie haben das Recht, (?:bestimmten )?(?:Daten)?[Üü]bermittlungen\\b.*?( kostenfrei| kostenlos| gebührenfrei)? zu widersprechen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie können[{1?} kostenlos] verbieten, dass das Amt bestimmte Daten weitergibt – an wen, steht im Originalsatz.",
+        "tr": "Kurumun bazı bilgilerinizi başkalarına iletmesini[{1?} ücretsiz olarak] yasaklayabilirsiniz – kime olduğu orijinal cümlede yazıyor.",
+        "en": "You can[{1?} free of charge] forbid the office from passing on certain data – to whom is in the original sentence.",
+        "ar": "يمكنك[{1?} مجانًا] منع الجهة من نقل بعض بياناتك – الجهات المعنية مذكورة في الجملة الأصلية.",
+        "uk": "Ви можете[{1?} безкоштовно] заборонити установі передавати певні дані – кому саме, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "S-GEPRUEFT",
+      "muster": "^Die von Ihnen am (⟦\\d+⟧) angemeldete Eheschließung wurde .*?geprüft[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Standesamt hat Ihre Anmeldung zur Heirat vom {1} geprüft.",
+        "tr": "Nüfus dairesi (Standesamt) {1} tarihli evlilik başvurunuzu inceledi.",
+        "en": "The registry office (Standesamt) has checked your marriage registration of {1}.",
+        "ar": "راجع مكتب الأحوال المدنية (Standesamt) تسجيل زواجكما بتاريخ {1}.",
+        "uk": "РАЦС (Standesamt) перевірив вашу заяву про шлюб від {1}."
+      }
+    },
+    {
+      "kennung": "S-KEINHINDERNIS",
+      "muster": "^Ehehindernisse\\b.*?wurden nicht festgestellt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Es spricht nichts gegen Ihre Heirat.",
+        "tr": "Evlenmenize engel bir durum yok.",
+        "en": "Nothing stands in the way of your marriage.",
+        "ar": "لا يوجد ما يمنع زواجكما.",
+        "uk": "Перешкод для вашого шлюбу немає."
+      }
+    },
+    {
+      "kennung": "S-VERBINDLICH",
+      "muster": "^Die Anmeldung (?:der Eheschließung )?ist .*?für die Dauer von sechs Monaten verbindlich[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Die Anmeldung gilt sechs Monate lang.",
+        "tr": "Başvuru altı ay boyunca geçerlidir.",
+        "en": "The registration is valid for six months.",
+        "ar": "التسجيل ساري لمدة ستة أشهر.",
+        "uk": "Заява дійсна шість місяців."
+      }
+    },
+    {
+      "kennung": "E-BESTAETIGT",
+      "muster": "^Hiermit bestätigen wir Ihren (?:vereinbarten )?\\S*[Tt]ermin am (?:\\w+, (?:den )?)?(⟦\\d+⟧) um (⟦\\d+⟧)(?: ((?:im|in der|in) .+?))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Termin ist bestätigt: {1} um {2}[ – {3}].",
+        "tr": "Randevunuz onaylandı: {1}, saat {2}[ – yer: {3}].",
+        "en": "Your appointment is confirmed: {1} at {2}[ – place: {3}].",
+        "ar": "تم تأكيد موعدك: {1} الساعة {2}[ – المكان: {3}].",
+        "uk": "Вашу зустріч підтверджено: {1} о {2}[ – місце: {3}]."
+      }
+    },
+    {
+      "kennung": "E-EINFINDEN",
+      "muster": "^Bitte finden Sie sich (?:[^.]*? )?spätestens (\\d+) Minuten vor (?:Beginn|Terminbeginn|dem Termin)\\b[^.]*?(?: unter Vorlage (?:gültiger |aktueller |Ihrer |Ihres )?(.+?))? ein[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte seien Sie spätestens {1} Minuten vorher da[ und bringen Sie mit: {2}].",
+        "tr": "Lütfen en geç {1} dakika önce orada olun[ ve yanınıza alın: {2}].",
+        "en": "Please be there at least {1} minutes early[ and bring: {2}].",
+        "ar": "يرجى الحضور قبل الموعد بـ {1} دقيقة على الأقل[ وإحضار: {2}].",
+        "uk": "Будь ласка, будьте на місці щонайменше за {1} хвилин[ і візьміть із собою: {2}]."
+      }
+    },
+    {
+      "kennung": "S-NAME",
+      "muster": "^(?:Ihre )?Absichtserklärung zur Bestimmung eines gemeinsamen Ehenamens\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr gemeinsamer Familienname wird bei der Trauung offiziell eingetragen.",
+        "tr": "Ortak soyadınız nikâhta resmî olarak kaydedilecek.",
+        "en": "Your shared family name will be officially recorded at the wedding.",
+        "ar": "سيُسجَّل اسم العائلة المشترك رسميًا عند عقد الزواج.",
+        "uk": "Ваше спільне прізвище офіційно запишуть під час реєстрації шлюбу."
+      }
+    },
+    {
+      "kennung": "E-AENDERUNGEN-VOR",
+      "muster": "^Bitte teilen Sie uns (?:etwaige |eventuelle )?Änderungen\\b.*?bis spätestens .*? vor dem Termin\\b.*?mit[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ändert sich etwas, teilen Sie es bitte rechtzeitig vor dem Termin schriftlich mit – die genaue Frist steht im Originalsatz.",
+        "tr": "Bir şey değişirse, lütfen randevudan yeterince önce yazılı olarak bildirin – kesin süre orijinal cümlede yazıyor.",
+        "en": "If anything changes, tell them in writing well before the appointment – the exact deadline is in the original sentence.",
+        "ar": "إذا تغيّر شيء، يرجى الإبلاغ كتابيًا قبل الموعد بوقت كافٍ – المهلة الدقيقة في الجملة الأصلية.",
+        "uk": "Якщо щось зміниться, повідомте письмово заздалегідь до зустрічі – точний строк в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "B-BAUGENEHMIGUNG",
+      "muster": "^Auf Ihren Bauantrag vom (⟦\\d+⟧) wird Ihnen .*?die Baugenehmigung\\b.*?erteilt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Bauantrag vom {1} ist genehmigt: Sie dürfen bauen – so wie in den genehmigten Plänen.",
+        "tr": "{1} tarihli yapı ruhsatı başvurunuz kabul edildi: Onaylanan planlara uygun olarak inşa edebilirsiniz.",
+        "en": "Your building application of {1} is approved: you may build as shown in the approved plans.",
+        "ar": "تمت الموافقة على طلب البناء المقدم في {1}: يمكنك البناء وفق المخططات المعتمدة.",
+        "uk": "Вашу заяву на будівництво від {1} схвалено: можна будувати згідно з погодженими планами."
+      }
+    },
+    {
+      "kennung": "H-AUFLAGEN",
+      "muster": "^(?:Nebenbestimmungen(?: und Auflagen)?|Auflagen(?: und Bedingungen)?):?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bedingungen, die Sie einhalten müssen:",
+        "tr": "Uymanız gereken şartlar:",
+        "en": "Conditions you must follow:",
+        "ar": "شروط يجب عليك الالتزام بها:",
+        "uk": "Умови, яких треба дотримуватися:"
+      }
+    },
+    {
+      "kennung": "B-ERLISCHT",
+      "muster": "^(?:Diese|Die) Baugenehmigung erlischt, wenn innerhalb von .*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Wichtig: Die Genehmigung gilt nicht unbegrenzt. Beginnen Sie rechtzeitig mit dem Bau und unterbrechen Sie ihn nicht zu lange – die Zeiten stehen im Originalsatz.",
+        "tr": "Önemli: Ruhsat süresiz değildir. İnşaata zamanında başlayın ve uzun süre ara vermeyin – süreler orijinal cümlede yazıyor.",
+        "en": "Important: the permit does not last forever. Start building in time and do not pause too long – the periods are in the original sentence.",
+        "ar": "مهم: الترخيص ليس بلا حدود. ابدأ البناء في الوقت المناسب ولا توقفه مدة طويلة – المدد مذكورة في الجملة الأصلية.",
+        "uk": "Важливо: дозвіл діє не безстроково. Починайте будівництво вчасно і не переривайте його надовго – строки в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "G-GESONDERT",
+      "muster": "^Über die (?:fällige )?(?:Verwaltungs)?[Gg]ebühr(?:en)? in Höhe von (⟦\\d+⟧) ergeht ein gesonderter (?:Kosten|Gebühren)bescheid[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Für die Gebühr von {1} bekommen Sie einen eigenen Bescheid – erst dann bezahlen.",
+        "tr": "{1} tutarındaki ücret için ayrı bir karar gelecek – ancak o zaman ödeyin.",
+        "en": "You will get a separate notice for the fee of {1} – pay only then.",
+        "ar": "ستصلك عن الرسوم البالغة {1} رسالة قرار منفصلة – ادفع عندها فقط.",
+        "uk": "Щодо збору {1} ви отримаєте окреме рішення – платіть лише тоді."
+      }
+    },
+    {
+      "kennung": "F-FESTGESETZT",
+      "muster": "^.*?werden\\b.*?(?:die )?(?:Grundbesitzabgaben|Grundsteuer\\w*|Abgaben|Gebühren) für das (?:Jahr|Kalenderjahr) (\\d{4}) (?:wie folgt )?festgesetzt[.:]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Hier legt das Amt fest, was Sie für das Jahr {1} zahlen müssen – siehe Tabelle.",
+        "tr": "Kurum burada {1} yılı için ne ödemeniz gerektiğini belirliyor – tabloya bakın.",
+        "en": "Here the office sets what you must pay for the year {1} – see the table.",
+        "ar": "تحدد الجهة هنا ما يجب عليك دفعه لعام {1} – انظر الجدول.",
+        "uk": "Тут установа визначає, скільки ви маєте заплатити за {1} рік, – див. таблицю."
+      }
+    },
+    {
+      "kennung": "F-DAUERBESCHEID",
+      "muster": "^Dieser Bescheid gilt (?:zugleich |auch )?als Dauerbescheid\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Der Bescheid gilt auch für die nächsten Jahre, bis ein neuer kommt.",
+        "tr": "Bu karar, yenisi gelene kadar sonraki yıllar için de geçerlidir.",
+        "en": "The notice also applies to the following years until a new one comes.",
+        "ar": "يسري هذا القرار أيضًا على السنوات القادمة حتى يصدر قرار جديد.",
+        "uk": "Рішення діє й на наступні роки, доки не надійде нове."
+      }
+    },
+    {
+      "kennung": "Z-LASTSCHRIFT",
+      "muster": "^Da\\b.*?Lastschrift\\w*\\b.*?, werden die fälligen \\S*[Bb]eträge(?: von (?:jeweils )?(⟦\\d+⟧))? automatisch\\b.*?(?:eingezogen|abgebucht)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Geld[ – jeweils {1} –] wird automatisch von Ihrem Konto abgebucht. Sie müssen nichts überweisen.",
+        "tr": "Para[ – her seferinde {1} –] otomatik olarak hesabınızdan çekilir. Bir şey havale etmeniz gerekmiyor.",
+        "en": "The money[ – {1} each time –] is taken from your account automatically. You don't need to transfer anything.",
+        "ar": "يُسحب المال[ – {1} في كل مرة –] تلقائيًا من حسابك. لا يلزمك تحويل أي شيء.",
+        "uk": "Гроші[ – щоразу {1} –] автоматично списуються з вашого рахунку. Переказувати нічого не потрібно."
+      }
+    },
+    {
+      "kennung": "Z-VORABINFO",
+      "muster": "^Der fällige (?:Jahres)?[Bb]etrag von (⟦\\d+⟧) wird .*?Lastschrift\\w*\\b.*?(?:zum|am) (⟦\\d+⟧) von Ihrem (?:Bank)?[Kk]onto abgebucht[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "{1} werden am {2} automatisch von Ihrem Konto abgebucht. Sie müssen nichts überweisen.",
+        "tr": "{1} tutarı {2} tarihinde otomatik olarak hesabınızdan çekilecek. Bir şey havale etmeniz gerekmiyor.",
+        "en": "{1} will be taken from your account automatically on {2}. You don't need to transfer anything.",
+        "ar": "سيُسحب مبلغ {1} تلقائيًا من حسابك في {2}. لا يلزمك تحويل أي شيء.",
+        "uk": "{1} буде автоматично списано з вашого рахунку {2}. Переказувати нічого не потрібно."
+      }
+    },
+    {
+      "kennung": "Z-DECKUNG",
+      "muster": "^Bitte sorgen Sie für (?:eine )?(?:ausreichende )?(?:Konto)?[Dd]eckung(?: (?:Ihres|auf Ihrem) Kontos?)?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Achten Sie darauf, dass genug Geld auf dem Konto ist.",
+        "tr": "Hesabınızda yeterli para olduğundan emin olun.",
+        "en": "Make sure there is enough money in your account.",
+        "ar": "تأكد من وجود رصيد كافٍ في حسابك.",
+        "uk": "Подбайте, щоб на рахунку було достатньо грошей."
+      }
+    },
+    {
+      "kennung": "R-MESSBETRAG",
+      "muster": "^Einwendungen gegen den (?:Grundsteuer)?[Mm]essbetrag\\b.*?Finanzamt\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ist der Messbetrag selbst falsch, wenden Sie sich an das Finanzamt – nicht an die Stadt.",
+        "tr": "Vergi esas tutarı (Messbetrag) yanlışsa belediyeye değil, vergi dairesine başvurun.",
+        "en": "If the base amount (Messbetrag) itself is wrong, contact the tax office – not the city.",
+        "ar": "إذا كان مبلغ التقدير (Messbetrag) نفسه خاطئًا، فتوجّه إلى مصلحة الضرائب – لا إلى البلدية.",
+        "uk": "Якщо неправильна сама базова сума (Messbetrag), звертайтеся до податкової, а не до міста."
+      }
+    },
+    {
+      "kennung": "K-KEINEVERSICHERUNG",
+      "muster": "^Die bisherige \\S*[Vv]ersicherung hat .*?angezeigt, dass für Ihr .*?Fahrzeug seit dem (⟦\\d+⟧) kein\\b.*?Versicherungsschutz mehr besteht[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihre Versicherung hat gemeldet: Ihr Fahrzeug ist seit {1} nicht mehr versichert.",
+        "tr": "Sigortanız bildirdi: Aracınız {1} tarihinden beri sigortasız.",
+        "en": "Your insurer has reported: your vehicle has not been insured since {1}.",
+        "ar": "أبلغت شركة التأمين: سيارتك غير مؤمّنة منذ {1}.",
+        "uk": "Ваша страхова повідомила: ваше авто не застраховане з {1}."
+      }
+    },
+    {
+      "kennung": "K-NICHTFAHREN",
+      "muster": "^Ein nicht versichertes Fahrzeug darf .*?nicht in Betrieb genommen oder abgestellt werden[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ohne Versicherung dürfen Sie das Fahrzeug nicht fahren und nicht auf öffentlichen Straßen abstellen.",
+        "tr": "Sigorta olmadan aracı kullanamaz ve kamuya açık yollara park edemezsiniz.",
+        "en": "Without insurance you may not drive the vehicle or park it on public roads.",
+        "ar": "بدون تأمين لا يحق لك قيادة السيارة ولا ركنها في الطرق العامة.",
+        "uk": "Без страховки не можна їздити на авто і залишати його на дорогах загального користування."
+      }
+    },
+    {
+      "kennung": "K-STRAFTAT",
+      "muster": "^Ein Verstoß (?:dagegen )?(?:stellt eine Straftat dar|ist (?:eine )?Straftat|ist strafbar)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Wer es trotzdem tut, macht sich strafbar.",
+        "tr": "Buna rağmen yapan kişi suç işlemiş olur.",
+        "en": "Doing it anyway is a criminal offence.",
+        "ar": "من يفعل ذلك رغم ذلك يرتكب جريمة.",
+        "uk": "Хто все одно це робить, чинить злочин."
+      }
+    },
+    {
+      "kennung": "K-EVB",
+      "muster": "^Sie werden (?:hiermit )?aufgefordert, .*?spätestens bis (?:zum )?(⟦\\d+⟧) .*?Versicherungsbestätigung\\b.*?(?:übermitteln zu lassen|vorzulegen) oder das Fahrzeug (?:unverzüglich )?außer Betrieb zu setzen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bis {1}: Lassen Sie Ihre Versicherung eine neue Versicherungsbestätigung an die Zulassungsstelle schicken – oder melden Sie das Fahrzeug sofort ab.",
+        "tr": "{1} tarihine kadar: Sigortanızın tescil dairesine yeni bir sigorta onayı göndermesini sağlayın – ya da aracı hemen trafikten çekin.",
+        "en": "By {1}: have your insurer send a new insurance confirmation to the registration office – or deregister the vehicle immediately.",
+        "ar": "قبل {1}: اطلب من شركة التأمين إرسال تأكيد تأمين جديد إلى مكتب التسجيل – أو أوقف تسجيل السيارة فورًا.",
+        "uk": "До {1}: попросіть страхову надіслати нове підтвердження страхування до реєстраційного органу – або негайно зніміть авто з реєстрації."
+      }
+    },
+    {
+      "kennung": "A-ZWANG",
+      "muster": "^Kommen Sie dieser (?:Aufforderung|Anordnung) nicht (?:fristgerecht|rechtzeitig) nach,.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Tun Sie das nicht rechtzeitig, setzt das Amt Zwangsmaßnahmen durch – welche, steht im Originalsatz.",
+        "tr": "Bunu zamanında yapmazsanız kurum zorlama tedbirleri uygular – hangileri olduğu orijinal cümlede yazıyor.",
+        "en": "If you don't do this in time, the office will enforce it – how is in the original sentence.",
+        "ar": "إذا لم تفعل ذلك في الوقت المحدد، تتخذ الجهة إجراءات قسرية – التفاصيل في الجملة الأصلية.",
+        "uk": "Якщо не зробити цього вчасно, установа застосує примусові заходи – які саме, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "G-SEPARAT",
+      "muster": "^Für diese Amtshandlung wird .*?[Gg]ebühr\\b.*?in Höhe von (⟦\\d+⟧) erhoben \\((?:Gebühren|Kosten)bescheid (?:separat|folgt)\\)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Dafür fällt eine Gebühr von {1} an. Dafür bekommen Sie einen eigenen Bescheid – erst dann bezahlen.",
+        "tr": "Bunun için {1} ücret alınır. Bunun için ayrı bir karar gelecek – ancak o zaman ödeyin.",
+        "en": "A fee of {1} is charged for this. You will get a separate notice for it – pay only then.",
+        "ar": "يترتب على ذلك رسم قدره {1}. ستصلك له رسالة قرار منفصلة – ادفع عندها فقط.",
+        "uk": "За це стягується збір {1}. На нього надійде окреме рішення – платіть лише тоді."
+      }
+    },
+    {
+      "kennung": "R-SOFORT",
+      "muster": "^(?:Gemäß ⟦L\\d+⟧ )?wird die sofortige Vollziehung\\b.*?angeordnet; ein Widerspruch hat keine aufschiebende Wirkung[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Wichtig: Die Anordnung gilt sofort. Auch wenn Sie Widerspruch einlegen, müssen Sie sie befolgen.",
+        "tr": "Önemli: Talep hemen geçerlidir. İtiraz etseniz bile uymanız gerekir.",
+        "en": "Important: the order applies immediately. Even if you object, you must comply.",
+        "ar": "مهم: الأمر نافذ فورًا. حتى إذا قدمت اعتراضًا يجب عليك الالتزام به.",
+        "uk": "Важливо: вимога діє негайно. Навіть якщо ви подасте заперечення, її треба виконати."
+      }
+    },
+    {
+      "kennung": "F-KFZSTEUER",
+      "muster": "^Für das auf Sie zugelassene \\S+ mit dem amtlichen Kennzeichen ([A-ZÄÖÜ]{1,3}-[A-Z]{1,2} ?\\d{1,4}[EH]?) wird die (?:jährliche )?Kraftfahrzeugsteuer ab dem (⟦\\d+⟧) .*?festgesetzt[.:]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Für Ihr Fahrzeug {1} wird ab {2} diese Kfz-Steuer festgelegt:",
+        "tr": "{1} plakalı aracınız için {2} tarihinden itibaren şu araç vergisi belirlendi:",
+        "en": "From {2} this vehicle tax is set for your vehicle {1}:",
+        "ar": "تُحدد لسيارتك {1} اعتبارًا من {2} ضريبة السيارة التالية:",
+        "uk": "Для вашого авто {1} з {2} встановлено такий податок:"
+      }
+    },
+    {
+      "kennung": "B-KINDERGELD",
+      "muster": "^Auf Ihren Antrag vom (⟦\\d+⟧) wird für Ihr Kind (.+?)(?: \\((?:geboren am|geb\\.) ⟦\\d+⟧\\))? Kindergeld\\b.*?festgesetzt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag vom {1} ist genehmigt: Sie bekommen Kindergeld für {2}.",
+        "tr": "{1} tarihli başvurunuz kabul edildi: {2} için çocuk parası (Kindergeld) alacaksınız.",
+        "en": "Your application of {1} is approved: you will get child benefit (Kindergeld) for {2}.",
+        "ar": "تمت الموافقة على طلبك المقدم في {1}: ستحصل على إعانة الطفل (Kindergeld) لـ {2}.",
+        "uk": "Вашу заяву від {1} схвалено: ви отримуватимете допомогу на дитину (Kindergeld) для {2}."
+      }
+    },
+    {
+      "kennung": "B-KG-BETRAG",
+      "muster": "^Das Kindergeld beträgt (?:derzeit )?(?:einheitlich )?(⟦\\d+⟧) (?:monatlich|im Monat|pro Monat) (?:je|pro) Kind[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Kindergeld ist {1} im Monat pro Kind.",
+        "tr": "Çocuk parası çocuk başına aylık {1}.",
+        "en": "Child benefit is {1} a month per child.",
+        "ar": "إعانة الطفل {1} شهريًا لكل طفل.",
+        "uk": "Допомога на дитину становить {1} на місяць за кожну дитину."
+      }
+    },
+    {
+      "kennung": "B-NACHZAHLUNG",
+      "muster": "^Für (?:die )?(?:bereits )?(?:abgelaufenen|vergangenen) Monate\\b.*?wird (?:ein|eine) Nachzahlung(?:sbetrag)? (?:in Höhe )?von (⟦\\d+⟧) .*?überwiesen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Für die vergangenen Monate bekommen Sie {1} nachgezahlt – das Geld kommt auf Ihr Konto.",
+        "tr": "Geçmiş aylar için size {1} geriye dönük ödenecek – para hesabınıza yatırılacak.",
+        "en": "For the past months you will receive {1} in back payment – the money goes to your account.",
+        "ar": "عن الأشهر الماضية ستحصل على {1} بأثر رجعي – يصل المال إلى حسابك.",
+        "uk": "За минулі місяці вам доплатять {1} – гроші надійдуть на ваш рахунок."
+      }
+    },
+    {
+      "kennung": "B-LAUFEND",
+      "muster": "^Ab (\\w+ \\d{4}) erfolgt die laufende (?:monatliche )?Auszahlung\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ab {1} kommt das Geld jeden Monat – an welchem Tag, steht im Originalsatz.",
+        "tr": "{1} itibarıyla para her ay gelir – hangi gün olduğu orijinal cümlede yazıyor.",
+        "en": "From {1} the money comes every month – which day is in the original sentence.",
+        "ar": "اعتبارًا من {1} يصل المال كل شهر – اليوم المحدد مذكور في الجملة الأصلية.",
+        "uk": "З {1} гроші надходитимуть щомісяця – у який день, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "B-LEISTUNG-KIND",
+      "muster": "^Auf Ihren \\w*[Aa]ntrag vom (⟦\\d+⟧) wird Ihnen für Ihr Kind (.+?)(?: \\((?:geboren am|geb\\.) ⟦\\d+⟧\\))? (\\w+geld)\\b.*?(?:bewilligt|festgesetzt)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag vom {1} ist genehmigt: Sie bekommen {3} für {2}.",
+        "tr": "{1} tarihli başvurunuz kabul edildi: {2} için {3} alacaksınız.",
+        "en": "Your application of {1} is approved: you will get {3} for {2}.",
+        "ar": "تمت الموافقة على طلبك المقدم في {1}: ستحصل على {3} لـ {2}.",
+        "uk": "Вашу заяву від {1} схвалено: ви отримаєте {3} для {2}."
+      }
+    },
+    {
+      "kennung": "B-EINKOMMEN",
+      "muster": "^Das für die Berechnung maßgebliche .*?Einkommen\\b.*?auf (⟦\\d+⟧) (?:netto )?ermittelt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Gerechnet wurde mit Ihrem Einkommen von durchschnittlich {1} netto im Monat.",
+        "tr": "Hesaplama, aylık ortalama {1} net gelirinize göre yapıldı.",
+        "en": "The calculation uses your average net income of {1} a month.",
+        "ar": "تم الحساب على أساس متوسط دخلك الصافي البالغ {1} شهريًا.",
+        "uk": "Розрахунок зроблено з вашого середнього доходу {1} нетто на місяць."
+      }
+    },
+    {
+      "kennung": "B-ERSATZRATE",
+      "muster": "^Daraus ergibt sich bei einer Ersatzrate von (\\d+) % ein monatliche[rs]? \\S*?anspruch in Höhe von (⟦\\d+⟧)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Davon bekommen Sie {1} %: {2} im Monat.",
+        "tr": "Bunun %{1} kadarını alırsınız: aylık {2}.",
+        "en": "You get {1} % of that: {2} a month.",
+        "ar": "تحصل على {1}% من ذلك: {2} شهريًا.",
+        "uk": "Ви отримуєте {1} % від цього: {2} на місяць."
+      }
+    },
+    {
+      "kennung": "B-PROGRESSION",
+      "muster": "^Das (\\w+geld) ist steuerfrei, unterliegt (?:jedoch|aber) dem Progressionsvorbehalt\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das {1} ist steuerfrei, kann aber den Steuersatz für Ihr übriges Einkommen erhöhen – geben Sie es in der Steuererklärung an.",
+        "tr": "{1} vergiden muaftır, ancak diğer gelirinizin vergi oranını artırabilir – vergi beyannamesinde belirtin.",
+        "en": "{1} is tax-free but can raise the tax rate on your other income – include it in your tax return.",
+        "ar": "{1} معفى من الضريبة، لكنه قد يرفع نسبة الضريبة على دخلك الآخر – اذكره في إقرارك الضريبي.",
+        "uk": "{1} не оподатковується, але може підвищити ставку податку на інший дохід – вкажіть його в податковій декларації."
+      }
+    },
+    {
+      "kennung": "B-BESCHEINIGUNG",
+      "muster": "^Die gezahlten Beträge werden elektronisch an (?:Ihr|das) (?:zuständiges? )?Finanzamt übermittelt\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das Amt meldet die Beträge an das Finanzamt. Anfang nächsten Jahres bekommen Sie eine Bescheinigung darüber.",
+        "tr": "Kurum tutarları vergi dairesine bildirir. Gelecek yılın başında bununla ilgili bir belge alırsınız.",
+        "en": "The office reports the amounts to the tax office. Early next year you will receive a certificate about it.",
+        "ar": "تُبلغ الجهة مصلحة الضرائب بالمبالغ. ستحصل في بداية العام القادم على شهادة بذلك.",
+        "uk": "Установа повідомляє суми податковій. На початку наступного року ви отримаєте довідку про це."
+      }
+    },
+    {
+      "kennung": "B-MIETZUSCHUSS",
+      "muster": "^Auf Ihren \\w*[Aa]ntrag vom (⟦\\d+⟧) wird Ihnen .*?ein (?:monatlicher )?(?:Miet|Lasten)zuschuss\\b.*?in Höhe von (⟦\\d+⟧) bewilligt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ihr Antrag vom {1} ist genehmigt: Sie bekommen {2} Wohngeld im Monat.",
+        "tr": "{1} tarihli başvurunuz kabul edildi: Aylık {2} konut yardımı (Wohngeld) alacaksınız.",
+        "en": "Your application of {1} is approved: you will get {2} housing benefit (Wohngeld) a month.",
+        "ar": "تمت الموافقة على طلبك المقدم في {1}: ستحصل على {2} شهريًا كإعانة سكن (Wohngeld).",
+        "uk": "Вашу заяву від {1} схвалено: ви отримуватимете {2} житлової допомоги (Wohngeld) на місяць."
+      }
+    },
+    {
+      "kennung": "B-ZEITRAUM",
+      "muster": "^Der Bewilligungszeitraum beginnt am (⟦\\d+⟧) und endet am (⟦\\d+⟧).*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sie bekommen das Geld von {1} bis {2}.",
+        "tr": "Parayı {1} ile {2} arasında alırsınız.",
+        "en": "You get the money from {1} to {2}.",
+        "ar": "تحصل على المال من {1} حتى {2}.",
+        "uk": "Ви отримуєте гроші з {1} до {2}."
+      }
+    },
+    {
+      "kennung": "B-BERECHNUNG",
+      "muster": "^Bei der Berechnung wurden .*?zugrunde gelegt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "So hat das Amt gerechnet – prüfen Sie, ob Haushalt, Miete und Einkommen stimmen.",
+        "tr": "Kurum böyle hesapladı – hane, kira ve gelir bilgilerinin doğru olup olmadığını kontrol edin.",
+        "en": "This is how the office calculated – check that household, rent and income are correct.",
+        "ar": "هكذا حسبت الجهة – تحقّق من صحة بيانات الأسرة والإيجار والدخل.",
+        "uk": "Так рахувала установа – перевірте, чи правильні дані про домогосподарство, оренду й дохід."
+      }
+    },
+    {
+      "kennung": "B-WEITERLEISTUNG",
+      "muster": "^Um einen nahtlosen Weiterbezug sicherzustellen, stellen Sie bitte .*?(?:Weiterleistungsantrag|Weiterbewilligungsantrag|Folgeantrag)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Damit das Geld ohne Pause weiterkommt, stellen Sie rechtzeitig vor Ende des Zeitraums einen neuen Antrag – wann genau, steht im Originalsatz.",
+        "tr": "Paranın kesintisiz devam etmesi için süre bitmeden önce zamanında yeni başvuru yapın – tam ne zaman olduğu orijinal cümlede yazıyor.",
+        "en": "So the money continues without a gap, apply again in time before the period ends – exactly when is in the original sentence.",
+        "ar": "لكي يستمر المال دون انقطاع، قدّم طلبًا جديدًا في الوقت المناسب قبل انتهاء الفترة – الموعد الدقيق في الجملة الأصلية.",
+        "uk": "Щоб гроші надходили без перерви, вчасно до кінця періоду подайте нову заяву – коли саме, написано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "I-RENTENINFO",
+      "muster": "^Mit dieser Renteninformation erhalten Sie einen\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Dieses Schreiben zeigt, wie viel Rente Sie bisher erreicht haben und was Sie später etwa bekommen könnten.",
+        "tr": "Bu yazı şimdiye kadar ne kadar emeklilik hakkı kazandığınızı ve ileride yaklaşık ne alabileceğinizi gösteriyor.",
+        "en": "This letter shows how much pension you have earned so far and roughly what you might get later.",
+        "ar": "تُظهر هذه الرسالة مقدار التقاعد الذي حققته حتى الآن وما قد تحصل عليه لاحقًا تقريبًا.",
+        "uk": "Цей лист показує, яку пенсію ви вже заробили і скільки приблизно можете отримувати пізніше."
+      }
+    },
+    {
+      "kennung": "I-RENTENBASIS",
+      "muster": "^Die Berechnungen basieren auf den .*?bis zum (⟦\\d+⟧) gespeicherten Daten\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Gerechnet wurde mit Ihren gespeicherten Daten bis {1}.",
+        "tr": "Hesaplama {1} tarihine kadar kayıtlı bilgilerinizle yapıldı.",
+        "en": "The calculation uses your stored data up to {1}.",
+        "ar": "تم الحساب ببياناتك المحفوظة حتى {1}.",
+        "uk": "Розрахунок зроблено за вашими даними станом на {1}."
+      }
+    },
+    {
+      "kennung": "I-EM-RENTE",
+      "muster": "^Wären Sie heute .*?voll erwerbsgemindert, bekämen Sie .*?Rente von (⟦\\d+⟧)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Könnten Sie heute wegen Krankheit gar nicht mehr arbeiten, bekämen Sie {1} Rente im Monat.",
+        "tr": "Bugün sağlık nedeniyle hiç çalışamaz hale gelseydiniz, aylık {1} emekli maaşı alırdınız.",
+        "en": "If illness left you completely unable to work today, you would get {1} pension a month.",
+        "ar": "لو أصبحت اليوم عاجزًا تمامًا عن العمل بسبب المرض، لحصلت على معاش قدره {1} شهريًا.",
+        "uk": "Якби ви сьогодні через хворобу повністю втратили працездатність, отримували б {1} пенсії на місяць."
+      }
+    },
+    {
+      "kennung": "I-ABZUEGE",
+      "muster": "^Bitte beachten Sie, dass von der künftigen Rente noch Beiträge\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Von der späteren Rente gehen noch Kranken- und Pflegeversicherung und eventuell Steuern ab.",
+        "tr": "İleride alacağınız emekli maaşından sağlık ve bakım sigortası primleri ve gerekirse vergi düşülecek.",
+        "en": "Health and care insurance contributions and possibly taxes will still be deducted from the later pension.",
+        "ar": "سيُخصم من التقاعد لاحقًا اشتراكات التأمين الصحي والرعاية وربما الضرائب.",
+        "uk": "З майбутньої пенсії ще віднімуть внески на медичне й доглядове страхування і, можливо, податки."
+      }
+    },
+    {
+      "kennung": "I-INFLATION",
+      "muster": "^Zudem unterliegt die Kaufkraft der (?:langfristigen )?Inflation[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Außerdem ist das Geld später durch Preissteigerungen weniger wert.",
+        "tr": "Ayrıca fiyat artışları nedeniyle para ileride daha az değerli olacak.",
+        "en": "Also, money will be worth less later because prices rise.",
+        "ar": "كما أن المال سيفقد جزءًا من قيمته لاحقًا بسبب ارتفاع الأسعار.",
+        "uk": "Крім того, через зростання цін гроші пізніше будуть вартувати менше."
+      }
+    },
+    {
+      "kennung": "I-VORSORGE",
+      "muster": "^Zusätzliche (?:private (?:oder|und) betriebliche )?Altersvorsorge wird\\b.*?empfohlen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Die Rentenversicherung empfiehlt, zusätzlich privat oder über den Arbeitgeber vorzusorgen.",
+        "tr": "Emeklilik sigortası, ayrıca özel olarak veya işveren aracılığıyla birikim yapmanızı öneriyor.",
+        "en": "The pension insurance recommends extra private or employer-based saving.",
+        "ar": "ينصح التأمين التقاعدي بادخار إضافي خاص أو عبر صاحب العمل.",
+        "uk": "Пенсійне страхування радить додатково відкладати приватно або через роботодавця."
+      }
+    },
+    {
+      "kennung": "I-UNVERBINDLICH",
+      "muster": "^Diese \\w+ ist rechtlich unverbindlich und ersetzt keinen\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Das ist nur eine Auskunft, kein Bescheid.",
+        "tr": "Bu sadece bir bilgilendirmedir, resmî karar değildir.",
+        "en": "This is only information, not a formal decision.",
+        "ar": "هذه مجرد معلومات، وليست قرارًا رسميًا.",
+        "uk": "Це лише довідка, а не рішення."
+      }
+    },
+    {
+      "kennung": "I-KONTENKLAERUNG",
+      "muster": "^Sollten (?:Daten|Zeiten) in Ihrem Versicherungsverlauf (?:unvollständig|lückenhaft|fehlerhaft) sein, beantragen Sie bitte eine Kontenklärung[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Fehlen Zeiten in Ihrem Versicherungsverlauf, beantragen Sie eine Kontenklärung.",
+        "tr": "Sigorta geçmişinizde eksik dönemler varsa, hesap düzeltmesi (Kontenklärung) isteyin.",
+        "en": "If periods are missing from your insurance record, apply for an account clarification (Kontenklärung).",
+        "ar": "إذا كانت هناك فترات ناقصة في سجل تأمينك، فاطلب تصحيح الحساب (Kontenklärung).",
+        "uk": "Якщо в історії страхування бракує періодів, подайте заяву на уточнення рахунку (Kontenklärung)."
+      }
+    },
+    {
+      "kennung": "K-BEITRAG-FEST",
+      "muster": "^Auf Grundlage .*?werden Ihre (?:monatlichen )?Beiträge\\b.*?ab dem (⟦\\d+⟧) .*?(vorläufig )?(?:neu )?festgesetzt[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ab {1} gelten neue Beiträge – berechnet aus Ihrem Einkommen.[{2?} Die Festlegung ist vorläufig.]",
+        "tr": "{1} tarihinden itibaren gelirinize göre hesaplanan yeni primler geçerlidir.[{2?} Bu belirleme geçicidir.]",
+        "en": "From {1} new contributions apply – calculated from your income.[{2?} This setting is provisional.]",
+        "ar": "اعتبارًا من {1} تسري اشتراكات جديدة – محسوبة من دخلك.[{2?} هذا التحديد مؤقت.]",
+        "uk": "З {1} діють нові внески, розраховані з вашого доходу.[{2?} Це попереднє визначення.]"
+      }
+    },
+    {
+      "kennung": "K-ENDGUELTIG",
+      "muster": "^Eine endgültige Festsetzung erfolgt nach Vorlage des\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Endgültig festgelegt wird der Beitrag, wenn Sie den passenden Steuerbescheid vorlegen.",
+        "tr": "Prim, ilgili vergi kararını sunduğunuzda kesin olarak belirlenir.",
+        "en": "The contribution will be set finally once you submit the matching tax assessment.",
+        "ar": "يُحدَّد الاشتراك نهائيًا عندما تقدّم قرار الضريبة المناسب.",
+        "uk": "Остаточно внесок визначать, коли ви подасте відповідне податкове рішення."
+      }
+    },
+    {
+      "kennung": "K-EINNAHMEN",
+      "muster": "^Zugrunde gelegt werden beitragspflichtige Einnahmen\\b.*?(⟦\\d+⟧)[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Gerechnet wurde mit Einnahmen von {1} im Monat.",
+        "tr": "Hesaplamada aylık {1} gelir esas alındı.",
+        "en": "The calculation uses income of {1} a month.",
+        "ar": "تم الحساب على أساس دخل قدره {1} شهريًا.",
+        "uk": "Розрахунок зроблено з доходу {1} на місяць."
+      }
+    },
+    {
+      "kennung": "K-RUECKGANG",
+      "muster": "^Sollten sich Ihre (?:tatsächlichen )?\\w*einkünfte um mehr als (\\d+) %.*?Anpassung\\b.*?beantragen[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Sinkt Ihr Einkommen um mehr als {1} %, können Sie mit einem neuen Nachweis vom Finanzamt niedrigere Beiträge beantragen.",
+        "tr": "Geliriniz %{1} fazla düşerse, vergi dairesinden yeni bir belgeyle daha düşük prim talep edebilirsiniz.",
+        "en": "If your income falls by more than {1} %, you can apply for lower contributions with new proof from the tax office.",
+        "ar": "إذا انخفض دخلك بأكثر من {1}%، يمكنك طلب اشتراكات أقل مع إثبات جديد من مصلحة الضرائب.",
+        "uk": "Якщо ваш дохід знизиться більш ніж на {1} %, можна з новим підтвердженням від податкової попросити менші внески."
+      }
+    },
+    {
+      "kennung": "Z-KEIN-EINGANG",
+      "muster": "^Trotz unserer Zahlungserinnerung vom (⟦\\d+⟧) konnten wir\\b.*?keinen Zahlungseingang\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Trotz der Erinnerung vom {1} ist kein Geld angekommen.",
+        "tr": "{1} tarihli hatırlatmaya rağmen ödeme gelmedi.",
+        "en": "Despite the reminder of {1}, no payment has arrived.",
+        "ar": "رغم التذكير بتاريخ {1} لم يصل أي مبلغ.",
+        "uk": "Попри нагадування від {1} гроші не надійшли."
+      }
+    },
+    {
+      "kennung": "Z-FESTGESETZT-RUECK",
+      "muster": "^(?:Gemäß ⟦L\\d+⟧ .*?)?werden die rückständigen \\S+ .*?(Säumniszuschlag\\w*)?\\b.*?(?:hiermit )?(?:förmlich )?festgesetzt[.]?$",
+      "flags": "i",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Deshalb werden die offenen Beträge jetzt amtlich festgesetzt[{1?} – mit Säumniszuschlag].",
+        "tr": "Bu yüzden ödenmemiş tutarlar şimdi resmî olarak belirleniyor[{1?} – gecikme zammıyla birlikte].",
+        "en": "That is why the unpaid amounts are now formally set[{1?} – with a late-payment surcharge].",
+        "ar": "لذلك تُحدَّد المبالغ المستحقة الآن رسميًا[{1?} – مع غرامة تأخير].",
+        "uk": "Тому заборговані суми тепер офіційно визначено[{1?} – з пенею]."
+      }
+    },
+    {
+      "kennung": "Z-INNERHALB-ANGABE",
+      "muster": "^Bitte überweisen Sie den (?:fälligen |offenen )?Betrag von (⟦\\d+⟧) innerhalb von \\w+ (?:Wochen|Tagen) unter (?:zwingender |genauer )?Angabe Ihrer (\\S+)(?: (⟦\\d+⟧|[\\d ]+\\d))?[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Bitte überweisen Sie {1} – die Frist steht oben. Geben Sie dabei Ihre {2} an[: {3}].",
+        "tr": "Lütfen {1} tutarını havale edin – son tarih yukarıda. Açıklamaya {2} numaranızı yazın[: {3}].",
+        "en": "Please transfer {1} – the deadline is shown above. State your {2} in the transfer[: {3}].",
+        "ar": "يرجى تحويل {1} – المهلة مذكورة في الأعلى. اذكر في التحويل {2}[: {3}].",
+        "uk": "Будь ласка, перекажіть {1} – строк вказано вище. Вкажіть у переказі {2}[: {3}]."
+      }
+    },
+    {
+      "kennung": "Z-VOLLSTRECKUNG",
+      "muster": "^Sollte innerhalb der Frist keine Zahlung eingehen,.*?(?:Zwangsvollstreckung|Vollstreckung)\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Zahlen Sie nicht rechtzeitig, wird das Geld zwangsweise eingetrieben – das kostet zusätzlich.",
+        "tr": "Zamanında ödemezseniz para zorla tahsil edilir – bu ek masraf demektir.",
+        "en": "If you don't pay in time, the money will be collected by force – which costs extra.",
+        "ar": "إذا لم تدفع في الوقت المحدد، يُحصَّل المال قسرًا – وهذا يكلّف أكثر.",
+        "uk": "Якщо не заплатити вчасно, гроші стягнуть примусово – це коштує додатково."
+      }
+    },
+    {
+      "kennung": "R-KEINE-AUFSCHIEB",
+      "muster": "^(?:Der|Ein) Widerspruch hat .*?keine aufschiebende Wirkung[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Ein Widerspruch hält die Entscheidung nicht auf – sie gilt trotzdem erst einmal.",
+        "tr": "İtiraz kararı durdurmaz – karar şimdilik yine de geçerlidir.",
+        "en": "An objection does not pause the decision – it still applies for now.",
+        "ar": "الاعتراض لا يوقف القرار – يبقى ساريًا مبدئيًا رغم ذلك.",
+        "uk": "Заперечення не зупиняє рішення – воно все одно поки діє."
+      }
+    },
+    {
+      "kennung": "M-ANSPRUCH",
+      "muster": "^Die Antragstellerin \\((.+?)(?:, [^)]*)?\\) macht gegen Sie .*?Anspruch\\b.*?geltend[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "{1} verlangt über das Gericht Geld von Ihnen – den Grund nennt der Originalsatz.",
+        "tr": "{1} mahkeme aracılığıyla sizden para talep ediyor – gerekçe orijinal cümlede.",
+        "en": "{1} is claiming money from you through the court – the reason is in the original sentence.",
+        "ar": "{1} تطالبك بالمال عبر المحكمة – السبب مذكور في الجملة الأصلية.",
+        "uk": "{1} вимагає від вас гроші через суд – причину вказано в оригінальному реченні."
+      }
+    },
+    {
+      "kennung": "M-NICHTGEPRUEFT",
+      "muster": "^Das Gericht hat nicht geprüft, ob .*?Anspruch zusteht[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Wichtig: Das Gericht hat nicht geprüft, ob die Forderung stimmt.",
+        "tr": "Önemli: Mahkeme alacağın doğru olup olmadığını kontrol etmedi.",
+        "en": "Important: the court has not checked whether the claim is correct.",
+        "ar": "مهم: المحكمة لم تتحقق من صحة المطالبة.",
+        "uk": "Важливо: суд не перевіряв, чи вимога правильна."
+      }
+    },
+    {
+      "kennung": "M-AUFFORDERUNG",
+      "muster": "^Sie werden aufgefordert, innerhalb von zwei Wochen ab Zustellung .*?zu begleichen oder .*?Widerspruch zu erheben[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Innerhalb von zwei Wochen nach Zustellung müssen Sie entweder zahlen oder – wenn die Forderung nicht stimmt – Widerspruch einlegen.",
+        "tr": "Tebliğden itibaren iki hafta içinde ya ödeme yapmalısınız ya da – alacak doğru değilse – itiraz etmelisiniz.",
+        "en": "Within two weeks of service you must either pay or – if the claim is wrong – object.",
+        "ar": "خلال أسبوعين من التسليم يجب عليك إما الدفع أو – إذا كانت المطالبة غير صحيحة – تقديم اعتراض.",
+        "uk": "Протягом двох тижнів після вручення ви маєте або заплатити, або – якщо вимога неправильна – подати заперечення."
+      }
+    },
+    {
+      "kennung": "M-VOLLSTRECKUNG",
+      "muster": "^Wenn Sie weder zahlen noch rechtzeitig Widerspruch erheben,.*?Vollstreckungsbescheid\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Tun Sie nichts, kann die Gegenseite einen Vollstreckungsbescheid beantragen – dann kann sie Konto oder Lohn pfänden lassen.",
+        "tr": "Hiçbir şey yapmazsanız karşı taraf icra kararı isteyebilir – ardından hesabınıza veya maaşınıza haciz koydurabilir.",
+        "en": "If you do nothing, the other side can apply for an enforcement order – then your account or wages can be seized.",
+        "ar": "إذا لم تفعل شيئًا، يمكن للطرف الآخر طلب قرار تنفيذ – وعندها يمكنه الحجز على حسابك أو راتبك.",
+        "uk": "Якщо нічого не робити, інша сторона може отримати виконавчий наказ – і тоді арештувати рахунок або зарплату."
+      }
+    },
+    {
+      "kennung": "R-MAHNBESCHEID",
+      "muster": "^Gegen diesen Mahnbescheid können Sie innerhalb von zwei Wochen seit Zustellung .*?Widerspruch\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Widerspruch beim Gericht ist innerhalb von zwei Wochen nach Zustellung möglich.",
+        "tr": "Mahkemeye itiraz tebliğden itibaren iki hafta içinde mümkündür.",
+        "en": "You can object at the court within two weeks of service.",
+        "ar": "يمكن تقديم اعتراض لدى المحكمة خلال أسبوعين من التسليم.",
+        "uk": "Подати заперечення до суду можна протягом двох тижнів після вручення."
+      }
+    },
+    {
+      "kennung": "M-VORDRUCK",
+      "muster": "^Benutzen Sie hierfür (?:möglichst )?den beigefügten Widerspruchsvordruck[.]?$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Nutzen Sie dafür am besten das beigelegte Formular.",
+        "tr": "Bunun için en iyisi ekteki formu kullanın.",
+        "en": "Preferably use the enclosed form for this.",
+        "ar": "استخدم لذلك الاستمارة المرفقة إن أمكن.",
+        "uk": "Для цього найкраще використайте доданий бланк."
+      }
+    },
+    {
+      "kennung": "M-NICHT-ANS-GERICHT",
+      "muster": "Zahlungen leisten Sie bitte NICHT an das Gericht, sondern\\b.*$",
+      "flags": "",
+      "status": "ungeprueft",
+      "vorlagen": {
+        "de": "Zahlen Sie NICHT an das Gericht, sondern direkt an die Gegenseite oder ihren Anwalt.",
+        "tr": "Mahkemeye DEĞİL, doğrudan karşı tarafa veya avukatına ödeyin.",
+        "en": "Do NOT pay the court – pay the other side or their lawyer directly.",
+        "ar": "لا تدفع إلى المحكمة، بل مباشرة إلى الطرف الآخر أو محاميه.",
+        "uk": "Платіть НЕ суду, а напряму іншій стороні або її адвокату."
       }
     }
   ]

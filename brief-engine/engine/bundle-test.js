@@ -1,5 +1,5 @@
 // Prüft, dass brief-engine.js genau dasselbe liefert wie die Quelldateien (alle Briefe + Varianten)
-const B = require('../brief-engine.js');
+const B = require('./brief-engine.js');
 const D = require('./data.js'); Object.assign(global, D);
 const M = require('./muster.js'); Object.assign(global, M);
 const E = require('./engine.js');

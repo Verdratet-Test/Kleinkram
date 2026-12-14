@@ -10,7 +10,16 @@
     "mahnung": "Mahnung",
     "erinnerung": "Erinnerung Steuererklärung",
     "unbekannt": "nicht sicher erkannt",
-    "zahlung": "Zahlungsaufforderung"
+    "zahlung": "Zahlungsaufforderung",
+    "bewilligung": "Bewilligung",
+    "ablehnung": "Ablehnung",
+    "information": "Information",
+    "steuerbescheid": "Steuerbescheid",
+    "aufforderung": "Aufforderung mit Frist",
+    "abholung": "Abholung",
+    "beitragsbescheid": "Beitragsbescheid",
+    "mahnbescheid": "Mahnbescheid vom Gericht",
+    "nachlass": "Nachlass / Erbschaft"
   },
   "regeln": [
     "Beträge, Daten, Uhrzeiten, IBAN und Aktenzeichen stehen im Ergebnis genau so wie im Brief (nur das Datumsformat der Sprache darf sich ändern).",

@@ -1,0 +1,38 @@
+Finanzamt Musterstadt
+Veranlagungsstelle Arbeitnehmer
+Steuerallee 14, 99101 Musterstadt
+Tel.: 0991 4500-214 | Fax: 0991 4500-999 | poststelle@fa-musterstadt.fiktiv.de
+
+Herrn Maximilian Lindner
+Birkenweg 27
+99104 Musterstadt
+
+Steuernummer: 248/119/50842
+Identifikationsnr.: 68 412 905 317
+Bearbeiter/in: Frau K. Hartmann
+Datum: 14.10.2026
+
+Betreff: Bescheid für 2025 über Einkommensteuer und Solidaritätszuschlag
+
+Sehr geehrter Herr Lindner,
+
+die Einkommensteuer für das Kalenderjahr 2025 wird gemäß § 155 der Abgabenordnung (AO) auf Grundlage Ihrer am 18.06.2026 elektronisch übermittelten Steuererklärung wie folgt festgesetzt. Der Bescheid ergeht gemäß § 165 Abs. 1 Satz 2 AO teilweise vorläufig hinsichtlich der im Anhang genannten Punkte.
+
+Nach Anrechnung der vom Arbeitgeber einbehaltenen Lohnsteuer ergibt sich eine Abschlusszahlung in Höhe von 482,40 EUR. Bitte überweisen Sie den fälligen Betrag bis spätestens zum 16.11.2026 unter Angabe Ihrer Steuernummer und des Verwendungszwecks „ESt 2025“ auf das unten genannte Konto der Finanzkasse.
+
+Berechnungsposten | Einkommensteuer (EUR) | Solidaritätszuschlag (EUR)
+------------------------------------------------------------
+Zu versteuerndes Einkommen: 46.820,00 EUR |  | 
+Festgesetzte Steuer (§ 32a EStG) | 9.844,00 | 0,00
+Abzüglich einbehaltene Lohnsteuer | - 9.361,60 | 0,00
+Verbleibende Nachzahlung (fällig am 16.11.2026) | 482,40 | 0,00
+
+Erläuterungen: Die geltend gemachten Aufwendungen für ein häusliches Arbeitszimmer konnten nicht in voller Höhe berücksichtigt werden, da für die berufliche Tätigkeit die gesetzliche Jahrespauschale nach § 4 Abs. 5 Satz 1 Nr. 6b EStG in Höhe von 1.260,00 EUR angesetzt wurde. Die Entfernungspauschale für 212 Arbeitstage bei einer einfachen Wegstrecke von 19 km wurde antragsgemäß berücksichtigt.
+
+Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe schriftlich oder zur Niederschrift beim oben genannten Finanzamt oder elektronisch über das ELSTER-Portal Einspruch eingelegt werden (§ 347 AO). Durch die Einlegung eines Einspruchs wird die Verpflichtung zur Zahlung des festgesetzten Betrages nicht gehemmt.
+
+Mit freundlichen Grüßen
+Ihr Finanzamt Musterstadt
+(Dieses Schreiben wurde maschinell erstellt und ist ohne Unterschrift gültig.)
+
+Finanzkasse Musterstadt | IBAN: DE00 9910 0000 0001 0002 01 | BIC: MUSTDEF1XXX

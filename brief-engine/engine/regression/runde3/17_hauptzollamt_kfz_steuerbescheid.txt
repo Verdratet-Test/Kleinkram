@@ -1,0 +1,38 @@
+Hauptzollamt Musterstadt
+Sachgebiet B – Kraftfahrzeugsteuer
+Zollhof 9, 99105 Musterstadt
+Auskunft Kfz-Steuer: 0351 44834-550 (fiktiv) | kfzsteuer@hza-musterstadt.fiktiv.de
+
+Frau Petra Hoffmann-Krug
+Tannenweg 4
+99108 Musterstadt
+
+Steuernummer / Kennzeichen: MS-PH 2026
+Kassenzeichen: 8804 2026 7719 42
+Erstzulassung: 18.04.2022
+Datum: 07.10.2026
+
+Betreff: Steuerbescheid über Kraftfahrzeugsteuer gemäß § 12 Kraftfahrzeugsteuergesetz (KraftStG)
+
+Sehr geehrte Frau Hoffmann-Krug,
+
+für das auf Sie zugelassene Personenkraftfahrzeug mit dem amtlichen Kennzeichen MS-PH 2026 wird die jährliche Kraftfahrzeugsteuer ab dem 01.10.2026 gemäß §§ 8 und 9 KraftStG wie folgt festgesetzt:
+
+Berechnungsgrundlage | Wert / Bemessung | Betrag (EUR)
+------------------------------------------------------------
+Antriebsart / Hubraum | Ottomotor (Benzin), 1.498 cm³ (15 × 2,00 EUR) | 30,00
+CO2-Prüfwert nach WLTP | 139 g/km (44 g/km über 95 g/km Freibetrag) | 94,00
+  Stufe 96–115 g/km | 20 g × 2,00 EUR = 40,00 EUR | 
+  Stufe 116–135 g/km | 20 g × 2,20 EUR = 44,00 EUR | 
+  Stufe 136–139 g/km | 4 g × 2,50 EUR = 10,00 EUR | 
+Jährliche Kraftfahrzeugsteuer (ab 01.10.2026) | Fällig jährlich am 01.10. | 124,00
+
+SEPA-Pre-Notification (Vorabinformation): Der fällige Jahresbetrag von 124,00 EUR wird gemäß dem bei der Zulassung erteilten SEPA-Lastschriftmandat (Mandatsreferenz HZA-991-MSPH2026) zum 02.11.2026 von Ihrem Bankkonto abgebucht. Bitte sorgen Sie für ausreichende Kontodeckung.
+
+Rechtsbehelfsbelehrung: Gegen diesen Steuerbescheid kann innerhalb eines Monats nach Bekanntgabe Einspruch beim Hauptzollamt Musterstadt schriftlich, elektronisch oder zur Niederschrift eingelegt werden.
+
+Mit freundlichen Grüßen
+Ihr Hauptzollamt Musterstadt
+(Maschinell erstellter Bescheid – ohne Unterschrift gültig.)
+
+Bundeskasse | Gläubiger-ID: DE09ZZZ00000000001 | Informationen unter www.zoll-fiktiv.de

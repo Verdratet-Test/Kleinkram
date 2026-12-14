@@ -75,29 +75,31 @@ function bvPruefen(r,q){const g={frist:null,fw:[],termin:null,wid:null,betrag:nu
  if(r.betrag)g.betrag=r.unsicher.some(u=>u.s<r.betrag.e&&u.e>r.betrag.s)?'ziffer':bvZeileUnsicher(q,r.betrag.roh)?'zeile':null;
  let inv=null;try{if(typeof parseInvoice==='function'&&(r.betrag||r.zahlung))inv=parseInvoice(q.ocr&&q.ocr.lines&&q.ocr.lines.length?q.ocr:{text:q.text})}catch(e){inv=null}
  if(inv&&!inv.keinBeleg){g.inv=inv;
-  if(r.betrag&&inv.amount&&Math.abs(inv.amount-r.betrag.wert)>.005){g.betragAnders=inv.amount;g.betrag='betraege'}
   const fordert=!!(inv.iban&&inv.amount&&!inv.bezahlt&&!inv.lastschrift&&!inv.guthaben);
+  /* Betrag gegenprüfen – nur wo gezahlt werden soll. In einem Bewilligungsbescheid findet der Rechnungs-Leser irgendeine Zahl; das wäre ein Fehlalarm. */
+  if(r.betrag&&inv.amount&&(fordert||(r.zahlung&&r.zahlung.z==='ja'))&&Math.abs(inv.amount-r.betrag.wert)>.005){g.betragAnders=inv.amount;g.betrag='betraege'}
   /* Die Engine liest „nicht zahlen“, der Rechnungs-Leser sieht eine Zahlungsaufforderung mit Bankverbindung: Dann behauptet Kleinkram nichts. */
   if(r.zahlung&&/^(nein|nochnicht|nichterneut)$/.test(r.zahlung.z)&&fordert)g.zahlung='widerspruch';
   /* Weg ins Rechnungs-Fenster: auch wenn die IBAN nicht sicher zu lesen war – dort steht sie dann rot zum Nachtragen */
   g.zahlbar=!!(r.zahlung&&r.zahlung.z==='ja'&&inv.amount&&!inv.bezahlt&&!inv.lastschrift&&!inv.guthaben&&(inv.iban||inv.ibanTry||/\bIBAN\b/i.test(q.text)))}
  return g}
-const bvGrund=c=>c==='betraege'?bvU('gBetraege',{b:bvEur(BV.g.betragAnders)}):bvU(c==='zeile'?'gZeile':'gZiffer');
+const bvGrund=c=>c==='betraege'?bvU('gBetraege',{b:bvEur(BV.g.betragAnders)}):c==='leser'?bvU('gLeser'):bvU(c==='zeile'?'gZeile':'gZiffer');
 /* neu auswerten (nach Art-Wahl, Textänderung, weiterer Seite) */
 function bvNeu(){const r=bvLesen(BV.q.text,BV.art?{art:BV.art}:{});if(!r)return false;BV.r=r;BV.g=bvPruefen(r,BV.q);
  if(BV.fw&&!r.fristWahl.some(x=>x.d===BV.fw))BV.fw=null;return true}
 /* Wird ein Brief erkannt? Für Plus/Foto und das Ablegen: nur dann bietet sich „Brief verstehen“ an – sonst bleibt es unsichtbar. */
 function bvErkennen(text,immer){if(!(immer?bvDa():bvAn()))return null;const r=bvLesen(text);if(!r||!(r.erkannt||r.artWahl.length))return null;return{r,amt:r.erkannt&&BV_AMT.includes(r.art)}}
 /* Was in der Ablage am Dokument steht */
-function bvMetaVon(r,frist){return{art:r.art,erkannt:!!r.erkannt,absender:r.absender||'',frist:frist||null,termin:r.termin?r.termin.d:null,widerspruch:r.widerspruch?r.widerspruch.d:null,betrag:r.betrag?r.betrag.wert:null,status:'offen',haken:[],taskId:null,engine:r.engine||''}}
-const bvMeta=()=>{const fr=bvFrist(),m=bvMetaVon(BV.r,fr?fr.d:null),d=bvDoc();return Object.assign(m,{status:d&&d.brief&&d.brief.status||'offen',haken:BV.haken.slice(),taskId:BV.taskId||null,artFest:BV.art||null,fristFest:BV.fw||null})};
-function bvMetaAus(text){const e=bvErkennen(text);if(!e)return null;const r=e.r;return bvMetaVon(r,r.fristWahl.length>1?null:r.frist?r.frist.d:null)}
+function bvMetaVon(r,frist,g){const un=!!(g&&((frist&&(r.fristWahl.length>1?g.fw[r.fristWahl.findIndex(x=>x.d===frist)]:g.frist))||(r.termin&&g.termin)||(!frist&&!r.termin&&r.widerspruch&&g.wid)));
+ return{art:r.art,erkannt:!!r.erkannt,unsicher:un,absender:r.absender||'',frist:frist||null,termin:r.termin?r.termin.d:null,widerspruch:r.widerspruch?r.widerspruch.d:null,betrag:r.betrag?r.betrag.wert:null,status:'offen',haken:[],taskId:null,engine:r.engine||''}}
+const bvMeta=()=>{const fr=bvFrist(),m=bvMetaVon(BV.r,fr?fr.d:null,BV.g),d=bvDoc();return Object.assign(m,{status:d&&d.brief&&d.brief.status||'offen',haken:BV.haken.slice(),taskId:BV.taskId||null,artFest:BV.art||null,fristFest:BV.fw||null})};
+function bvMetaAus(text){const e=bvErkennen(text);if(!e)return null;const r=e.r;let g=null;try{g=bvPruefen(r,{text})}catch(x){}return bvMetaVon(r,r.fristWahl.length>1?null:r.frist?r.frist.d:null,g)}
 const bvTitel=r=>[r.absender,r.erkannt?BV_KURZ[r.art]||r.artName(r.art,'de'):null].filter(Boolean).join(' – ');
 /* Stand eines abgelegten Briefs: erledigt, wenn so markiert oder die Aufgabe dazu erledigt ist */
 function bvStand(d){const m=d&&d.brief;if(!m)return null;const t=m.taskId&&S.tasks.find(x=>x.id===m.taskId);return m.status==='erledigt'||(t&&t.done)?'erledigt':'offen'}
-/* Ablage-Liste: zweite Zeile und Marke */
+/* Ablage-Liste: zweite Zeile und Marke (ein Fragezeichen am Datum heißt: unsicher gelesen oder zwei Leser lesen verschieden – am Brief prüfen) */
 function bvZeile(d){const m=d.brief;if(!m)return null;const st=bvStand(d),f=st==='offen'?(m.termin&&diff(today(),m.termin)>=0?m.termin:m.frist||m.widerspruch):null,k=f?diff(today(),f):null;
- return{sub:'Brief'+(m.erkannt&&BV_KURZ[m.art]?' · '+BV_KURZ[m.art]:''),chip:st==='erledigt'?'<span class="chip ok">erledigt</span>':f?`<span class="chip ${k<0?'crit':k<=3?'warn':'stamp'}">${m.termin===f?'Termin':'Frist'} ${P(f).getDate()}.${P(f).getMonth()+1}.</span>`:''}}
+ return{sub:'Brief'+(m.erkannt&&BV_KURZ[m.art]?' · '+BV_KURZ[m.art]:''),chip:st==='erledigt'?'<span class="chip ok">erledigt</span>':f?`<span class="chip ${k<0?'crit':k<=3?'warn':'stamp'}">${m.termin===f?'Termin':'Frist'} ${P(f).getDate()}.${P(f).getMonth()+1}.${m.unsicher?'?':''}</span>`:''}}
 
 /* ---------- Einstieg: „Das ist ein Brief“ ---------- */
 /* p: {r, text, img, ocr, stapelId, galId, pdfId, sonst(), sonstArt: dokument | rechnung | pdf}. Schließen ohne Wahl führt zu sonst() – es geht nichts verloren.
@@ -128,7 +130,7 @@ async function bvAusAblage(id){const d=S.docs.find(x=>x.id===id);if(!d||!d.raw)r
 function bvTipp(o){if(!o||!o.raw||o.brief)return null;const e=bvErkennen(o.raw);if(!e||!e.amt)return null;
  return weiter=>{let weg=false;const l=bvSpr();sheet(`<div class="bv-ein" lang="${l}"><span class="bv-ein-ic">${ic('bulb',30)}</span><div class="date-line">${esc(bvU('abgelegtKopf'))}</div><h2>${esc(bvU('warAmt'))}</h2><p class="bv-ein-n">${esc(e.r.erklaert(l).name)}</p>
    <p class="muted">${esc(bvU('sollErklaeren'))}</p><div class="stack"><button type="button" class="btn pri block" id="bvJa">${ic('bulb',18)} ${esc(bvU('jetzt'))}</button><button type="button" class="btn block ghost" id="bvNein">${esc(bvU('neinDanke'))}</button></div></div>`,s=>{
-   s.querySelector('#bvJa').onclick=()=>{weg=true;closeSheet();o.brief=bvMetaVon(e.r,e.r.fristWahl.length>1?null:e.r.frist?e.r.frist.d:null);save();bvAusAblage(o.id).then(()=>{if(BV)BV.q.dann=weiter})};
+   s.querySelector('#bvJa').onclick=()=>{weg=true;closeSheet();o.brief=bvMetaAus(o.raw)||bvMetaVon(e.r,e.r.fristWahl.length>1?null:e.r.frist?e.r.frist.d:null);save();bvAusAblage(o.id).then(()=>{if(BV)BV.q.dann=weiter})};
    s.querySelector('#bvNein').onclick=()=>{weg=true;closeSheet();weiter()};sheetClose=()=>{if(!weg)setTimeout(weiter,0)}})}}
 
 /* ---------- Brief-Bildschirm öffnen und schließen ---------- */
@@ -174,7 +176,7 @@ function bvZeichne(){const el=$('#bvScr');if(!el||!BV)return;const r=BV.r,l=bvSp
 
 /* Reiter „Erklärt“ */
 function bvErkl(){const r=BV.r,l=bvSpr(),t=r.texte(l),fr=bvFrist(),e=r.erklaert(l,{frist:fr&&fr.d}),g=BV.g;
- const un=x=>x?`<i class="bv-un">${ic('warn',14)} ${esc(bvU('unsicher'))}</i>`:'';
+ const un=x=>x?`<i class="bv-un">${ic('warn',14)} ${esc(bvU(x==='leser'?'unsicherLeser':'unsicher'))}</i>`:'';
  const F=[];   /* die wichtigen Angaben: [Kennung, Name, Wert, Zusatz, unsicher?, durchgestrichen?] */
  if(r.termin)F.push(['termin',t.termin,esc(bvDat(r.termin.d,r.termin.zeit))+(r.termin.ort?`<small lang="de">${esc(r.termin.ort)}</small>`:''),bvRest(r.termin.d),g.termin]);
  if(fr)F.push(['frist',t.frist,esc(bvDat(fr.d)),bvRest(fr.d)+(fr.berechnet?' · '+t.berechnet:''),r.fristWahl.length>1?g.fw[r.fristWahl.findIndex(x=>x.d===fr.d)]:g.frist]);
@@ -187,8 +189,16 @@ function bvErkl(){const r=BV.r,l=bvSpr(),t=r.texte(l),fr=bvFrist(),e=r.erklaert(
  const fristen=r.fristWahl.length>1?`<div class="bv-frage">${esc(t.mehrFristen)}<div class="bv-fw">${r.fristWahl.map((k,i)=>`<div><button type="button" class="chip-btn${BV.fw===k.d?' on':''}" data-bvk="${k.d}" aria-pressed="${BV.fw===k.d}">${esc(bvDat(k.d))}</button><button type="button" class="bv-link" data-bvz="fw:${i}">${esc(t.zeigen)}</button>${g.fw[i]?un(1):''}</div>`).join('')}</div></div>`:'';
  const warn=e.negiert?`<div class="bv-warn"><b>${esc(t.achtung)}:</b> ${esc(g.zahlung?t.neg.konflikt:t.neg[r.zahlung.z])} <button type="button" class="bv-link" data-bvz="zahlung">${esc(t.zeigen)}</button></div>`:'';
  const grund=[g.frist,g.termin,g.wid,g.betrag].filter(Boolean)[0];
- /* Hinweise der Engine sind deutsch (z. B. ein verworfenes, unplausibles Datum) – sie bleiben es, mit Sprachkennung */
- const merk=r.hinweise.filter(h=>/unplausibel|passt nicht/i.test(h)).map(h=>`<p lang="de">${ic('warn',15)} ${esc(h)}</p>`).concat(grund?[`<p>${ic('warn',15)} ${esc(bvGrund(grund))} ${esc(bvU('vergleichen'))}</p>`]:[]);
+ /* Hinweise der Engine sind deutsch (z. B. ein unplausibles Datum, „wird abgebucht“, „Frist läuft ab Zustellung“) – sie bleiben es, mit
+    Sprachkennung. Nicht gezeigt wird, was die Oberfläche selbst schon zeigt: „berechnet“ an der Frist, die Fristwahl, die Frage nach der Briefart.
+    Lesen zwei Leser verschieden (ergebnis.pruefen, Engine „Kombi“), baut Kleinkram den Satz außerhalb des Deutschen selbst – in der Erklärsprache. */
+ const fremd=l!=='de',zwei=fremd&&Array.isArray(r.pruefen)?r.pruefen:[],feld={frist:t.frist,termin:t.termin,betrag:t.betrag,zahlung:bvU('gZahlung')};
+ const hin=r.hinweise.filter(h=>!/^(Frist berechnet|mehrere mögliche Fristen|Briefart unsicher)/i.test(h)&&!(zwei.length&&/passt nicht zusammen/.test(h)));
+ const spez=zwei.map(x=>`${feld[x.feld]||x.feld}: ${x.feld==='zahlung'?bvU('gZahlungSatz'):x.wortketten!=null&&x.claude!=null?bvU('gZwei',{a:x.wortketten,b:x.claude}):bvU('gEiner',{a:x.wortketten!=null?x.wortketten:x.claude})}`);
+ /* Steht schon da, was die zwei Leser gelesen haben, wird der allgemeine Satz dazu nicht wiederholt */
+ const genannt=spez.length>0||hin.some(h=>/passt nicht zusammen/.test(h));
+ const merk=hin.map(h=>`<p lang="de">${ic('warn',15)} ${esc(h)}</p>`).concat(spez.map(z=>`<p>${ic('warn',15)} ${esc(z)}</p>`))
+  .concat(grund&&!(grund==='leser'&&genannt)?[`<p>${ic('warn',15)} ${esc(bvGrund(grund))} ${esc(bvU('vergleichen'))}</p>`]:spez.length?[`<p>${esc(bvU('vergleichen'))}</p>`]:[]);
  const fragen=r.fragen(l),w=r.woerter(l),a=BV.frage!=null?fragen[BV.frage]:null;
  return`${S.set.bvSprGew?'':bvSprZeile('brief')}<div class="bv-in">
   <section class="bv-haupt"><h2>${esc(e.name)}</h2>${wahl}${warn}${fakten}${fristen}${merk.length?`<div class="bv-merk">${merk.join('')}</div>`:''}</section>

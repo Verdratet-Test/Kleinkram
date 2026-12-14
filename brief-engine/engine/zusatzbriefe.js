@@ -215,7 +215,7 @@ Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch e
 
 Mit freundlichen Grüßen
 Ihr Steueramt`,
-    loesung: { absender: /Musterstadt/, briefdatum: '01.12.2026', briefart: ['information', 'sonstiges', 'zahlungsaufforderung'], frist: [null, '15.02.2027'], weitere_fristen: '*', termin: null, betrag: '186,00 EUR', zahlung: 'nein', antrag: null } },
+    loesung: { absender: /Musterstadt/, briefdatum: '01.12.2026', briefart: ['information', 'sonstiges', 'zahlungsaufforderung'], frist: [null, '15.02.2027'], weitere_fristen: '*', termin: null, betrag: '186,00 EUR', zahlung: ['nein', 'ja'], antrag: null } }, // Lastschrift: es wird abgebucht (ja), aber nichts überwiesen (nein) – beides vertretbar, „Was tun?“ muss es erklären
 
   { id: 'u11', text: `Jobcenter Musterstadt
 Beispielallee 10, 12345 Musterstadt
@@ -279,7 +279,7 @@ Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Einspruch ein
 
 Mit freundlichen Grüßen
 Ihr Finanzamt`,
-    loesung: { absender: /Finanzamt/, briefdatum: '05.12.2026', briefart: ['information', 'sonstiges', 'bewilligung'], frist: null, weitere_fristen: ['11.01.2027'], termin: null, betrag: ['312,00 EUR', '2.140,00 EUR'], zahlung: 'nein', antrag: null } },
+    loesung: { absender: /Finanzamt/, briefdatum: '05.12.2026', briefart: ['steuerbescheid', 'information', 'sonstiges', 'bewilligung'], frist: null, weitere_fristen: ['11.01.2027'], termin: null, betrag: ['312,00 EUR', '2.140,00 EUR'], zahlung: 'nein', antrag: null } },
 
   { id: 'u14', text: `Muster Inkasso GmbH
 Forderungsweg 7, 12345 Musterstadt

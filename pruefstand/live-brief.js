@@ -25,8 +25,8 @@ let ok=0,bad=0;const T=(c,m,x)=>{if(c){ok++;console.log('✓ '+m)}else{bad++;con
  // ---------- bisheriger Nutzer: Plus → Foto ----------
  let p=await seite();
  await p.evaluate(()=>{const s=document.getElementById('setupScr');s&&s.remove();if(typeof INTRO!=='undefined')INTRO=null;S.intro={alt:true};S.set.setupDone=true;S.set.neu=NEU.map(x=>x.id);save();render()});
- let r=await p.evaluate(()=>({module:document.querySelectorAll('script[src^="js/"]').length,engine:typeof BRIEF==='object'&&BRIEF.version,da:typeof bvDa==='function'&&bvDa(),kachel:!!FNI.verstehen,sprachen:typeof bvSprachen==='function'&&bvSprachen().map(l=>l.id).join()}));
- T(r.module===38&&!!r.engine&&r.da&&r.kachel&&r.sprachen==='de,tr,en','Ausgeliefert: 38 Module, Engine geladen, „Brief verstehen“ steht in „Alles“, Erklärsprachen Deutsch, Türkisch, Englisch',r);
+ let r=await p.evaluate(()=>({module:document.querySelectorAll('script[src^="js/"]').length,engine:typeof BRIEF==='object'&&BRIEF.version,da:typeof bvDa==='function'&&bvDa(),kachel:!!FNI.verstehen,sprachen:typeof bvSprachen==='function'&&bvSprachen().map(l=>l.id).join(),engines:typeof bvEngineListe==='function'&&bvEngineListe().map(e=>e.id).join(),wk:typeof Wortketten==='object'&&Wortketten.version}));
+ T(r.module===41&&!!r.engine&&r.da&&r.kachel&&r.sprachen==='de,tr,en'&&r.engines==='kombi,a'&&!!r.wk,'Ausgeliefert: 41 Module, Engines „kombi“ (Vorgabe, mit der Wortketten-Engine) und „a“, „Brief verstehen“ steht in „Alles“, Erklärsprachen Deutsch, Türkisch, Englisch',r);
  const bild=await foto(p);
  await p.evaluate(()=>quickSheet());await p.waitForSelector('#spGal',{state:'attached'});const t0=Date.now();await p.setInputFiles('#spGal',{name:'brief.jpg',mimeType:'image/jpeg',buffer:bild});
  const ecken=await warteLesen(p);
