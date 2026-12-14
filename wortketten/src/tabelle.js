@@ -30,7 +30,7 @@ function zellen(toks) {
   return out;
 }
 /* Spalte, deren Betrag das Ergebnis einer Zeile ist („Differenz“, „Gesamt“, „zu zahlen“) */
-const ERGEBNIS_SPALTE = /(differenz|saldo|gesamt|summe|zu zahlen|erstattung|nachzahlung|rest)/i;
+const ERGEBNIS_SPALTE = /(differenz|saldo|gesamt|summe|zu zahlen|erstattung|nachzahlung|rest|\bneu\b|künftig|ab sofort)/i;
 /* Spalte mit Fälligkeitsdaten („Fälligkeit“, „zahlbar bis“, „Zahlungstermin“) */
 const FAELLIG_SPALTE = /(fällig|zahlbar|zahlungstermin|zahlungsfrist|frist)/i;
 const text = toks => toks.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('');
@@ -132,7 +132,10 @@ function leseTabelle(segs, eng) {
   const hatKopf = (nachErster && istTrennlinie(nachErster.tokens)) || !erste.tokens.some(t => t.art === 'ZAHL' || t.art === 'BETRAG');
   const kopf = hatKopf ? zellen(erste.tokens).map(text) : null;
   const betragsSpalten = kopf ? kopf.map(k => /(EUR|€|betrag|euro)/i.test(k)) : [];
-  const faelligSpalten = kopf ? kopf.map(k => FAELLIG_SPALTE.test(k)) : [];
+  /* „Tilgungsfrist“, „Aufbewahrungsfrist“: ein Ablaufdatum zur Information, keine Fälligkeit für den Leser */
+  const INFO_FRIST = /tilgung|aufbewahrung|verjährung|überliege|lösch|speicher|gültig/i;
+  const infoSpalten = kopf ? kopf.map(k => INFO_FRIST.test(k)) : [];
+  const faelligSpalten = kopf ? kopf.map((k, i) => FAELLIG_SPALTE.test(k) && !infoSpalten[i] && !/gewesen|ursprünglich|bisher/i.test(k)) : [];   // „Fällig gewesen am“ ist keine offene Fälligkeit
   const ergSpalten = kopf ? kopf.map((k, i) => i > 0 && ERGEBNIS_SPALTE.test(k)) : [];
   const ergSpalte = ergSpalten.filter(Boolean).length === 1 ? ergSpalten.indexOf(true) : -1;
   const kopfPeriode = kopf ? (PERIODE.find(([re]) => kopf.some(k => re.test(k))) || [])[1] : null;
@@ -140,7 +143,10 @@ function leseTabelle(segs, eng) {
   for (const s of zeilenSegs.slice(hatKopf ? 1 : 0)) {
     const cs = zellen(s.tokens);
     const gelesen = cs.map((c, i) => leseZelle(c, eng, betragsSpalten[i] || ergSpalten[i] || (!kopf && i > 0)));
-    gelesen.forEach((g, i) => { if (faelligSpalten[i] && g.datum && !g.frist) { g.frist = { bis: g.datum }; delete g.datum; } });
+    gelesen.forEach((g, i) => {
+      if (infoSpalten[i]) { if (g.frist && g.frist.bis) { g.ablauf = g.frist.bis; delete g.frist; } else if (g.datum) { g.ablauf = g.datum; delete g.datum; } }
+      if (faelligSpalten[i] && g.datum && !g.frist) { g.frist = { bis: g.datum }; delete g.datum; }
+    });
     const erst = gelesen[0];
     const z = { nr: s.nr, zellen: gelesen.map(g => g.text), bezeichnung: erst.bezeichnung || erst.text };
     if (erst.zusatz) z.zusatz = erst.zusatz;
@@ -150,11 +156,14 @@ function leseTabelle(segs, eng) {
     const mitBetrag = (ergSpalte > 0 && gelesen[ergSpalte] && gelesen[ergSpalte].betrag != null ? gelesen[ergSpalte] : null)
       || inBetragsSpalte || gelesen.slice(1).find(g => g.betrag != null) || (erst.betrag != null ? erst : null);
     if (mitBetrag) z.betrag = mitBetrag.betrag;
+    /* „32,50 (Gesamt: 2.163,00)“: eine ausdrücklich genannte Summe in der Zeile ist ihr Betrag */
+    const gs = /\b(?:gesamt|insgesamt|summe)\s*:?\s*([\d.]+,\d\d)\b/i.exec(gelesen.slice(1).map(g => g.text).join(' | '));
+    if (gs) z.betrag = Math.round(Number(gs[1].replace(/\./g, '').replace(',', '.')) * 100);
     const alle = gelesen.filter(g => g.betrag != null);
     if (alle.length > 1) z.werte = gelesen.map((g, i) => g.betrag != null ? { spalte: kopf ? kopf[i] : i, betrag: g.betrag } : null).filter(Boolean);
     const fl = gelesen.find(x => x.faelligkeiten);
     if (fl) { z.faelligkeiten = fl.faelligkeiten; if (!gelesen.some(x => x.frist)) z.frist = { bis: fl.faelligkeiten[0] }; }
-    for (const k of ['frist', 'datum', 'dauer', 'periode', 'faellig_monatlich', 'ab']) {
+    for (const k of ['frist', 'datum', 'dauer', 'periode', 'faellig_monatlich', 'ab', 'ablauf']) {
       const g = gelesen.find(x => x[k] != null);
       if (g) z[k] = g[k];
     }
@@ -173,6 +182,15 @@ function leseTabelle(segs, eng) {
   /* ohne Endbetrag: eine laufende (monatliche …) Leistung geht einer einmaligen Nachzahlung vor */
   const laufend = mitBetrag.filter(z => z.periode && z.periode !== 'einmalig' && !/einmalig|nachzahlung/i.test(z.zellen.join(' ')));
   const ergebnis = ende.length ? ende[ende.length - 1] : laufend.length ? laufend[laufend.length - 1] : mitBetrag[mitBetrag.length - 1];
+  /* Ratenplan: mehrere Zeilen mit eigener Fälligkeit und Betrag – das Ergebnis ist die nächste fällige Rate, nicht die Jahressumme */
+  const raten = mitBetrag.filter(z => z.frist && z.frist.bis && /\d{4}$/.test(z.frist.bis) && z.betrag > 0 && !z.bezahlt);
+  if (raten.length >= 2) {
+    const d = s => { const [t, m, j] = s.split('.').map(Number); return Date.UTC(j, m - 1, t); };
+    raten.sort((a, b) => d(a.frist.bis) - d(b.frist.bis));
+    for (const r of raten) r.rate = true;
+    raten[0].ergebnis = true;
+    return { kopf, zeilen, ratenplan: true };
+  }
   if (ergebnis) ergebnis.ergebnis = true;
   return { kopf, zeilen };
 }

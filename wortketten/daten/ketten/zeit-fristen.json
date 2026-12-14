@@ -1490,6 +1490,100 @@
    ]
   },
   {
+   "id": "ZEIT_VON_BIS_MONAT",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Zeitraum zwischen zwei Kalendermonaten mit Jahr: „von Oktober 2026 bis September 2027“ (Wert von_monat, von_jahr, bis_monat, bis_jahr; Ende = letzter Tag des Monats)",
+   "muster": [
+    {
+     "w": [
+      "vom",
+      "von",
+      "zwischen"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "v"
+    },
+    {
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "jv"
+    },
+    {
+     "w": [
+      "bis",
+      "und",
+      "–",
+      "-"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "zum",
+      "einschließlich"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "b"
+    },
+    {
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "jb"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "von_monat": "$v.lemma",
+     "von_jahr": "$jv.zahl",
+     "bis_monat": "$b.lemma",
+     "bis_jahr": "$jb.zahl"
+    }
+   },
+   "gewicht": 1.3,
+   "beispiele": [
+    "von Oktober 2026 bis September 2027",
+    "von Januar 2027 – Dezember 2027",
+    "zwischen März 2026 und Mai 2026"
+   ],
+   "gegenbeispiele": [
+    "von Oktober bis September",
+    "von Oktober 2026"
+   ]
+  },
+  {
    "id": "ZEIT_BEFRISTET",
    "art": "ZEIT",
    "stufe": 7,

@@ -303,6 +303,7 @@
     {"g": "weiter", "wa": "ADJ", "beschreibung": "zusätzlich (nach Artikel): die weiteren Unterlagen, keine weiteren Angaben"},
     {"g": "sämtlich", "wa": "ADJ", "beschreibung": "alle (nach Artikel): die sämtlichen Kosten"},
     {"g": "direkt", "wa": "ADJ", "beschreibung": "ohne Umweg: direkt an die Behörde, der direkte Weg"},
+    {"g": "zahlbar", "wa": "ADJ", "beschreibung": "zu zahlen: zahlbar bis zum 20.11.2026, zahlbar binnen zwei Wochen"},
     {"g": "erst", "wa": "ADJ", "bed": "ordinal_1", "beschreibung": "erste"},
     {"g": "zweit", "wa": "ADJ", "bed": "ordinal_2", "beschreibung": "zweite"},
     {"g": "dritt", "wa": "ADJ", "bed": "ordinal_3", "beschreibung": "dritte"},

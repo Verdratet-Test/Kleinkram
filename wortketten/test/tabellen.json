@@ -11,10 +11,10 @@
    }
   },
   {
-   "name": "Tabulator-Spalten mit Fälligkeiten (Raten)",
+   "name": "Tabulator-Spalten mit Fälligkeiten (Raten; eine Zeile je Rate → Betrag = nächste Rate, wie in den Soll-Werten des Nutzers)",
    "text": "Gemeinde Musterdorf\nDatum: 05.12.2026\n\nBetreff: Grundsteuerbescheid 2027\n\nFür das Grundstück wird die Grundsteuer wie folgt festgesetzt:\n\nFälligkeit\tBetrag\n15.02.2027\t112,50 EUR\n15.05.2027\t112,50 EUR\n15.08.2027\t112,50 EUR\n15.11.2027\t112,50 EUR\nJahresbetrag\t450,00 EUR\n\nBitte zahlen Sie die Beträge jeweils zum Fälligkeitstag.\n",
    "soll": {
-    "betrag": "450,00 EUR",
+    "betrag": "112,50 EUR",
     "zahlung": "ja",
     "frist": "15.02.2027"
    }

@@ -530,6 +530,8 @@
     {"g": "ziehen", "wa": "V", "stark": {"praet": "zog", "part2": "gezogen", "konj2": "zöge"}, "hilfs": "sein", "beschreibung": "ziehen; an einen anderen Ort ziehen",
      "rahmen": [{"bed": "ziehen", "beschreibung": "etwas ziehen", "rollen": {"nom": "agens", "akk": "thema"}},
                 {"bed": "umziehen", "beschreibung": "in eine andere Wohnung oder Stadt gehen", "rollen": {"nom": "agens", "nach+dat": "ziel", "in+akk": "ziel"}}]},
+    {"g": "vollziehen", "wa": "V", "stark": {"praes3": "vollzieht", "praet": "vollzog", "part2": "vollzogen", "konj2": "vollzöge"}, "beschreibung": "ausführen, durchführen (Eintragung, Bescheid, Strafe)",
+     "rahmen": [{"bed": "vollziehen", "beschreibung": "etwas amtlich ausführen", "rollen": {"nom": "agens", "akk": "thema", "in+dat": "ort"}}]},
     {"g": "bringen", "wa": "V", "stark": {"praet": "brachte", "part2": "gebracht", "konj2": "brächte"}, "beschreibung": "irgendwohin tragen",
      "rahmen": [{"bed": "bringen", "beschreibung": "etwas zu jemandem bringen", "rollen": {"nom": "agens", "akk": "thema", "dat": "empfaenger", "zu+dat": "ziel"}}]},
     {"g": "finden", "wa": "V", "stark": {"praet": "fand", "part2": "gefunden", "konj2": "fände"}, "beschreibung": "entdecken",

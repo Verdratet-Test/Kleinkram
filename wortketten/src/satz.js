@@ -70,6 +70,15 @@ function normWert(w) {
   if (o.dauer && typeof o.dauer.zahl === 'string') o.dauer.zahl = parseFloat(o.dauer.zahl);
   /* „vom 01.01. bis 31.12.2027“: fehlendes Jahr vom Enddatum übernehmen */
   if (typeof o.von === 'string' && typeof o.bis === 'string' && /\.$/.test(o.von) && /\d{4}$/.test(o.bis)) o.von += o.bis.slice(-4);
+  /* Monatszeitraum („von Oktober 2026 bis September 2027“, „für die Monate Januar bis März 2027“): erster Tag bis letzter Tag */
+  const MON = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+  const mNr = x => MON.indexOf(String(x || '').toLowerCase()) + 1;
+  const jv = Number(o.von_jahr || o.jahr), jb = Number(o.bis_jahr || o.jahr);
+  if (mNr(o.von_monat) && mNr(o.bis_monat) && jv && jb && !o.von) {
+    const letzter = new Date(Date.UTC(jb, mNr(o.bis_monat), 0)).getUTCDate();
+    o.von = `01.${String(mNr(o.von_monat)).padStart(2, '0')}.${jv}`;
+    o.bis = `${letzter}.${String(mNr(o.bis_monat)).padStart(2, '0')}.${jb}`;
+  }
   return o;
 }
 
@@ -214,6 +223,10 @@ function teilsaetze(stuecke) {
       i = j2 - 1;
       continue;
     }
+    /* Nachtrag hinter geschlossener Satzklammer („… festgesetzt, zahlbar bis zum 20.11.2026“): liefert Angaben (Frist, Betrag),
+       ändert aber nicht den Verbkomplex */
+    const geschlossen = vor && vor.els.length && verbLesarten(vor.els[vor.els.length - 1]).length && vor.typ !== 'FRAG';
+    if (geschlossen && t.els[0] && L0(t.els[0]).art === 'ADJ' && !t.fin) { vor.nachfeld = (vor.nachfeld || []).concat(t.els); continue; }
     if (vor && vor.typ !== 'REL') { vor.els = vor.els.concat(t.els); einordnen(vor, true); continue; }
     if (i + 1 < geteilt.length && geteilt[i + 1].typ !== 'FRAG') { geteilt[i + 1].els = t.els.concat(geteilt[i + 1].els); einordnen(geteilt[i + 1], true); continue; }
     out.push(t);
@@ -747,7 +760,7 @@ function rahmenTeilsatz(t, lex, ctx) {
   /* Modalität */
   let op = vk.op;
   if (!op && r.modal && r.wendung) op = r.modal;
-  const z2 = zusatzangaben(els, kands, gebraucht);
+  const z2 = zusatzangaben(t.nachfeld ? els.concat(t.nachfeld) : els, kands, gebraucht);
   const negiertRoh = !!neg.neg;
   let modal, negiert = false;
   if (op && MODAL_TAB[op]) {
