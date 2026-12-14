@@ -31,7 +31,8 @@ try {
    – briefart: mitwirkung/erinnerung → aufforderung, rueck → zahlungsaufforderung, zahlung → zahlungsaufforderung
    – frist (alt) = Frist einer Handlung des Lesers → heute handlungsfrist (frist fällt heute auf die Widerspruchsfrist zurück)
    – weitere_fristen (alt) → heute frist + weitere_fristen
-   – zahlung null (alt) = nichts zu zahlen → heute „nein“;  antrag ja/nein → bewilligt/abgelehnt */
+   – zahlung null (alt) = nichts zu zahlen → heute „nein“;  antrag ja/nein → bewilligt/abgelehnt;
+     antrag null (alt) umfasst die neuen Werte unterlagen_erforderlich und in_bearbeitung (keine Entscheidung) */
 const ARTEN = { zahlung: 'zahlungsaufforderung', rueck: 'zahlungsaufforderung', mitwirkung: 'aufforderung', einladung: 'einladung', anhoerung: 'anhoerung', mahnung: 'mahnung', erinnerung: 'aufforderung', bussgeld: 'bussgeldbescheid' };
 const ALT = { antrag: { ja: 'bewilligt', nein: 'abgelehnt' } };
 function istWert(feld, r) {
@@ -46,6 +47,8 @@ function gleich(feld, soll, ist) {
   if (feld === 'briefart') return soll === ist || ARTEN[soll] === ist || (soll === 'mahnung' && ist === 'zahlungsaufforderung');
   if (feld === 'zahlung' && soll == null) return ist == null || ist === 'nein';
   if (ALT[feld] && ALT[feld][soll]) return ALT[feld][soll] === ist;
+  /* das alte Schema kannte bei antrag nur ja/nein/null: „unterlagen_erforderlich“ und „in_bearbeitung“ sind dort keine Entscheidung (null) */
+  if (feld === 'antrag' && soll == null) return ist == null || ist === 'unterlagen_erforderlich' || ist === 'in_bearbeitung';
   if (soll == null) return ist == null;
   return String(soll) === String(ist);
 }

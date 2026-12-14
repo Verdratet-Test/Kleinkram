@@ -71,14 +71,18 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **146/159 (91,8 %)** |
+| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **147/159 (92,5 %)** ¹ |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
 | 10 weitere Briefe (3. Runde, 21–30) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 59/80 (73,8 %) |
 | 30 Briefe gegen die Soll-Werte nach den Regeln der 3. Runde | 239/240 |
 | 10 weitere Briefe (4. Runde, 31–40) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 64/80 (80,0 %) |
-| 40 Briefe gegen die Soll-Werte nach den Regeln der 4. Runde | **319/320** |
+| 40 Briefe gegen die Soll-Werte nach den Regeln der 4. Runde | 319/320 |
+| 10 weitere Briefe (5. Runde, 41–50) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 67/80 (83,8 %) |
+| 50 Briefe gegen die Soll-Werte nach den Regeln der 5. Runde | **399/400** |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
+
+¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 145/159.
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.

@@ -177,7 +177,12 @@ function leseTabelle(segs, eng) {
   /* Ergebnis der Rechnung */
   /* Rechenvarianten („Prognose bei jährlicher Rentenanpassung von 2 %“, „Beispiel“, „Szenario“) sind kein Ergebnis */
   const VARIANTE = /^(prognose|szenario|variante|beispiel|modellrechnung)\b|\bbei (einer )?(jährlicher|angenommener|unterstellter) /i;
-  const mitBetrag = zeilen.filter(z => z.betrag != null && !(z.rolle !== 'endbetrag' && VARIANTE.test(z.bezeichnung)));
+  /* Höchstbeträge („bis 796,00 EUR“), Alternativen, zweckgebundene oder nur auf Antrag gewährte Posten sind nicht der Betrag, der dem Leser zusteht */
+  const NEBEN = /^alternativ|zweckgebunden|\bauf antrag\b|wahlweise|optional/i;
+  const hoechst = z => z.zellen.slice(1).some(c => /^\s*(bis|max\.?|maximal|höchstens)\s+[\d.]+,\d\d/i.test(c));
+  const nebenposten = z => z.rolle !== 'endbetrag' && (NEBEN.test(z.bezeichnung + ' ' + (z.zusatz || '')) || hoechst(z));
+  let mitBetrag = zeilen.filter(z => z.betrag != null && !(z.rolle !== 'endbetrag' && VARIANTE.test(z.bezeichnung)));
+  if (mitBetrag.some(z => !nebenposten(z))) mitBetrag = mitBetrag.filter(z => !nebenposten(z));
   const ende = mitBetrag.filter(z => z.rolle === 'endbetrag');
   /* ohne Endbetrag: eine laufende (monatliche …) Leistung geht einer einmaligen Nachzahlung vor */
   const laufend = mitBetrag.filter(z => z.periode && z.periode !== 'einmalig' && !/einmalig|nachzahlung/i.test(z.zellen.join(' ')));

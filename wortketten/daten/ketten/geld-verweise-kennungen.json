@@ -1349,7 +1349,7 @@
    "id": "GELD_PP",
    "art": "GELD",
    "stufe": 8,
-   "beschreibung": "Präposition + Geld-Kette: „mit einem Betrag von 50 €“, „zuzüglich Säumniszuschlägen in Höhe von 4 €“",
+   "beschreibung": "Präposition + Geld-Kette: „mit einem Betrag von 50 €“, „zuzüglich Säumniszuschlägen in Höhe von 4 €“ – „über“ nur mit Kopfnomen („Nachweis über die Gebühr von 255,00 EUR“); „über 500 €“ ohne Kopfnomen ist keine GELD_NP",
    "muster": [
     {
      "a": "PRAEP",
@@ -1357,8 +1357,7 @@
      "nicht": {
       "l": [
        "in höhe von",
-       "von",
-       "über"
+       "von"
       ]
      }
     },
@@ -1390,7 +1389,7 @@
    "id": "GELD_PP_SPIEGEL",
    "art": "PP",
    "stufe": 7,
-   "beschreibung": "Spiegel-Lesart von GELD_PP als Präpositionalgruppe (gleiche Spanne, niedrigere Stufe), damit Verben ihren Präpositionalplatz behalten",
+   "beschreibung": "Spiegel-Lesart von GELD_PP als Präpositionalgruppe (gleiche Spanne, niedrigere Stufe), damit Verben ihren Präpositionalplatz behalten – „über“ nur mit Kopfnomen („Nachweis über die Gebühr von 255,00 EUR“); „über 500 €“ ohne Kopfnomen ist keine GELD_NP",
    "muster": [
     {
      "a": "PRAEP",
@@ -1398,8 +1397,7 @@
      "nicht": {
       "l": [
        "in höhe von",
-       "von",
-       "über"
+       "von"
       ]
      }
     },

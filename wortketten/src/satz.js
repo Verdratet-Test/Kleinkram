@@ -118,6 +118,29 @@ function teilsaetze(stuecke) {
       a.els = a.els.concat(b.els); a.trenner = b.trenner; roh.splice(i + 1, 1);
     }
   }
+  /* Offene Satzklammer über eine Apposition hinweg: „kann … Widerspruch bei der BG HLT, Bezirksverwaltung Süd, schriftlich … erhoben werden“ –
+     vorne ein finites Modal-/Hilfsverb ohne Infinitiv dahinter, dazwischen Teile ohne Verb, hinten der Infinitiv/das Partizip am Ende */
+  const MODAL_HILF = ['können', 'müssen', 'dürfen', 'sollen', 'werden', 'wollen', 'sein', 'haben'];
+  const infinitEl = st => verbLesarten(st).some(l => l.art === 'ZUINF' || (l.l && ['inf', 'part2', 'zuinf'].includes(l.l.vf)));
+  const echtFinit = st => finLesarten(st).some(l => !l.l.geraten);
+  for (let i = 0; i < roh.length - 2; i++) {
+    const a = roh[i];
+    if (a.trenner !== ',') continue;
+    const fi = a.els.findIndex(st => finLesarten(st).some(l => MODAL_HILF.includes(String(l.l.lemma).toLowerCase())));
+    if (fi < 0 || hat(a.els[0], l => l.art === 'SUBJ') || a.els.slice(fi + 1).some(infinitEl)) continue;
+    let j = i + 1;
+    while (j < roh.length && roh[j - 1].trenner === ',' && !roh[j].els.some(st => echtFinit(st) || infinitEl(st)) && roh[j].els.length <= 4 && !hat(roh[j].els[0], l => l.art === 'SUBJ' || (l.art === 'PRON' && l.l && l.l.rel))) j++;
+    if (j === i + 1 || j >= roh.length || roh[j - 1].trenner !== ',') continue;
+    const b = roh[j];
+    if (!b.els.length || hat(b.els[0], l => l.art === 'SUBJ' || (l.art === 'PRON' && l.l && l.l.rel))) continue;
+    /* hinten: nur Infinitive/Partizipien und ggf. ein finites Hilfsverb ganz am Ende („erhoben werden“) */
+    const ende = b.els.length - 1;
+    const finIdx = b.els.map((st, k) => k).filter(k => echtFinit(b.els[k]) && !infinitEl(b.els[k]));
+    if (!b.els.some(infinitEl) || finIdx.some(k => k !== ende)) continue;
+    for (let k = i + 1; k <= j; k++) a.els = a.els.concat(roh[k].els);
+    a.trenner = b.trenner;
+    roh.splice(i + 1, j - i);
+  }
   /* „…, sondern …“ gehört zum vorigen Teil (Korrektur einer Satzgliedes, kein eigener Satz) */
   for (let i = roh.length - 1; i > 0; i--) {
     if (!roh[i].els[0] || wort(roh[i].els[0]) !== 'sondern') continue;
@@ -1080,8 +1103,10 @@ function vorbereiten(tokens, lex) {
   const dp = out.findIndex(t => t.t === ':');
   if (dp > 0 && dp <= 8 && out.length > dp + 3 && out[0].gross && out[dp + 1].art === 'WORT' && out[dp + 1].gross) {
     const kopf = out.slice(0, dp);
-    const verb = kopf.some((t, i) => t.art === 'WORT' && (i === 0 ? false : !t.gross) && (lex.lesarten(t.t) || []).some(l => l.art === 'V' && l.l && ['fin', 'zuinf'].includes(l.l.vf) || l.art === 'ZUINF'));
-    const erstVerb = (lex.lesarten(kopf[0].t) || []).some(l => l.art === 'ZUINF' || (l.art === 'V' && l.l && l.l.vf === 'zuinf'));
+    /* Lexikon-Lesarten haben die Form { lemma, wa, vf, … } */
+    const istVerb = (w, vfs) => (lex.lesarten(w) || []).some(l => l.wa === 'V' && vfs.includes(l.vf));
+    const verb = kopf.some((t, i) => t.art === 'WORT' && i > 0 && !t.gross && istVerb(t.t, ['fin', 'zuinf']));
+    const erstVerb = istVerb(kopf[0].t, ['zuinf']);
     if (!verb && !erstVerb && kopf.every(t => t.art === 'WORT' || /^[-–§.,\d]$/.test(t.t) || t.art === 'ZAHL')) {
       ueberschrift = kopf.map(t => t.t).join(' ');
       out = out.slice(dp + 1);
