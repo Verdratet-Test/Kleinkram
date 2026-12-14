@@ -1,0 +1,3893 @@
+{
+ "bereich": "Geld, Verweise, Kennzeichen, Briefteile",
+ "autor": "agent-geld",
+ "ketten": [
+  {
+   "id": "GELD_KOPF_GESAMT",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Gesamtbetrag mit Betrag: „Gesamtbetrag: 450,00 €“, „Gesamtforderung von 1.234,00 Euro“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme",
+     "name": "kopf"
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "gesamt",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Gesamtbetrag: 450,00 €",
+    "Gesamtforderung in Höhe von 1.234,00 Euro"
+   ],
+   "gegenbeispiele": [
+    "Gesamtbetrag",
+    "Antrag: 450,00 €"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_RATE",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Rate mit Betrag: „Raten in Höhe von 50 €“, „Teilzahlungen von monatlich 30 Euro“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "rate",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Raten in Höhe von 50 €",
+    "Teilzahlungen von monatlich 30 Euro",
+    "Rate 25,00 €"
+   ],
+   "gegenbeispiele": [
+    "Raten",
+    "Antrag von 50 €"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_GEBUEHR",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Gebühr mit Betrag: „Gebühr von 25 €“, „Verwaltungsgebühr in Höhe von 15,00 EUR“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "gebuehr",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Gebühr von 25 €",
+    "Verwaltungsgebühr in Höhe von 15,00 EUR",
+    "Mahngebühren über 5 Euro"
+   ],
+   "gegenbeispiele": [
+    "Gebühr von Ihnen"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_SAEUMNIS",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Säumniszuschlag oder Zinsen mit Betrag: „Säumniszuschläge in Höhe von 12,00 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "saeumnis",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Säumniszuschläge in Höhe von 12,00 €",
+    "Säumniszuschlag von 3,50 €",
+    "Verzugszinsen in Höhe von 8,12 €"
+   ],
+   "gegenbeispiele": [
+    "Säumniszuschläge"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_RUECKFORDERUNG",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "zu viel gezahltes Geld, das zurückgefordert wird: „Überzahlung in Höhe von 640,00 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "rueckforderung",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Überzahlung in Höhe von 640,00 €",
+    "Rückforderung über 312,00 €",
+    "Erstattungsforderung von 99 Euro"
+   ],
+   "gegenbeispiele": [
+    "Überzahlung im Mai"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_FORDERUNG",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "offene Forderung oder Schuld mit Betrag: „Forderung in Höhe von 300 €“, „Restschuld von 120,00 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "forderung",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Forderung in Höhe von 300 €",
+    "Restschuld von 120,00 €",
+    "Rückstand in Höhe von 75,00 Euro"
+   ],
+   "gegenbeispiele": [
+    "Forderung"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_ERSTATTUNG",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Geld, das der Leser zurückbekommt: „Erstattungsbetrag von 85,40 €“, „Guthaben in Höhe von 23 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "erstattung",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Erstattungsbetrag von 85,40 €",
+    "Guthaben in Höhe von 23 €"
+   ],
+   "gegenbeispiele": [
+    "Erstattung der Kosten"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_NACHZAHLUNG",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Nachzahlung mit Betrag: „Nachzahlung in Höhe von 410,00 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "nachzahlung(en)?|nachzahlungsbetrag(s|es)?|nachforderung(en)?|nachberechnung(en)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?|erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "nachzahlung",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Nachzahlung in Höhe von 410,00 €",
+    "Nachzahlung von 18 Euro"
+   ],
+   "gegenbeispiele": [
+    "Nachzahlung"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_BUSSGELD",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Bußgeld, Verwarnungsgeld oder Zwangsgeld mit Betrag: „Verwarnungsgeld von 35 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "bußgeld(s|es|er|ern)?|verwarnungsgeld(s|es|er)?|verwarngeld(s|es|er)?|zwangsgeld(s|es|er)?|ordnungsgeld(s|es|er)?|geldbuße(n)?|geldstrafe(n)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?|erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?|nachzahlung(en)?|nachzahlungsbetrag(s|es)?|nachforderung(en)?|nachberechnung(en)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "bussgeld",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Verwarnungsgeld von 35 €",
+    "Bußgeld in Höhe von 120,00 €",
+    "Zwangsgeld von 250 Euro"
+   ],
+   "gegenbeispiele": [
+    "Bußgeld"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_KOSTEN",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Kosten oder Miete mit Betrag: „Kosten in Höhe von 28,50 €“, „Heizkosten von monatlich 90 €“, „Kaltmiete von 380,00 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "\\p{L}*kosten|\\p{L}*miete(n)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?|erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?|nachzahlung(en)?|nachzahlungsbetrag(s|es)?|nachforderung(en)?|nachberechnung(en)?|bußgeld(s|es|er|ern)?|verwarnungsgeld(s|es|er)?|verwarngeld(s|es|er)?|zwangsgeld(s|es|er)?|ordnungsgeld(s|es|er)?|geldbuße(n)?|geldstrafe(n)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "kosten",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Kosten in Höhe von 28,50 €",
+    "Heizkosten von monatlich 90 €",
+    "Kaltmiete von 380,00 €"
+   ],
+   "gegenbeispiele": [
+    "Kosten"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_LEISTUNG",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Leistung oder Anspruch mit Betrag: „Leistungen in Höhe von 563,00 €“, „Kindergeld von 255 Euro“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "\\p{L}*leistung(en)?|\\p{L}*anspruch(s|es)?|\\p{L}*ansprüche(n)?|\\p{L}*bedarf(s|es)?|\\p{L}*bedarfe(n)?|bürgergeld(s|es)?|kindergeld(s|es)?|wohngeld(s|es)?|elterngeld(s|es)?|\\p{L}*zuschuss(es)?|\\p{L}*zuschüsse(n)?|\\p{L}*beihilfe(n)?|unterhaltsvorschuss(es)?|\\p{L}*rente(n)?|\\p{L}*zulage(n)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?|erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?|nachzahlung(en)?|nachzahlungsbetrag(s|es)?|nachforderung(en)?|nachberechnung(en)?|bußgeld(s|es|er|ern)?|verwarnungsgeld(s|es|er)?|verwarngeld(s|es|er)?|zwangsgeld(s|es|er)?|ordnungsgeld(s|es|er)?|geldbuße(n)?|geldstrafe(n)?|\\p{L}*kosten|\\p{L}*miete(n)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "leistung",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Leistungen in Höhe von 563,00 €",
+    "Kindergeld von 255 Euro",
+    "Mehrbedarf in Höhe von 64,00 €"
+   ],
+   "gegenbeispiele": [
+    "Leistungen"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_EINKOMMEN",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Einkommen oder Vermögen mit Betrag: „Einkommen in Höhe von 1.100,00 €“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "\\p{L}*einkommen(s)?|\\p{L}*einkünfte(n)?|\\p{L}*lohn(s|es)?|\\p{L}*gehalt(s|es)?|\\p{L}*verdienst(s|es)?|\\p{L}*vermögen(s)?|\\p{L}*freibetrag(s|es)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?|erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?|nachzahlung(en)?|nachzahlungsbetrag(s|es)?|nachforderung(en)?|nachberechnung(en)?|bußgeld(s|es|er|ern)?|verwarnungsgeld(s|es|er)?|verwarngeld(s|es|er)?|zwangsgeld(s|es|er)?|ordnungsgeld(s|es|er)?|geldbuße(n)?|geldstrafe(n)?|\\p{L}*kosten|\\p{L}*miete(n)?|\\p{L}*leistung(en)?|\\p{L}*anspruch(s|es)?|\\p{L}*ansprüche(n)?|\\p{L}*bedarf(s|es)?|\\p{L}*bedarfe(n)?|bürgergeld(s|es)?|kindergeld(s|es)?|wohngeld(s|es)?|elterngeld(s|es)?|\\p{L}*zuschuss(es)?|\\p{L}*zuschüsse(n)?|\\p{L}*beihilfe(n)?|unterhaltsvorschuss(es)?|\\p{L}*rente(n)?|\\p{L}*zulage(n)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "einkommen",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Einkommen in Höhe von 1.100,00 €",
+    "Freibetrag von 100 €"
+   ],
+   "gegenbeispiele": [
+    "Einkommen"
+   ]
+  },
+  {
+   "id": "GELD_KOPF_BETRAG",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "allgemeiner Geldbetrag mit Kopf Betrag/Summe/Zahlung: „Betrag in Höhe von 120,50 €“, „Summe von 80 Euro“ (ohne Begleiter; Begleiter und Adjektive ergänzt GELD_NP)",
+   "muster": [
+    {
+     "a": "N",
+     "re": "\\p{L}*betrag(s|es)?|\\p{L}*beträge(n)?|\\p{L}*summe(n)?|\\p{L}*zahlung(en)?|geld(betrag|beträge)?|\\p{L}*geld(s|es)?",
+     "name": "kopf",
+     "nicht": {
+      "re": "gesamt(betrag|betrags|betrages|beträge|beträgen|summe|summen|forderung|forderungen|kosten|schuld)|endbetrag(s|es)?|endsumme|(monats|teil|tilgungs|abschlags)?rate(n)?|raten(zahlung|zahlungen)|teilzahlung(en)?|abschlag(s)?zahlung(en)?|abschlag(s|es)?|abschläge(n)?|\\p{L}*gebühr(en)?|auslagen|\\p{L}*entgelt(s|es|e|en)?|säumniszuschl(a|ä)g(s|es|e|en)?|säumniszuschlagsbetrag(s|es)?|\\p{L}*zinsen|verzugszins(es)?|mahnkosten|(über|zuviel)zahlung(en)?|überzahlungsbetrag(s|es)?|\\p{L}*rückforderung(en)?|rückforderungsbetrag(s|es)?|rückforderungssumme|rückzahlung(en)?|rückzahlungsbetrag(s|es)?|erstattungsforderung(en)?|erstattungsanspruch(s|es)?|(haupt|rest|gesamt)?forderung(en)?|forderungsbetrag(s|es)?|(rest)?schuld(en)?|rückstand(s|es)?|rückstände(n)?|zahlungsrückstand(s|es)?|erstattung(en)?|erstattungsbetrag(s|es)?|erstattungsbeträge(n)?|guthaben(s)?|gutschrift(en)?|auszahlungsbetrag(s|es)?|auszahlung(en)?|nachzahlung(en)?|nachzahlungsbetrag(s|es)?|nachforderung(en)?|nachberechnung(en)?|bußgeld(s|es|er|ern)?|verwarnungsgeld(s|es|er)?|verwarngeld(s|es|er)?|zwangsgeld(s|es|er)?|ordnungsgeld(s|es|er)?|geldbuße(n)?|geldstrafe(n)?|\\p{L}*kosten|\\p{L}*miete(n)?|\\p{L}*leistung(en)?|\\p{L}*anspruch(s|es)?|\\p{L}*ansprüche(n)?|\\p{L}*bedarf(s|es)?|\\p{L}*bedarfe(n)?|bürgergeld(s|es)?|kindergeld(s|es)?|wohngeld(s|es)?|elterngeld(s|es)?|\\p{L}*zuschuss(es)?|\\p{L}*zuschüsse(n)?|\\p{L}*beihilfe(n)?|unterhaltsvorschuss(es)?|\\p{L}*rente(n)?|\\p{L}*zulage(n)?|\\p{L}*einkommen(s)?|\\p{L}*einkünfte(n)?|\\p{L}*lohn(s|es)?|\\p{L}*gehalt(s|es)?|\\p{L}*verdienst(s|es)?|\\p{L}*vermögen(s)?|\\p{L}*freibetrag(s|es)?"
+     }
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": "PRAEP",
+     "l": [
+      "in höhe von",
+      "von",
+      "über"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "cent": "$b.cent",
+     "art": "betrag",
+     "kopf": "$kopf.lemma"
+    }
+   },
+   "beispiele": [
+    "Betrag in Höhe von 120,50 €",
+    "Betrag von 80 Euro",
+    "Zahlung über 1.234,00 Euro",
+    "Betrag von insgesamt 99 €"
+   ],
+   "gegenbeispiele": [
+    "Betrag",
+    "Betrag in Höhe von"
+   ]
+  },
+  {
+   "id": "GELD_HOEHE",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Betrag ohne Kopfnomen: „in Höhe von 312,00 €“, „in Höhe von insgesamt 80 Euro“",
+   "muster": [
+    {
+     "k": "IN_HOEHE_VON"
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "cent": "$b.cent",
+     "art": "betrag"
+    }
+   },
+   "beispiele": [
+    "in Höhe von 312,00 €",
+    "in Höhe von insgesamt 80 Euro"
+   ],
+   "gegenbeispiele": [
+    "in Höhe von 5"
+   ]
+  },
+  {
+   "id": "GELD_PERIODE",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Betrag mit Zeitraum davor: „monatlich 50 €“, „jährlich 120,00 EUR“",
+   "muster": [
+    {
+     "w": [
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "täglich",
+      "vierteljährlich",
+      "halbjährlich",
+      "einmalig",
+      "einmal"
+     ],
+     "name": "z"
+    },
+    {
+     "w": [
+      "insgesamt",
+      "monatlich",
+      "jährlich",
+      "wöchentlich",
+      "jeweils",
+      "nunmehr",
+      "derzeit",
+      "zusammen",
+      "noch",
+      "rund",
+      "circa",
+      "ca.",
+      "zurzeit",
+      "mindestens",
+      "höchstens",
+      "bis",
+      "zu",
+      "maximal",
+      "nur",
+      "lediglich",
+      "also",
+      "damit",
+      "somit",
+      "aktuell",
+      "einmalig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "BETRAG",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "cent": "$b.cent",
+     "art": "betrag",
+     "periode": "$z.text"
+    }
+   },
+   "beispiele": [
+    "monatlich 50 €",
+    "jährlich 120,00 EUR",
+    "einmalig 30 Euro"
+   ],
+   "gegenbeispiele": [
+    "monatlich"
+   ]
+  },
+  {
+   "id": "GELD_PRO_ZEIT",
+   "art": "GELD",
+   "stufe": 6,
+   "beschreibung": "Betrag mit Zeitraum danach: „50 € monatlich“, „120 Euro pro Monat“, „10 € je Tag“",
+   "muster": [
+    {
+     "a": "BETRAG",
+     "name": "b"
+    },
+    {
+     "w": [
+      "pro",
+      "je",
+      "im",
+      "jeden",
+      "jährlich",
+      "monatlich",
+      "wöchentlich",
+      "täglich"
+     ],
+     "name": "p"
+    },
+    {
+     "w": [
+      "monat",
+      "jahr",
+      "woche",
+      "tag",
+      "kalendermonat",
+      "kalenderjahr",
+      "quartal",
+      "person",
+      "stunde",
+      "monats"
+     ],
+     "opt": true,
+     "name": "z"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "cent": "$b.cent",
+     "art": "betrag",
+     "periode": "$p.text",
+     "je": "$z.text"
+    }
+   },
+   "beispiele": [
+    "50 € monatlich",
+    "120 Euro pro Monat",
+    "10 € je Tag"
+   ],
+   "gegenbeispiele": [
+    "50 € für"
+   ]
+  },
+  {
+   "id": "GELD_NP",
+   "art": "GELD",
+   "stufe": 7,
+   "beschreibung": "Geld-Kette mit Begleiter und Adjektiven: „einen Betrag in Höhe von 120,50 €“, „monatliche Raten in Höhe von 50 €“ (Kongruenz über die Kopf-Kette)",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "opt": true,
+     "name": "det"
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true,
+     "name": "adj"
+    },
+    {
+     "k": [
+      "GELD_KOPF_GESAMT",
+      "GELD_KOPF_RATE",
+      "GELD_KOPF_GEBUEHR",
+      "GELD_KOPF_SAEUMNIS",
+      "GELD_KOPF_RUECKFORDERUNG",
+      "GELD_KOPF_FORDERUNG",
+      "GELD_KOPF_ERSTATTUNG",
+      "GELD_KOPF_NACHZAHLUNG",
+      "GELD_KOPF_BUSSGELD",
+      "GELD_KOPF_KOSTEN",
+      "GELD_KOPF_LEISTUNG",
+      "GELD_KOPF_EINKOMMEN",
+      "GELD_KOPF_BETRAG"
+     ],
+     "kng": "1",
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "g",
+    "kng": "@1",
+    "wert": {
+     "cent": "$g.cent",
+     "art": "$g.art",
+     "kopf": "$g.kopf",
+     "adj": "$adj.lemma",
+     "det": "$det.lemma"
+    }
+   },
+   "beispiele": [
+    "einen Betrag in Höhe von 120,50 €",
+    "den Betrag von 80 Euro",
+    "monatliche Raten in Höhe von 50 €",
+    "eine Gebühr von 25 €",
+    "die offene Forderung von 300 €"
+   ],
+   "gegenbeispiele": [
+    "den Gebühr von 25 €",
+    "einen Rate von 50 €"
+   ]
+  },
+  {
+   "id": "GELD_NP_SPIEGEL",
+   "art": "NP",
+   "stufe": 6,
+   "beschreibung": "Spiegel-Lesart der Geld-Kette als Nominalgruppe, damit „den Betrag von 80 Euro“ zugleich Objekt (thema) und Betrag ist; gleiche Spanne wie GELD_NP, niedrigere Stufe",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "opt": true,
+     "name": "det"
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "k": [
+      "GELD_KOPF_GESAMT",
+      "GELD_KOPF_RATE",
+      "GELD_KOPF_GEBUEHR",
+      "GELD_KOPF_SAEUMNIS",
+      "GELD_KOPF_RUECKFORDERUNG",
+      "GELD_KOPF_FORDERUNG",
+      "GELD_KOPF_ERSTATTUNG",
+      "GELD_KOPF_NACHZAHLUNG",
+      "GELD_KOPF_BUSSGELD",
+      "GELD_KOPF_KOSTEN",
+      "GELD_KOPF_LEISTUNG",
+      "GELD_KOPF_EINKOMMEN",
+      "GELD_KOPF_BETRAG"
+     ],
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "det": "$det.lemma",
+     "neg": "$det.l.neg",
+     "besitz": "$det.l.besitz",
+     "def": "$det.l.def"
+    }
+   },
+   "beispiele": [
+    "den Betrag von 80 Euro",
+    "Säumniszuschläge in Höhe von 12,00 €"
+   ],
+   "gegenbeispiele": [
+    "den Gebühr von 25 €"
+   ],
+   "hinweis": "Satzlogik: Lesart 0 ist GELD_NP (betrag), npLesart findet diese NP (thema/agens)."
+  },
+  {
+   "id": "GELD_PP",
+   "art": "GELD",
+   "stufe": 8,
+   "beschreibung": "Präposition + Geld-Kette: „mit einem Betrag von 50 €“, „zuzüglich Säumniszuschlägen in Höhe von 4 €“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "name": "p",
+     "nicht": {
+      "l": [
+       "in höhe von",
+       "von",
+       "über"
+      ]
+     }
+    },
+    {
+     "k": "GELD_NP",
+     "rektion": "p",
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "g",
+    "wert": {
+     "cent": "$g.cent",
+     "art": "$g.art",
+     "kopf": "$g.kopf",
+     "praep": "$p.lemma"
+    }
+   },
+   "beispiele": [
+    "mit einem Betrag von 50 €",
+    "zuzüglich Säumniszuschlägen in Höhe von 4 €",
+    "für die Gebühr von 25 €"
+   ],
+   "gegenbeispiele": [
+    "mit den Betrag von 50 €"
+   ]
+  },
+  {
+   "id": "GELD_PP_SPIEGEL",
+   "art": "PP",
+   "stufe": 7,
+   "beschreibung": "Spiegel-Lesart von GELD_PP als Präpositionalgruppe (gleiche Spanne, niedrigere Stufe), damit Verben ihren Präpositionalplatz behalten",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "name": "p",
+     "nicht": {
+      "l": [
+       "in höhe von",
+       "von",
+       "über"
+      ]
+     }
+    },
+    {
+     "k": "GELD_NP_SPIEGEL",
+     "rektion": "p",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "praep": "$p.lemma",
+     "bed": "$p.bed",
+     "det": "$kopf.det",
+     "besitz": "$kopf.besitz"
+    }
+   },
+   "beispiele": [
+    "mit einem Betrag von 50 €",
+    "für die Gebühr von 25 €"
+   ],
+   "gegenbeispiele": [
+    "mit den Betrag von 50 €"
+   ]
+  },
+  {
+   "id": "GELD_ZUSAMMEN",
+   "art": "GELD",
+   "stufe": 8,
+   "beschreibung": "zwei Geldangaben mit „zuzüglich/abzüglich/und“: „120,00 € zuzüglich 3,50 € Gebühren“ – Betrag der ersten Angabe, zweite als Zusatz",
+   "muster": [
+    {
+     "a": [
+      "BETRAG",
+      "GELD"
+     ],
+     "name": "a"
+    },
+    {
+     "w": [
+      "zuzüglich",
+      "zzgl.",
+      "abzüglich",
+      "plus",
+      "minus",
+      "sowie",
+      "zzgl"
+     ],
+     "name": "op"
+    },
+    {
+     "a": [
+      "BETRAG",
+      "GELD"
+     ],
+     "name": "b"
+    },
+    {
+     "a": "N",
+     "typ": "geld",
+     "opt": true,
+     "name": "k"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "cent": "$a.cent",
+     "art": "betrag",
+     "zusatz_cent": "$b.cent",
+     "verknuepfung": "$op.text",
+     "zusatz_kopf": "$k.lemma"
+    }
+   },
+   "beispiele": [
+    "120,00 € zuzüglich 3,50 € Gebühren",
+    "80 Euro abzüglich 10 Euro"
+   ],
+   "gegenbeispiele": [
+    "120,00 € zuzüglich"
+   ]
+  },
+  {
+   "id": "GESETZ_SGB_ROH",
+   "art": "SGB_ROH",
+   "stufe": 5,
+   "beschreibung": "Sozialgesetzbuch mit römischer Buchnummer: „SGB II“, „SGB XII“",
+   "muster": [
+    {
+     "l": "sgb",
+     "a": "NAME"
+    },
+    {
+     "re": "I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII",
+     "gross": true,
+     "name": "buch"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "buch": "$buch.text"
+    }
+   },
+   "beispiele": [
+    "SGB II",
+    "SGB XII",
+    "SGB I"
+   ],
+   "gegenbeispiele": [
+    "SGB XIV",
+    "SGB ii"
+   ]
+  },
+  {
+   "id": "GESETZ_SGB",
+   "art": "GESETZ",
+   "stufe": 5,
+   "beschreibung": "Gesetzesangabe „SGB II“ als Gesetz (kurz = Text)",
+   "muster": [
+    {
+     "a": "SGB_ROH",
+     "name": "s"
+    }
+   ],
+   "ergebnis": {
+    "typ": "recht",
+    "wert": {
+     "kurz": "$s.text"
+    }
+   },
+   "beispiele": [
+    "SGB II",
+    "SGB X"
+   ],
+   "gegenbeispiele": [
+    "SGB"
+   ]
+  },
+  {
+   "id": "GESETZ_NAME",
+   "art": "GESETZ",
+   "stufe": 5,
+   "beschreibung": "Gesetzesabkürzung aus dem Lexikon (NAME mit typ recht): „BGB“, „AO“, „VwVfG“, „SGB“",
+   "muster": [
+    {
+     "a": "NAME",
+     "typ": "recht",
+     "name": "n"
+    }
+   ],
+   "ergebnis": {
+    "typ": "recht",
+    "wert": {
+     "kurz": "$n.text"
+    }
+   },
+   "beispiele": [
+    "BGB",
+    "VwVfG",
+    "AO"
+   ],
+   "gegenbeispiele": [
+    "Jobcenter"
+   ]
+  },
+  {
+   "id": "GESETZ_BUCH",
+   "art": "GESETZ",
+   "stufe": 5,
+   "beschreibung": "ausgeschriebenes Sozialgesetzbuch mit Kurzform in Klammern: „Zweites Buch Sozialgesetzbuch (SGB II)“, „des Ersten Buches Sozialgesetzbuch (SGB I)“",
+   "muster": [
+    {
+     "w": [
+      "des",
+      "dem",
+      "das"
+     ],
+     "opt": true
+    },
+    {
+     "re": "(erste|zweite|dritte|vierte|fünfte|sechste|siebte|siebente|achte|neunte|zehnte|elfte|zwölfte)[nrs]?",
+     "name": "o"
+    },
+    {
+     "w": [
+      "buch",
+      "buches",
+      "buchs"
+     ]
+    },
+    {
+     "w": [
+      "sozialgesetzbuch",
+      "sozialgesetzbuches",
+      "sozialgesetzbuchs"
+     ]
+    },
+    {
+     "w": "("
+    },
+    {
+     "a": "SGB_ROH",
+     "name": "s"
+    },
+    {
+     "w": ")"
+    }
+   ],
+   "ergebnis": {
+    "typ": "recht",
+    "wert": {
+     "kurz": "$s.text",
+     "lang": "$o.text"
+    }
+   },
+   "beispiele": [
+    "Zweites Buch Sozialgesetzbuch (SGB II)",
+    "des Ersten Buches Sozialgesetzbuch (SGB I)"
+   ],
+   "gegenbeispiele": [
+    "Zweites Buch Sozialgesetzbuch"
+   ]
+  },
+  {
+   "id": "GESETZ_BUCH_NACH",
+   "art": "GESETZ",
+   "stufe": 5,
+   "beschreibung": "Sozialgesetzbuch mit nachgestellter Buchangabe: „Sozialgesetzbuch Zweites Buch (SGB II)“, „Sozialgesetzbuch (SGB) Zehntes Buch“",
+   "muster": [
+    {
+     "w": [
+      "sozialgesetzbuch",
+      "sozialgesetzbuches",
+      "sozialgesetzbuchs"
+     ]
+    },
+    {
+     "w": "(",
+     "opt": true
+    },
+    {
+     "w": "sgb",
+     "opt": true
+    },
+    {
+     "w": ")",
+     "opt": true
+    },
+    {
+     "w": [
+      "-",
+      "–"
+     ],
+     "opt": true
+    },
+    {
+     "re": "(erste|zweite|dritte|vierte|fünfte|sechste|siebte|siebente|achte|neunte|zehnte|elfte|zwölfte)[nrs]?",
+     "name": "o"
+    },
+    {
+     "w": [
+      "buch",
+      "buches",
+      "buchs"
+     ]
+    },
+    {
+     "w": [
+      "-",
+      "–"
+     ],
+     "opt": true
+    },
+    {
+     "w": "(",
+     "opt": true
+    },
+    {
+     "a": "SGB_ROH",
+     "name": "s",
+     "opt": true
+    },
+    {
+     "w": ")",
+     "opt": true
+    }
+   ],
+   "ergebnis": {
+    "typ": "recht",
+    "wert": {
+     "kurz": "$s.text",
+     "lang": "$o.text"
+    }
+   },
+   "beispiele": [
+    "Sozialgesetzbuch Zweites Buch (SGB II)",
+    "Sozialgesetzbuch (SGB) Zehntes Buch"
+   ],
+   "gegenbeispiele": [
+    "Sozialgesetzbuch"
+   ]
+  },
+  {
+   "id": "VW_ABSATZ",
+   "art": "VW_TEIL",
+   "stufe": 5,
+   "beschreibung": "Absatzangabe in einem Verweis: „Abs. 1“, „Absatz 2“",
+   "muster": [
+    {
+     "w": [
+      "absatz",
+      "abs.",
+      "abs"
+     ]
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "n"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "absatz": "$n.text"
+    }
+   },
+   "beispiele": [
+    "Abs. 1",
+    "Absatz 3a"
+   ],
+   "gegenbeispiele": [
+    "Abs."
+   ]
+  },
+  {
+   "id": "VW_SATZ",
+   "art": "VW_TEIL",
+   "stufe": 5,
+   "beschreibung": "Satzangabe in einem Verweis: „Satz 1“, „S. 2“",
+   "muster": [
+    {
+     "w": [
+      "satz",
+      "s."
+     ]
+    },
+    {
+     "a": "ZAHL",
+     "name": "n"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "satz": "$n.text"
+    }
+   },
+   "beispiele": [
+    "Satz 1",
+    "S. 2"
+   ],
+   "gegenbeispiele": [
+    "Satz"
+   ]
+  },
+  {
+   "id": "VW_NUMMER",
+   "art": "VW_TEIL",
+   "stufe": 5,
+   "beschreibung": "Nummernangabe in einem Verweis: „Nr. 3“, „Nummer 2“",
+   "muster": [
+    {
+     "w": [
+      "nummer",
+      "nr.",
+      "nr"
+     ]
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "n"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "nummer": "$n.text"
+    }
+   },
+   "beispiele": [
+    "Nr. 3",
+    "Nummer 2"
+   ],
+   "gegenbeispiele": [
+    "Nummer"
+   ]
+  },
+  {
+   "id": "VERWEIS_PARAGRAPH",
+   "art": "VERWEIS",
+   "stufe": 6,
+   "beschreibung": "Paragraphenverweis mit Gesetz: „§ 60 Abs. 1 SGB I“, „§§ 60 ff. SGB I“, „gemäß § 31 Abs. 2 Satz 1 Nr. 3 SGB II“, „nach § 50 SGB X“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "l": [
+      "gemäß",
+      "nach",
+      "laut",
+      "aufgrund",
+      "entsprechend",
+      "auf grund",
+      "aufgrund",
+      "gem."
+     ],
+     "opt": true,
+     "name": "p"
+    },
+    {
+     "a": "PARAGRAPH",
+     "re": "§§?"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "par"
+    },
+    {
+     "w": [
+      "ff.",
+      "f.",
+      "folgende",
+      "ff"
+     ],
+     "opt": true,
+     "name": "ff"
+    },
+    {
+     "k": "VW_ABSATZ",
+     "opt": true,
+     "name": "abs"
+    },
+    {
+     "k": "VW_SATZ",
+     "opt": true,
+     "name": "satz"
+    },
+    {
+     "k": "VW_NUMMER",
+     "opt": true,
+     "name": "nr"
+    },
+    {
+     "w": [
+      "des",
+      "der",
+      "im",
+      "in"
+     ],
+     "opt": true
+    },
+    {
+     "a": "GESETZ",
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$g.kurz",
+     "paragraph": "$par.text",
+     "folgende": "$ff.text",
+     "absatz": "$abs.absatz",
+     "satz": "$satz.satz",
+     "nummer": "$nr.nummer",
+     "praep": "$p.lemma"
+    }
+   },
+   "beispiele": [
+    "§ 60 Abs. 1 SGB I",
+    "§ 66 SGB I",
+    "gemäß § 31 Abs. 2 Satz 1 Nr. 3 SGB II",
+    "nach § 50 SGB X",
+    "§ 24 VwVfG",
+    "§ 7a SGB II",
+    "§ 60 des Ersten Buches Sozialgesetzbuch (SGB I)",
+    "§§ 60 ff. SGB I"
+   ],
+   "gegenbeispiele": [
+    "§ 60 Abs.",
+    "§ SGB I"
+   ]
+  },
+  {
+   "id": "VERWEIS_PARAGRAPH_OHNE",
+   "art": "VERWEIS",
+   "stufe": 6,
+   "beschreibung": "Paragraphenverweis ohne Gesetzesangabe: „§ 60 Abs. 1“, „nach § 24“ (Gesetz ergibt sich aus dem Zusammenhang)",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "l": [
+      "gemäß",
+      "nach",
+      "laut",
+      "aufgrund",
+      "entsprechend",
+      "auf grund",
+      "aufgrund",
+      "gem."
+     ],
+     "opt": true,
+     "name": "p"
+    },
+    {
+     "a": "PARAGRAPH",
+     "re": "§§?"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "par"
+    },
+    {
+     "w": [
+      "ff.",
+      "f.",
+      "folgende",
+      "ff"
+     ],
+     "opt": true,
+     "name": "ff"
+    },
+    {
+     "k": "VW_ABSATZ",
+     "opt": true,
+     "name": "abs"
+    },
+    {
+     "k": "VW_SATZ",
+     "opt": true,
+     "name": "satz"
+    },
+    {
+     "k": "VW_NUMMER",
+     "opt": true,
+     "name": "nr"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "paragraph": "$par.text",
+     "folgende": "$ff.text",
+     "absatz": "$abs.absatz",
+     "satz": "$satz.satz",
+     "nummer": "$nr.nummer",
+     "praep": "$p.lemma"
+    }
+   },
+   "beispiele": [
+    "§ 60 Abs. 1",
+    "nach § 24",
+    "§ 31 Abs. 2 Satz 1"
+   ],
+   "gegenbeispiele": [
+    "§§ 60 bis 62"
+   ]
+  },
+  {
+   "id": "VERWEIS_BEREICH",
+   "art": "VERWEIS",
+   "stufe": 6,
+   "beschreibung": "mehrere Paragraphen: „§§ 60 bis 62 SGB I“, „§§ 60 - 67 SGB I“, „§§ 45, 48 und 50 SGB X“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "l": [
+      "gemäß",
+      "nach",
+      "laut",
+      "aufgrund",
+      "entsprechend",
+      "auf grund",
+      "aufgrund",
+      "gem."
+     ],
+     "opt": true,
+     "name": "p"
+    },
+    {
+     "a": "PARAGRAPH",
+     "re": "§§"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "von"
+    },
+    {
+     "w": [
+      "bis",
+      "-",
+      "–",
+      ",",
+      "und",
+      "sowie",
+      "oder"
+     ],
+     "name": "op"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "bis"
+    },
+    {
+     "w": [
+      ",",
+      "und",
+      "sowie",
+      "oder"
+     ],
+     "opt": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "opt": true,
+     "name": "dritt"
+    },
+    {
+     "w": [
+      "des",
+      "der",
+      "im"
+     ],
+     "opt": true
+    },
+    {
+     "a": "GESETZ",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$g.kurz",
+     "paragraph": "$von.text",
+     "paragraph_bis": "$bis.text",
+     "paragraph_weitere": "$dritt.text",
+     "verbindung": "$op.text",
+     "praep": "$p.lemma"
+    }
+   },
+   "beispiele": [
+    "§§ 60 bis 62 SGB I",
+    "§§ 60 - 67 SGB I",
+    "§§ 45, 48 und 50 SGB X",
+    "§§ 44 und 45 SGB X"
+   ],
+   "gegenbeispiele": [
+    "§§ 60",
+    "§§ 60 bis"
+   ]
+  },
+  {
+   "id": "VERWEIS_ARTIKEL",
+   "art": "VERWEIS",
+   "stufe": 6,
+   "beschreibung": "Artikelverweis: „Art. 3 GG“, „Artikel 6 Abs. 1 GG“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "l": [
+      "gemäß",
+      "nach",
+      "laut",
+      "aufgrund",
+      "entsprechend",
+      "auf grund",
+      "aufgrund",
+      "gem."
+     ],
+     "opt": true,
+     "name": "p"
+    },
+    {
+     "w": [
+      "artikel",
+      "art.",
+      "art"
+     ]
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "re": "\\d+[a-z]?",
+     "name": "par"
+    },
+    {
+     "k": "VW_ABSATZ",
+     "opt": true,
+     "name": "abs"
+    },
+    {
+     "k": "VW_SATZ",
+     "opt": true,
+     "name": "satz"
+    },
+    {
+     "k": "VW_NUMMER",
+     "opt": true,
+     "name": "nr"
+    },
+    {
+     "a": "GESETZ",
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$g.kurz",
+     "artikel": "$par.text",
+     "folgende": "$ff.text",
+     "absatz": "$abs.absatz",
+     "satz": "$satz.satz",
+     "nummer": "$nr.nummer",
+     "praep": "$p.lemma"
+    }
+   },
+   "beispiele": [
+    "Art. 3 GG",
+    "Artikel 6 Abs. 1 GG",
+    "gemäß Art. 19 Abs. 4 GG"
+   ],
+   "gegenbeispiele": [
+    "Art. 3"
+   ]
+  },
+  {
+   "id": "VERWEIS_GESETZ",
+   "art": "VERWEIS",
+   "stufe": 6,
+   "beschreibung": "Verweis nur auf ein Gesetz: „nach dem SGB II“, „gemäß dem BGB“, „im Sinne des SGB XII“",
+   "muster": [
+    {
+     "w": [
+      "nach",
+      "gemäß",
+      "gem.",
+      "laut",
+      "entsprechend",
+      "aufgrund"
+     ],
+     "name": "p"
+    },
+    {
+     "w": [
+      "dem",
+      "des",
+      "der"
+     ],
+     "opt": true
+    },
+    {
+     "a": "GESETZ",
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$g.kurz",
+     "praep": "$p.text"
+    }
+   },
+   "beispiele": [
+    "nach dem SGB II",
+    "gemäß dem BGB",
+    "nach der AO"
+   ],
+   "gegenbeispiele": [
+    "nach dem Antrag"
+   ]
+  },
+  {
+   "id": "VERWEIS_IM_SINNE",
+   "art": "VERWEIS",
+   "stufe": 7,
+   "beschreibung": "„im Sinne des/von …“ vor einem Verweis oder Gesetz: „im Sinne des § 7 SGB II“, „i. S. d. § 9 SGB II“",
+   "muster": [
+    {
+     "w": "im"
+    },
+    {
+     "w": "sinne"
+    },
+    {
+     "w": [
+      "des",
+      "der",
+      "von"
+     ],
+     "opt": true
+    },
+    {
+     "a": [
+      "VERWEIS",
+      "GESETZ"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$v.gesetz",
+     "kurz": "$v.kurz",
+     "paragraph": "$v.paragraph",
+     "absatz": "$v.absatz",
+     "satz": "$v.satz",
+     "nummer": "$v.nummer",
+     "praep": "im Sinne"
+    }
+   },
+   "beispiele": [
+    "im Sinne des § 7 SGB II",
+    "im Sinne des SGB XII"
+   ],
+   "gegenbeispiele": [
+    "im Sinne des Antrags"
+   ]
+  },
+  {
+   "id": "VW_IVM",
+   "art": "VW_IVM",
+   "stufe": 5,
+   "beschreibung": "ausgeschriebenes „in Verbindung mit“ zwischen zwei Verweisen (die Abkürzung „i. V. m.“ erkennt VERWEIS_IVM direkt)",
+   "muster": [
+    {
+     "w": "in"
+    },
+    {
+     "w": "verbindung"
+    },
+    {
+     "w": "mit"
+    }
+   ],
+   "ergebnis": {
+    "lemma": "in Verbindung mit"
+   },
+   "beispiele": [
+    "in Verbindung mit",
+    "In Verbindung mit"
+   ]
+  },
+  {
+   "id": "VERWEIS_IVM",
+   "art": "VERWEIS",
+   "stufe": 7,
+   "beschreibung": "zwei Verweise mit „i. V. m.“ (in Verbindung mit); der erste hat ein eigenes Gesetz: „§ 31 SGB II i. V. m. § 66 SGB I“",
+   "muster": [
+    {
+     "k": [
+      "VERWEIS_PARAGRAPH",
+      "VERWEIS_BEREICH",
+      "VERWEIS_ARTIKEL"
+     ],
+     "name": "a"
+    },
+    {
+     "a": [
+      "ABK",
+      "UNBEKANNT",
+      "VW_IVM"
+     ],
+     "re": "i\\. ?v\\. ?m\\.|in verbindung mit",
+     "name": "ivm"
+    },
+    {
+     "k": [
+      "VERWEIS_PARAGRAPH",
+      "VERWEIS_PARAGRAPH_OHNE",
+      "VERWEIS_BEREICH",
+      "VERWEIS_ARTIKEL"
+     ],
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$a.gesetz",
+     "paragraph": "$a.paragraph",
+     "absatz": "$a.absatz",
+     "satz": "$a.satz",
+     "nummer": "$a.nummer",
+     "artikel": "$a.artikel",
+     "praep": "$a.praep",
+     "in_verbindung_mit": "$b"
+    }
+   },
+   "beispiele": [
+    "§ 31 SGB II i. V. m. § 66 SGB I",
+    "gemäß § 60 Abs. 1 SGB I i.V.m. § 21 SGB X"
+   ],
+   "gegenbeispiele": [
+    "§ 31 SGB II i. V. m."
+   ]
+  },
+  {
+   "id": "VERWEIS_IVM_OHNE",
+   "art": "VERWEIS",
+   "stufe": 7,
+   "beschreibung": "zwei Verweise mit „i. V. m.“, das Gesetz steht nur am Ende und gilt für beide: „§ 60 i. V. m. § 66 SGB I“",
+   "muster": [
+    {
+     "k": "VERWEIS_PARAGRAPH_OHNE",
+     "name": "a"
+    },
+    {
+     "a": [
+      "ABK",
+      "UNBEKANNT",
+      "VW_IVM"
+     ],
+     "re": "i\\. ?v\\. ?m\\.|in verbindung mit",
+     "name": "ivm"
+    },
+    {
+     "k": [
+      "VERWEIS_PARAGRAPH",
+      "VERWEIS_BEREICH"
+     ],
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "gesetz": "$b.gesetz",
+     "paragraph": "$a.paragraph",
+     "absatz": "$a.absatz",
+     "satz": "$a.satz",
+     "nummer": "$a.nummer",
+     "praep": "$a.praep",
+     "in_verbindung_mit": "$b"
+    }
+   },
+   "beispiele": [
+    "§ 60 i. V. m. § 66 SGB I",
+    "nach § 7 Abs. 1 in Verbindung mit § 9 SGB II"
+   ],
+   "gegenbeispiele": [
+    "§ 60 i. V. m."
+   ]
+  },
+  {
+   "id": "KZ_NUMMERNFOLGE",
+   "art": "KZ_NUMMER",
+   "stufe": 5,
+   "beschreibung": "mehrteilige Nummer aus Zahlen mit Bindestrich, Punkt oder Schrägstrich: „123-45-678“, „1234.5678.9“ (rechtsrekursiv, das letzte Glied ist immer eine Zahl)",
+   "muster": [
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "name": "a"
+    },
+    {
+     "a": "SZ",
+     "re": "[-./]"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "b"
+    }
+   ],
+   "ergebnis": {},
+   "beispiele": [
+    "123-45-678",
+    "1234.5678.9",
+    "2027-00451"
+   ],
+   "gegenbeispiele": [
+    "123-"
+   ]
+  },
+  {
+   "id": "KZ_NUMMER_GRUPPEN",
+   "art": "KZ_NUMMER",
+   "stufe": 5,
+   "beschreibung": "Nummer aus Zifferngruppen mit Leerzeichen: „12 345 678 901“ (Steuer-ID), „65 170839 J 003“ (Versicherungsnummer), „12 AB 345/27“ (Aktenzeichen); Buchstabengruppen nur als unbekannte Wörter (NAME)",
+   "muster": [
+    {
+     "re": "[a-zäöü]{1,4}",
+     "a": "NAME",
+     "gross": true,
+     "opt": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG"
+     ],
+     "name": "a"
+    },
+    {
+     "re": "[a-zäöü]{1,4}",
+     "a": "NAME",
+     "gross": true,
+     "opt": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "b"
+    }
+   ],
+   "ergebnis": {},
+   "beispiele": [
+    "12 345 678 901",
+    "65 170839 J 003",
+    "12 AB 345/27",
+    "S 12 AS 345/27"
+   ],
+   "gegenbeispiele": [
+    "12 Monate"
+   ]
+  },
+  {
+   "id": "KZ_AKTENZEICHEN",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Aktenzeichen / Geschäftszeichen / „Unser Zeichen“ mit Nummer: „Aktenzeichen: 123-45-678“, „Az.: 12 AB 345/27“, „Geschäftszeichen 456.12“",
+   "muster": [
+    {
+     "w": [
+      "unser",
+      "unsere"
+     ],
+     "opt": true
+    },
+    {
+     "re": "aktenzeichen|az\\.?|geschäftszeichen|gz\\.?|gesch\\.-z\\.?|zeichen",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "aktenzeichen",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Aktenzeichen: 123-45-678",
+    "Az.: 12 AB 345/27",
+    "Geschäftszeichen 456-12",
+    "Aktenzeichen 4711",
+    "Unser Zeichen: 54-321"
+   ],
+   "gegenbeispiele": [
+    "Aktenzeichen: bitte"
+   ]
+  },
+  {
+   "id": "KZ_IHR_ZEICHEN",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Zeichen des Lesers im Briefkopf: „Ihr Zeichen: AB-12/27“, „Ihr Zeichen 4711“",
+   "muster": [
+    {
+     "w": [
+      "ihr",
+      "ihre"
+     ],
+     "gross": true
+    },
+    {
+     "w": [
+      "zeichen",
+      "aktenzeichen",
+      "nachricht"
+     ],
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "ihr_zeichen",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Ihr Zeichen: 12-27",
+    "Ihr Zeichen 4711"
+   ],
+   "gegenbeispiele": [
+    "Ihr Zeichen"
+   ]
+  },
+  {
+   "id": "KZ_KUNDENNUMMER",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Kundennummer: „Kundennummer 123456“, „Kunden-Nummer: 987D654321“",
+   "muster": [
+    {
+     "re": "kundennummer|kunden-nr|kunden-nummer|kd\\.-nr|kundennr",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "kundennummer",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Kundennummer 123456",
+    "Kunden-Nummer: 987D654321",
+    "Kundennummer: 123-456"
+   ],
+   "gegenbeispiele": [
+    "Kundennummer"
+   ]
+  },
+  {
+   "id": "KZ_BG_NUMMER",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Nummer der Bedarfsgemeinschaft: „BG-Nummer 12345BG0001234“, „Nummer der Bedarfsgemeinschaft: …“ (die Kennung muss „BG“ enthalten)",
+   "muster": [
+    {
+     "re": "bg-nummer|bg-nr|bedarfsgemeinschaftsnummer|nummer",
+     "name": "lab"
+    },
+    {
+     "w": "der",
+     "opt": true
+    },
+    {
+     "w": "bedarfsgemeinschaft",
+     "opt": true
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "re": ".*bg.*",
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "bg_nummer",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "BG-Nummer 12345BG0001234",
+    "BG-Nummer: 98765BG0000042",
+    "Nummer der Bedarfsgemeinschaft: 12345BG0001234"
+   ],
+   "gegenbeispiele": [
+    "BG-Nummer",
+    "Nummer 4711"
+   ]
+  },
+  {
+   "id": "KZ_STEUERNUMMER",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Steuernummer: „Steuernummer 12/345/67890“, „Steuer-Nummer: 123/456/78901“",
+   "muster": [
+    {
+     "re": "steuernummer|steuer-nr|st\\.-nr|stnr|steuer-nummer",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "steuernummer",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Steuernummer 12/345/67890",
+    "Steuer-Nummer: 123/456/78901"
+   ],
+   "gegenbeispiele": [
+    "Steuernummer"
+   ]
+  },
+  {
+   "id": "KZ_STEUER_ID",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "steuerliche Identifikationsnummer: „Steuer-ID 12 345 678 901“, „Identifikationsnummer: 12345678901“",
+   "muster": [
+    {
+     "re": "steuer-?id|steuer-id-nr|steueridentifikationsnummer|identifikationsnummer|idnr|steuer-identifikationsnummer",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "steuer_id",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Steuer-ID 12 345 678 901",
+    "Identifikationsnummer: 12345678901",
+    "Steueridentifikationsnummer 98 765 432 109"
+   ],
+   "gegenbeispiele": [
+    "Steuer-ID"
+   ]
+  },
+  {
+   "id": "KZ_KASSENZEICHEN",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Kassenzeichen (bei Zahlung angeben): „Kassenzeichen 1234.5678.9“, „Kassenzeichen: 512 000 123 4“",
+   "muster": [
+    {
+     "re": "kassenzeichen|kassen-zeichen|kz\\.?",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "kassenzeichen",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Kassenzeichen 1234.5678.9",
+    "Kassenzeichen: 512 000 123 4",
+    "Kassenzeichen 5.123.456.789"
+   ],
+   "gegenbeispiele": [
+    "Kassenzeichen"
+   ]
+  },
+  {
+   "id": "KZ_VERSICHERUNGSNUMMER",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Versicherungsnummer: „Versicherungsnummer 65 170839 J 003“, „Rentenversicherungsnummer: 65170839J003“",
+   "muster": [
+    {
+     "re": "(renten|sozial|kranken)?versicherungsnummer|vers\\.-nr|versicherungs-nr|vsnr|rvnr",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "versicherungsnummer",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Versicherungsnummer 65 170839 J 003",
+    "Rentenversicherungsnummer: 65170839J003"
+   ],
+   "gegenbeispiele": [
+    "Versicherungsnummer"
+   ]
+  },
+  {
+   "id": "KZ_RECHNUNGSNUMMER",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Rechnungs- oder Belegnummer: „Rechnungsnummer 2027-00451“",
+   "muster": [
+    {
+     "re": "rechnungsnummer|rechnungs-nr|re\\.-nr|rechnungs-nummer|belegnummer|beleg-nr",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "rechnungsnummer",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Rechnungsnummer 2027-00451",
+    "Belegnummer: 4711"
+   ],
+   "gegenbeispiele": [
+    "Rechnungsnummer"
+   ]
+  },
+  {
+   "id": "KZ_SONSTIGE_NUMMER",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "sonstige Nummer mit Bezeichnung: „Vertragsnummer 556677“, „Kindergeldnummer 123FK456789“, „Mandatsreferenz“ (art nummer, Bezeichnung in bezeichnung)",
+   "muster": [
+    {
+     "re": "(vertrags|mitglieds|vorgangs|antrags|referenz|personal|kindergeld|fall|akten|bescheid|buchungs|zahlungs|mandats|beitrags|betriebs|kontroll|bearbeitungs)(nummer|-nr|nr|-nummer|zeichen)",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "nummer",
+     "bezeichnung": "$lab.text",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Vertragsnummer 556677",
+    "Kindergeldnummer 123FK456789",
+    "Vorgangsnummer: 2027/0815"
+   ],
+   "gegenbeispiele": [
+    "Vertragsnummer"
+   ]
+  },
+  {
+   "id": "KZ_IBAN",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Kontonummer IBAN: „IBAN DE12 3456 7890 1234 5678 90“",
+   "muster": [
+    {
+     "re": "iban",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "IBAN",
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "iban",
+     "wert": "$v.iban"
+    }
+   },
+   "beispiele": [
+    "IBAN DE12 3456 7890 1234 5678 90",
+    "IBAN: DE89370400440532013000"
+   ],
+   "gegenbeispiele": [
+    "IBAN"
+   ]
+  },
+  {
+   "id": "KZ_IBAN_ALLEIN",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "IBAN ohne Bezeichnung: „DE12 3456 7890 1234 5678 90“",
+   "muster": [
+    {
+     "a": "IBAN",
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "art": "iban",
+     "wert": "$v.iban"
+    }
+   },
+   "beispiele": [
+    "DE12 3456 7890 1234 5678 90",
+    "DE89370400440532013000"
+   ],
+   "gegenbeispiele": [
+    "DE12"
+   ]
+  },
+  {
+   "id": "KZ_BIC",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Bankleitzahl international: „BIC: COBADEFFXXX“, „BIC MARKDEF1100“",
+   "muster": [
+    {
+     "re": "bic|swift|swift-code|bic-code",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "re": "[a-z]{6}[a-z0-9]{2}([a-z0-9]{3})?",
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "bic",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "BIC: COBADEFFXXX",
+    "BIC MARKDEF1100"
+   ],
+   "gegenbeispiele": [
+    "BIC: Bank"
+   ]
+  },
+  {
+   "id": "KZ_VERWENDUNGSZWECK",
+   "art": "KENNZEICHEN",
+   "stufe": 6,
+   "beschreibung": "Verwendungszweck mit Nummer: „Verwendungszweck: 1234.5678.9“, „Verwendungszweck 12345BG0001234“",
+   "muster": [
+    {
+     "re": "verwendungszweck|zahlungsgrund|zweck",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "lautet",
+      "ist",
+      "nr.",
+      "nummer",
+      "-"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "KENNUNG",
+      "KZ_NUMMER"
+     ],
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "verwendungszweck",
+     "wert": "$v.text"
+    }
+   },
+   "beispiele": [
+    "Verwendungszweck: 1234.5678.9",
+    "Verwendungszweck 12345BG0001234"
+   ],
+   "gegenbeispiele": [
+    "Verwendungszweck"
+   ]
+  },
+  {
+   "id": "KZ_VERWENDUNGSZWECK_KZ",
+   "art": "KENNZEICHEN",
+   "stufe": 7,
+   "beschreibung": "Verwendungszweck, der selbst ein Kennzeichen ist: „Verwendungszweck: Kassenzeichen 1234.5678.9“",
+   "muster": [
+    {
+     "re": "verwendungszweck|zahlungsgrund",
+     "name": "lab"
+    },
+    {
+     "w": [
+      ":",
+      "-"
+     ],
+     "opt": true
+    },
+    {
+     "a": "KENNZEICHEN",
+     "name": "v",
+     "nicht": {
+      "k": "KZ_IBAN_ALLEIN"
+     }
+    }
+   ],
+   "ergebnis": {
+    "kopf": "lab",
+    "wert": {
+     "art": "verwendungszweck",
+     "wert": "$v.text",
+     "enthaelt": "$v"
+    }
+   },
+   "beispiele": [
+    "Verwendungszweck: Kassenzeichen 1234.5678.9",
+    "Verwendungszweck: BG-Nummer 12345BG0001234"
+   ],
+   "gegenbeispiele": [
+    "Verwendungszweck: Miete"
+   ]
+  },
+  {
+   "id": "KZ_MIT_BEGLEITER",
+   "art": "KENNZEICHEN",
+   "stufe": 8,
+   "beschreibung": "Kennzeichen mit Begleiter: „das Kassenzeichen 1234.5678.9“, „Ihre Kundennummer 123456“, „unter dem Aktenzeichen 12-34“",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "name": "det"
+    },
+    {
+     "k": [
+      "KZ_AKTENZEICHEN",
+      "KZ_IHR_ZEICHEN",
+      "KZ_KUNDENNUMMER",
+      "KZ_BG_NUMMER",
+      "KZ_STEUERNUMMER",
+      "KZ_STEUER_ID",
+      "KZ_KASSENZEICHEN",
+      "KZ_VERSICHERUNGSNUMMER",
+      "KZ_RECHNUNGSNUMMER",
+      "KZ_SONSTIGE_NUMMER",
+      "KZ_IBAN",
+      "KZ_BIC",
+      "KZ_VERWENDUNGSZWECK"
+     ],
+     "kng": "1",
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "v",
+    "kng": "@1",
+    "wert": "$v"
+   },
+   "beispiele": [
+    "das Kassenzeichen 1234.5678.9",
+    "Ihre Kundennummer 123456",
+    "dem Aktenzeichen 12-34"
+   ],
+   "gegenbeispiele": [
+    "den Kundennummer 123456"
+   ]
+  },
+  {
+   "id": "KZ_MIT_BEGLEITER_SPIEGEL",
+   "art": "NP",
+   "stufe": 7,
+   "beschreibung": "Spiegel-Lesart von KZ_MIT_BEGLEITER als Nominalgruppe (gleiche Spanne, niedrigere Stufe), damit „Geben Sie das Kassenzeichen 1234 an“ ein Objekt behält",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "name": "det"
+    },
+    {
+     "k": [
+      "KZ_AKTENZEICHEN",
+      "KZ_IHR_ZEICHEN",
+      "KZ_KUNDENNUMMER",
+      "KZ_BG_NUMMER",
+      "KZ_STEUERNUMMER",
+      "KZ_STEUER_ID",
+      "KZ_KASSENZEICHEN",
+      "KZ_VERSICHERUNGSNUMMER",
+      "KZ_RECHNUNGSNUMMER",
+      "KZ_SONSTIGE_NUMMER",
+      "KZ_IBAN",
+      "KZ_BIC",
+      "KZ_VERWENDUNGSZWECK"
+     ],
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "det": "$det.lemma",
+     "besitz": "$det.l.besitz",
+     "def": "$det.l.def"
+    }
+   },
+   "beispiele": [
+    "das Kassenzeichen 1234.5678.9",
+    "Ihre Kundennummer 123456"
+   ],
+   "gegenbeispiele": [
+    "den Kundennummer 123456"
+   ]
+  },
+  {
+   "id": "BT_ANREDE_PERSON",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Anrede mit Namen: „Sehr geehrte Frau Yilmaz,“, „Sehr geehrter Herr Dr. Brandt,“",
+   "muster": [
+    {
+     "w": "sehr"
+    },
+    {
+     "w": [
+      "geehrte",
+      "geehrter"
+     ]
+    },
+    {
+     "w": [
+      "frau",
+      "herr",
+      "herrn"
+     ],
+     "name": "h"
+    },
+    {
+     "w": [
+      "dr.",
+      "doktor",
+      "prof.",
+      "professor"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "NAME",
+     "mehr": true,
+     "name": "n",
+     "nicht": {
+      "w": [
+       "dr.",
+       "doktor",
+       "prof.",
+       "professor"
+      ]
+     }
+    },
+    {
+     "w": ",",
+     "opt": true
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "anrede",
+     "anrede": "$h.text",
+     "name": "$n.text"
+    }
+   },
+   "beispiele": [
+    "Sehr geehrte Frau Yilmaz,",
+    "Sehr geehrter Herr Dr. Brandt",
+    "Sehr geehrter Herr Krüger-Lindner,"
+   ],
+   "gegenbeispiele": [
+    "sehr geehrte Unterlagen"
+   ]
+  },
+  {
+   "id": "BT_ANREDE_ALLGEMEIN",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "allgemeine Anrede: „Sehr geehrte Damen und Herren,“",
+   "muster": [
+    {
+     "w": "sehr"
+    },
+    {
+     "w": [
+      "geehrte",
+      "geehrter"
+     ]
+    },
+    {
+     "w": "damen"
+    },
+    {
+     "w": "und"
+    },
+    {
+     "w": "herren"
+    },
+    {
+     "w": ",",
+     "opt": true
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "anrede"
+    }
+   },
+   "beispiele": [
+    "Sehr geehrte Damen und Herren,",
+    "Sehr geehrte Damen und Herren"
+   ],
+   "gegenbeispiele": [
+    "Sehr geehrte Damen"
+   ]
+  },
+  {
+   "id": "BT_ANREDE_KURZ",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "kurze Anrede: „Guten Tag Frau Petrov,“, „Hallo Herr Weber,“",
+   "muster": [
+    {
+     "w": [
+      "guten",
+      "hallo",
+      "liebe",
+      "lieber"
+     ]
+    },
+    {
+     "w": "tag",
+     "opt": true
+    },
+    {
+     "w": [
+      "frau",
+      "herr"
+     ],
+     "name": "h"
+    },
+    {
+     "a": "NAME",
+     "mehr": true,
+     "name": "n"
+    },
+    {
+     "w": ",",
+     "opt": true
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "anrede",
+     "anrede": "$h.text",
+     "name": "$n.text"
+    }
+   },
+   "beispiele": [
+    "Guten Tag Frau Petrov,",
+    "Hallo Herr Weber,"
+   ],
+   "gegenbeispiele": [
+    "Guten Tag"
+   ]
+  },
+  {
+   "id": "BT_GRUSS",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Grußformel am Briefende: „Mit freundlichen Grüßen“, „Freundliche Grüße“, „Hochachtungsvoll“",
+   "muster": [
+    {
+     "w": "mit",
+     "opt": true
+    },
+    {
+     "w": [
+      "hochachtungsvoll",
+      "freundlichen",
+      "freundlichem",
+      "besten",
+      "herzlichen",
+      "freundliche",
+      "beste",
+      "herzliche",
+      "kollegialen",
+      "vielen"
+     ]
+    },
+    {
+     "w": [
+      "grüßen",
+      "gruß",
+      "grüße",
+      "gruss",
+      "grüssen"
+     ],
+     "opt": true
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "gruss"
+    }
+   },
+   "beispiele": [
+    "Mit freundlichen Grüßen",
+    "Freundliche Grüße",
+    "Mit freundlichem Gruß",
+    "Hochachtungsvoll"
+   ],
+   "gegenbeispiele": [
+    "Grüße"
+   ]
+  },
+  {
+   "id": "BT_UNTERSCHRIFT",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Zeichnung des Unterschreibenden: „Im Auftrag“, „In Vertretung Dr. Krause“ (nur groß geschrieben, damit „im Auftrag der Stadt“ eine PP bleibt)",
+   "muster": [
+    {
+     "w": [
+      "im",
+      "in"
+     ],
+     "gross": true
+    },
+    {
+     "w": [
+      "auftrag",
+      "vertretung"
+     ],
+     "name": "a"
+    },
+    {
+     "w": [
+      "dr.",
+      "doktor"
+     ],
+     "opt": true
+    },
+    {
+     "a": "NAME",
+     "opt": true,
+     "mehr": true,
+     "name": "n",
+     "nicht": {
+      "w": [
+       "dr.",
+       "doktor"
+      ]
+     }
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "unterschrift",
+     "name": "$n.text",
+     "zeichnung": "$a.text"
+    }
+   },
+   "beispiele": [
+    "Im Auftrag",
+    "In Vertretung Krause",
+    "Im Auftrag Schneider"
+   ],
+   "gegenbeispiele": [
+    "im Auftrag"
+   ]
+  },
+  {
+   "id": "BT_UNTERSCHRIFT_ABK",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "abgekürzte Zeichnung oder Namenszeile: „i. A. Schneider“, „i. V. Dr. Krause“, „gez. Hoffmann“",
+   "muster": [
+    {
+     "re": "i\\. ?a\\.|i\\. ?v\\.|gez\\.|gezeichnet",
+     "name": "a"
+    },
+    {
+     "w": [
+      "dr.",
+      "doktor"
+     ],
+     "opt": true
+    },
+    {
+     "a": "NAME",
+     "opt": true,
+     "mehr": true,
+     "name": "n",
+     "nicht": {
+      "w": [
+       "dr.",
+       "doktor"
+      ]
+     }
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "unterschrift",
+     "name": "$n.text",
+     "zeichnung": "$a.text"
+    }
+   },
+   "beispiele": [
+    "i. A. Schneider",
+    "i. V. Krause",
+    "i.A.",
+    "gez. Hoffmann"
+   ],
+   "gegenbeispiele": [
+    "i. V. m."
+   ]
+  },
+  {
+   "id": "BT_MASCHINELL",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Hinweis auf maschinelle Erstellung: „Dieses Schreiben wurde maschinell erstellt und ist ohne Unterschrift gültig.“",
+   "muster": [
+    {
+     "w": [
+      "dieses",
+      "dieser",
+      "das",
+      "der",
+      "die",
+      "diese"
+     ]
+    },
+    {
+     "w": [
+      "schreiben",
+      "brief",
+      "bescheid",
+      "mitteilung",
+      "erinnerung",
+      "mahnung",
+      "rechnung"
+     ]
+    },
+    {
+     "w": [
+      "wurde",
+      "ist",
+      "wird"
+     ]
+    },
+    {
+     "w": [
+      "maschinell",
+      "elektronisch",
+      "automatisch",
+      "automatisiert"
+     ]
+    },
+    {
+     "w": [
+      "erstellt",
+      "gefertigt",
+      "erzeugt",
+      "erstellt,"
+     ]
+    },
+    {
+     "w": [
+      ",",
+      "und"
+     ],
+     "opt": true
+    },
+    {
+     "w": [
+      "ist",
+      "wird",
+      "daher",
+      "deshalb"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "w": [
+      "ohne",
+      "auch",
+      "nicht",
+      "gültig"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "w": [
+      "unterschrift",
+      "unterschrieben",
+      "unterzeichnet",
+      "ohne"
+     ],
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "w": [
+      "gültig",
+      "wirksam",
+      "unterschrift"
+     ],
+     "opt": true,
+     "mehr": true
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "maschinell"
+    }
+   },
+   "beispiele": [
+    "Dieses Schreiben wurde maschinell erstellt und ist ohne Unterschrift gültig",
+    "Dieser Bescheid wurde elektronisch erstellt und ist daher nicht unterschrieben",
+    "Dieser Brief wurde maschinell erstellt"
+   ],
+   "gegenbeispiele": [
+    "Dieses Schreiben wurde erstellt"
+   ]
+  },
+  {
+   "id": "BT_MASCHINELL_KURZ",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "kurzer Hinweis: „Dieses Schreiben ist ohne Unterschrift gültig.“",
+   "muster": [
+    {
+     "w": [
+      "dieses",
+      "dieser",
+      "das",
+      "der"
+     ]
+    },
+    {
+     "w": [
+      "schreiben",
+      "brief",
+      "bescheid"
+     ]
+    },
+    {
+     "w": [
+      "ist",
+      "gilt"
+     ]
+    },
+    {
+     "w": [
+      "ohne",
+      "auch"
+     ]
+    },
+    {
+     "w": "ohne",
+     "opt": true
+    },
+    {
+     "w": [
+      "unterschrift",
+      "unterzeichnung"
+     ]
+    },
+    {
+     "w": [
+      "gültig",
+      "wirksam"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "maschinell"
+    }
+   },
+   "beispiele": [
+    "Dieses Schreiben ist ohne Unterschrift gültig",
+    "Der Bescheid ist auch ohne Unterschrift wirksam"
+   ],
+   "gegenbeispiele": [
+    "Dieses Schreiben ist gültig"
+   ]
+  },
+  {
+   "id": "BT_RECHTSBEHELF",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Überschrift der Rechtsbehelfsbelehrung: „Rechtsbehelfsbelehrung:“",
+   "muster": [
+    {
+     "re": "rechtsbehelfsbelehrung|rechtsmittelbelehrung|rechtsbehelfsbelehrungen",
+     "name": "k"
+    },
+    {
+     "w": ":",
+     "opt": true
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "rechtsbehelf"
+    }
+   },
+   "beispiele": [
+    "Rechtsbehelfsbelehrung:",
+    "Rechtsmittelbelehrung"
+   ],
+   "gegenbeispiele": [
+    "Rechtsbehelf"
+   ]
+  },
+  {
+   "id": "BT_ANLAGE",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Hinweis auf Anlagen: „Anlage(n)“, „Anlagen:“, „Anlage: 2“",
+   "muster": [
+    {
+     "w": [
+      "anlage",
+      "anlagen",
+      "anlage(n)",
+      "anl.",
+      "anl",
+      "beilage",
+      "beilagen"
+     ]
+    },
+    {
+     "w": "(",
+     "opt": true
+    },
+    {
+     "w": "n",
+     "opt": true
+    },
+    {
+     "w": ")",
+     "opt": true
+    },
+    {
+     "w": ":",
+     "opt": true
+    },
+    {
+     "a": [
+      "ZAHL",
+      "ZAHLWORT"
+     ],
+     "opt": true,
+     "name": "n"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "anlage"
+    }
+   },
+   "beispiele": [
+    "Anlage(n)",
+    "Anlagen:",
+    "Anlage: 2",
+    "Anlage"
+   ],
+   "gegenbeispiele": [
+    "Anlage zum Antrag"
+   ]
+  },
+  {
+   "id": "BT_BETREFF",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Betreffzeile: „Betreff:“, „Betr.:“",
+   "muster": [
+    {
+     "w": [
+      "betreff",
+      "betr",
+      "betr."
+     ]
+    },
+    {
+     "w": ".",
+     "opt": true
+    },
+    {
+     "w": ":"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "betreff"
+    }
+   },
+   "beispiele": [
+    "Betreff:",
+    "Betr.:"
+   ],
+   "gegenbeispiele": [
+    "Betreff"
+   ]
+  },
+  {
+   "id": "BT_SEITE",
+   "art": "BRIEFTEIL",
+   "stufe": 6,
+   "beschreibung": "Seitenzahl: „Seite 1 von 3“",
+   "muster": [
+    {
+     "w": [
+      "seite",
+      "s.",
+      "blatt"
+     ]
+    },
+    {
+     "a": "ZAHL",
+     "name": "a"
+    },
+    {
+     "w": [
+      "von",
+      "/"
+     ]
+    },
+    {
+     "a": "ZAHL",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "teil": "seite",
+     "seite": "$a.zahl",
+     "von": "$b.zahl"
+    }
+   },
+   "beispiele": [
+    "Seite 1 von 3",
+    "Seite 2 von 4"
+   ],
+   "gegenbeispiele": [
+    "Seite 1"
+   ]
+  }
+ ]
+}

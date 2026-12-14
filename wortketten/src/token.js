@@ -1,0 +1,188 @@
+'use strict';
+/* Text → Wörter (Token) → Abschnitte (Sätze, Zeilen, Aufzählungspunkte).
+   Zahlen, Daten, Beträge, Uhrzeiten, IBAN und Kennungen werden schon hier als eine Einheit erkannt,
+   damit „15.01.2027“ oder „1.234,56 €“ nicht in Einzelteile zerfällt. */
+
+const MONATE = {
+  januar: 1, jan: 1, jänner: 1, februar: 2, feb: 2, märz: 3, maerz: 3, mär: 3, april: 4, apr: 4, mai: 5,
+  juni: 6, jun: 6, juli: 7, jul: 7, august: 8, aug: 8, september: 9, sep: 9, sept: 9, oktober: 10, okt: 10,
+  november: 11, nov: 11, dezember: 12, dez: 12
+};
+const MONATSMUSTER = Object.keys(MONATE).sort((a, b) => b.length - a.length).join('|');
+
+/* Abkürzungen: Schreibweise → Langform. Ist die Langform ein einzelnes Wort, wird sie wie dieses Wort behandelt. */
+const ABK = {
+  'z. B.': 'zum Beispiel', 'u. a.': 'unter anderem', 'bzw.': 'beziehungsweise', 'ggf.': 'gegebenenfalls',
+  'gem.': 'gemäß', 'Abs.': 'Absatz', 'Nr.': 'Nummer', 'Az.': 'Aktenzeichen', 'Str.': 'Straße', 'd. h.': 'das heißt',
+  'i. V. m.': 'in Verbindung mit', 'ca.': 'circa', 'inkl.': 'inklusive', 'zzgl.': 'zuzüglich', 'Tel.': 'Telefon',
+  'Dr.': 'Doktor', 'u. U.': 'unter Umständen', 'evtl.': 'eventuell', 'usw.': 'und so weiter', 'etc.': 'et cetera',
+  'vgl.': 'vergleiche', 'Buchst.': 'Buchstabe', 'Ziff.': 'Ziffer', 'ff.': 'folgende', 'Kto.': 'Konto', 'geb.': 'geboren',
+  'i. d. R.': 'in der Regel', 'o. Ä.': 'oder Ähnliches', 'u. Ä.': 'und Ähnliches', 'sog.': 'sogenannt',
+  'bzgl.': 'bezüglich', 'max.': 'maximal', 'min.': 'minimal', 'mind.': 'mindestens', 'zzt.': 'zurzeit',
+  'Hr.': 'Herr', 'Fr.': 'Frau', 'lt.': 'laut', 'gez.': 'gezeichnet', 'i. A.': 'im Auftrag', 'i. V.': 'in Vertretung',
+  'Mio.': 'Millionen', 'Anl.': 'Anlage', 'insb.': 'insbesondere', 'Art.': 'Artikel', 'Hs.': 'Halbsatz',
+  'z. Hd.': 'zu Händen', 'S.': 'Satz', 'v.': 'vom', 'Std.': 'Stunden', 'Pers.': 'Person', 'Kfz.': 'Kraftfahrzeug',
+  'allg.': 'allgemein', 'zust.': 'zuständig', 'Tsd.': 'Tausend', 'lfd.': 'laufend', 'Ref.': 'Referat', 'St.': 'Sankt'
+};
+const ABK_LISTE = Object.keys(ABK).sort((a, b) => b.length - a.length);
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* „z. B.“ auch als „z.B.“: Leerzeichen innerhalb optional */
+const ABK_RE = new RegExp('(?:' + ABK_LISTE.map(a => esc(a).replace(/ /g, ' ?')).join('|') + ')(?![\\p{L}\\p{N}])', 'iuy');
+const ABK_NORM = Object.fromEntries(ABK_LISTE.map(a => [a.replace(/ /g, '').toLowerCase(), a]));
+
+const L = '\\p{L}';
+const REGELN = [
+  ['ABSATZ', /\n[ \t]*\n\s*/y],
+  ['UMBRUCH', /\n/y],
+  ['LEER', /[ \t\u00a0]+/y],
+  ['IBAN', /[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?(?![A-Za-z0-9])/y],
+  ['DATUM', /(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4}|\d{2})(?!\d)/y],
+  ['DATUM', new RegExp('(\\d{1,2})\\.\\s?(' + MONATSMUSTER + ')\\.?(?:\\s+(\\d{4}))?(?![\\p{L}])', 'iuy')],
+  ['DATUM', /(\d{1,2})\.(\d{1,2})\.(?!\d)/y],
+  ['UHRZEIT', /(\d{1,2})[:.](\d{2})\s?Uhr(?![\p{L}])/uy],
+  ['UHRZEIT', /(\d{1,2})\s?Uhr(?![\p{L}])/uy],
+  ['UHRZEIT', /(\d{1,2}):(\d{2})(?!\d)/y],
+  ['BETRAG', /(?:€|EUR(?![\p{L}])|Euro(?![\p{L}]))\s?(-?\d{1,3}(?:\.\d{3})+|-?\d+)(?:,(\d{1,2}|-{1,2}))?/uy],
+  ['BETRAG', /(-?\d{1,3}(?:\.\d{3})+|-?\d+)(?:,(\d{1,2}|-{1,2}))?\s?(?:€|EUR(?![\p{L}])|Euro(?![\p{L}]))/uy],
+  ['PROZENT', /(\d+(?:,\d+)?)\s?(?:%|Prozent(?![\p{L}]))/uy],
+  ['KENNUNG', /\d+(?:\/\d+)+(?:[-\/]\w+)*/y],
+  ['KENNUNG', new RegExp('\\d[\\d' + L + '\\/\\-]*' + L + '[\\d' + L + '\\/\\-]*', 'uy')],
+  ['KENNUNG', new RegExp('[' + L + ']+\\d[' + L + '\\d\\/\\-]*', 'uy')],
+  ['ZAHL', /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/y],
+  ['PARAGRAPH', /§§?/y],
+  ['ABK', ABK_RE],
+  ['WORT', new RegExp('[' + L + ']+-(?=\\s+(?:und|oder|bzw\\.|sowie)\\s)', 'uy')],
+  ['WORT', new RegExp('[' + L + '][' + L + '\\p{M}]*(?:[-\'’][' + L + '\\p{N}]+)*', 'uy')],
+  ['SZ', /[^\s]/y]
+];
+
+function zahlWert(s) { return parseFloat(String(s).replace(/\./g, '').replace(',', '.')); }
+
+function wertVon(art, m) {
+  switch (art) {
+    case 'DATUM': {
+      const t = +m[1];
+      const mo = /^\d+$/.test(m[2]) ? +m[2] : MONATE[m[2].toLowerCase()];
+      let j = m[3] ? +m[3] : null;
+      if (j !== null && j < 100) j += 2000;
+      if (!(t >= 1 && t <= 31 && mo >= 1 && mo <= 12)) return undefined;
+      return { t, m: mo, j };
+    }
+    case 'UHRZEIT': return { h: +m[1], min: m[2] ? +m[2] : 0 };
+    case 'BETRAG': {
+      const euro = zahlWert(m[1]);
+      const cent = m[2] && /^\d+$/.test(m[2]) ? +(m[2].length === 1 ? m[2] + '0' : m[2]) : 0;
+      return { cent: Math.round(Math.abs(euro) * 100 + cent) * (String(m[1]).startsWith('-') ? -1 : 1) };
+    }
+    case 'PROZENT': return { zahl: zahlWert(m[1]) };
+    case 'ZAHL': return { zahl: zahlWert(m[0]) };
+    case 'IBAN': return { iban: m[0].replace(/\s/g, '') };
+    default: return null;
+  }
+}
+
+/** Zerlegt Text in Token: {t, n, art, von, bis, gross, wert} */
+function zerlege(text) {
+  text = String(text).replace(/\r\n?/g, '\n').replace(/\u00ad/g, '').replace(/[\u2009\u202f]/g, ' ')
+    /* Silbentrennung am Zeilenende: „Mitwir-\nkung“ → „Mitwirkung“ */
+    .replace(/(\p{Ll})-[ \t]*\n[ \t]*(\p{Ll})/gu, '$1$2');
+  const tokens = [];
+  let pos = 0;
+  while (pos < text.length) {
+    let treffer = null;
+    for (const [art, re] of REGELN) {
+      re.lastIndex = pos;
+      const m = re.exec(text);
+      if (!m || m[0].length === 0) continue;
+      const wert = wertVon(art, m);
+      if (wert === undefined) continue;           // z. B. „45.13.“ ist kein Datum
+      treffer = { art, m, wert };
+      break;
+    }
+    const { art, m, wert } = treffer;
+    const t = m[0];
+    if (art !== 'LEER') {
+      const tok = { t: art === 'ABSATZ' || art === 'UMBRUCH' ? '\n' : t, n: t.toLowerCase(), art, von: pos, bis: pos + t.length };
+      if (wert) tok.wert = wert;
+      if (art === 'WORT' || art === 'ABK') tok.gross = /^\p{Lu}/u.test(t);
+      if (art === 'WORT' && t.endsWith('-')) tok.ergaenzung = true;     // „Kranken- und Pflegeversicherung“
+      if (art === 'ABK') {
+        const lang = ABK[ABK_NORM[t.replace(/ /g, '').toLowerCase()]] || t;
+        tok.lang = lang;
+        if (!/\s/.test(lang)) tok.n = lang.toLowerCase();               // „gem.“ verhält sich wie „gemäß“
+      }
+      tokens.push(tok);
+    }
+    pos += t.length;
+  }
+  /* Zeilenanfang markieren */
+  let anfang = true;
+  for (const tok of tokens) {
+    if (tok.art === 'UMBRUCH' || tok.art === 'ABSATZ') { anfang = true; continue; }
+    if (anfang) tok.zeilenanfang = true;
+    anfang = false;
+  }
+  return tokens;
+}
+
+const LISTENZEICHEN = new Set(['-', '•', '–', '*', '·', '▪', '◦']);
+const istWort = t => t.art === 'WORT';
+
+/** Token → Abschnitte. art: 'satz' (endet mit . ! ?), 'zeile' (Kopfzeile, Anschrift …), 'punkt' (Aufzählungspunkt) */
+function abschnitte(tokens) {
+  const segs = [];
+  let akt = [];
+  let zeile = [];                                  // Token der aktuellen Zeile (für die Zeilen-Regel)
+  const schliesse = (grund) => {
+    if (akt.length) segs.push({ tokens: akt, grund });
+    akt = [];
+  };
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i], vor = tokens[i - 1], nach = tokens[i + 1];
+    if (tok.art === 'ABSATZ') { schliesse('absatz'); zeile = []; continue; }
+    if (tok.art === 'UMBRUCH') {
+      /* Zeilenende = Abschnittsende, wenn die Zeile wie eine Kopfzeile aussieht oder die nächste Zeile ein Aufzählungspunkt ist */
+      const kleineWoerter = zeile.filter(t => istWort(t) && !t.gross).length;
+      const naechsteListe = nach && nach.art === 'SZ' && LISTENZEICHEN.has(nach.t)
+        || nach && nach.art === 'ZAHL' && tokens[i + 2] && tokens[i + 2].t === '.' && nach.t.length <= 2
+        || nach && /^[a-z]$/.test(nach.t) && tokens[i + 2] && tokens[i + 2].t === ')';
+      const laenge = zeile.length ? zeile[zeile.length - 1].bis - zeile[0].von : 0;
+      const letztes = zeile[zeile.length - 1];
+      const offen = letztes && (letztes.art === 'WORT' && !letztes.gross || letztes.t === ',');
+      if (naechsteListe || kleineWoerter === 0 || (laenge < 45 && !offen)) schliesse('zeile');
+      zeile = [];
+      continue;
+    }
+    /* Aufzählungszeichen am Zeilenanfang */
+    if (tok.zeilenanfang && tok.art === 'SZ' && LISTENZEICHEN.has(tok.t)) { schliesse('zeile'); akt.listenpunkt = true; zeile.push(tok); continue; }
+    if (tok.zeilenanfang && tok.art === 'ZAHL' && tok.t.length <= 2 && nach && nach.t === '.' && tokens[i + 2] && tokens[i + 2].von > nach.bis) {
+      schliesse('zeile'); akt.listenpunkt = true; i++; zeile.push(tok); continue;
+    }
+    akt.push(tok); zeile.push(tok);
+    if (tok.art === 'SZ' && /[.!?]/.test(tok.t)) {
+      /* Kein Satzende, wenn klein weitergeht */
+      if (nach && istWort(nach) && !nach.gross) continue;
+      schliesse('satz');
+    } else if (tok.art === 'SZ' && tok.t === ':' && nach && (nach.art === 'UMBRUCH' || nach.art === 'ABSATZ')) {
+      schliesse('doppelpunkt');
+    }
+  }
+  schliesse('ende');
+
+  /* Ergebnis anreichern: Text, Art, Bezug von Aufzählungspunkten auf den einleitenden Satz mit Doppelpunkt */
+  let einleitung = null;
+  return segs.map((s, i) => {
+    const toks = s.tokens;
+    const art = toks.listenpunkt ? 'punkt' : s.grund === 'satz' || s.grund === 'doppelpunkt' ? 'satz'
+      : toks.some(t => t.art === 'SZ' && /[.!?]/.test(t.t)) ? 'satz' : 'zeile';
+    const seg = { nr: i, tokens: toks, art, endet: s.grund === 'doppelpunkt' ? ':' : (toks[toks.length - 1].art === 'SZ' ? toks[toks.length - 1].t : '') };
+    if (art === 'punkt' && einleitung !== null) seg.punktZu = einleitung;
+    if (seg.endet === ':') einleitung = i; else if (art !== 'punkt') einleitung = null;
+    return seg;
+  });
+}
+
+const textVon = (tokens, von = 0, bis = tokens.length) =>
+  tokens.slice(von, bis).map((t, i, a) => (i > 0 && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('');
+
+module.exports = { zerlege, abschnitte, textVon, MONATE, ABK, zahlWert };

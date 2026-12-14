@@ -1,0 +1,129 @@
+'use strict';
+/* Brief-Zusammenfassung: aus den Bedeutungsrahmen aller Sätze wird abgeleitet,
+   was der Brief vom Leser will (Aufgaben, Fristen, Termin, Betrag, Zahlung, Antrag, Briefart).
+   Grundsätze:
+   – Nur Rahmen der obersten Ebene zählen als Auftrag. Was in einer Bedingung steht („Haben Sie bereits gezahlt, …“), ist kein Auftrag.
+   – Ein Zeitraum („vom … bis …“) ist keine Frist (steht in zeitangabe, nicht in frist).
+   – Fristen als Dauer („innerhalb eines Monats nach Bekanntgabe“) werden ab Briefdatum + 4 Tage (Zugang) gerechnet;
+     fällt das Ende auf ein Wochenende, gilt der folgende Montag. */
+
+const ZAHLEN = new Set(['zahlen', 'überweisen', 'begleichen', 'entrichten', 'erstatten', 'zurückzahlen', 'nachzahlen', 'einzahlen', 'ausgleichen', 'tilgen', 'leisten_zahlung', 'abbuchen']);
+const AN_LESER = new Set(['zahlen', 'überweisen', 'erstatten', 'auszahlen', 'nachzahlen', 'gutschreiben', 'bewilligen', 'gewähren']);
+const AUFTRAG = new Set(['pflicht', 'aufforderung']);
+const EINREICHEN = new Set(['einreichen', 'vorlegen', 'nachreichen', 'mitteilen', 'nachweisen', 'ausfüllen', 'unterschreiben', 'senden', 'beibringen', 'mitwirken']);
+
+const dText = d => `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()}`;
+function dParse(s) {
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(s || ''));
+  return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : null;
+}
+function plus(d, zahl, einheit) {
+  const r = new Date(d.getTime());
+  if (einheit === 'tag' || einheit === 'kalendertag') r.setUTCDate(r.getUTCDate() + zahl);
+  else if (einheit === 'werktag' || einheit === 'arbeitstag') { let n = zahl; while (n > 0) { r.setUTCDate(r.getUTCDate() + 1); if (r.getUTCDay() % 6) n--; } }
+  else if (einheit === 'woche') r.setUTCDate(r.getUTCDate() + 7 * zahl);
+  else if (einheit === 'monat') { const t = r.getUTCDate(); r.setUTCDate(1); r.setUTCMonth(r.getUTCMonth() + zahl); const max = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate(); r.setUTCDate(Math.min(t, max)); }
+  else if (einheit === 'jahr') r.setUTCFullYear(r.getUTCFullYear() + zahl);
+  else return null;
+  return r;
+}
+const werktag = d => { const r = new Date(d.getTime()); while (r.getUTCDay() === 0 || r.getUTCDay() === 6) r.setUTCDate(r.getUTCDate() + 1); return r; };
+
+/** Frist eines Rahmens als Datum „TT.MM.JJJJ“ (Dauer wird ab Briefdatum gerechnet) */
+function fristDatum(frist, briefdatum) {
+  if (!frist) return null;
+  if (frist.bis && /\d{4}$/.test(frist.bis)) return frist.bis;
+  if (frist.dauer && briefdatum) {
+    const start = dParse(briefdatum);
+    if (!start) return null;
+    const zugang = plus(start, 4, 'tag');
+    const ende = plus(zugang, Number(frist.dauer.zahl) || 1, frist.dauer.einheit);
+    return ende ? dText(werktag(ende)) : null;
+  }
+  return null;
+}
+
+const betragText = cent => {
+  const e = Math.floor(Math.abs(cent) / 100), c = Math.abs(cent) % 100;
+  return `${String(e).replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${String(c).padStart(2, '0')} EUR`;
+};
+
+function rolle(f, r) { const v = f.rollen && f.rollen[r]; return v ? (v.ref || v.kurz || v.lemma) : null; }
+const handlung = f => String(f.handlung || f.verb || '').toLowerCase();
+const verb = f => String(f.verb || '').toLowerCase();
+const istZahlen = f => ZAHLEN.has(handlung(f)) || ZAHLEN.has(verb(f));
+
+/** Briefdatum: Zeile „Ort, TT.MM.JJJJ“ oder „Datum: TT.MM.JJJJ“ oder eine Zeile nur mit einem Datum */
+function briefdatumAus(analyse, abschnitte) {
+  for (const a of abschnitte) {
+    if (a.art !== 'zeile' && a.art !== 'satz') continue;
+    const t = a.text.trim();
+    let m = /^[A-ZÄÖÜ][\wäöüß .\-/]*,\s*(?:den\s+)?(\d{1,2}\.\d{1,2}\.\d{4})$/.exec(t) || /^(?:Datum|Briefdatum)\s*:?\s*(\d{1,2}\.\d{1,2}\.\d{4})$/i.exec(t) || /^(\d{1,2}\.\d{1,2}\.\d{4})$/.exec(t);
+    if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
+  }
+  return null;
+}
+
+/** Zusammenfassung eines analysierten Briefs */
+function fasseZusammen(analyse, eng) {
+  const abschnitte = analyse.abschnitte;
+  const briefdatum = briefdatumAus(analyse, abschnitte);
+  const oben = [];
+  for (const a of abschnitte) for (const f of a.rahmen) { oben.push(f); for (const x of f.alternative || []) oben.push(x); }
+
+  const aufgaben = [], fristen = [], weitere = [], betraege = [];
+  let termin = null, zahlung = null, antrag = null;
+
+  for (const f of oben) {
+    const h = handlung(f);
+    const agens = rolle(f, 'agens');
+    const fd = fristDatum(f.frist, briefdatum);
+    const auftragAnLeser = AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht'));
+    if (auftragAnLeser) {
+      aufgaben.push({ handlung: h, modal: f.modal, frist: fd, text: f.text });
+      if (fd) fristen.push(fd);
+      if (istZahlen(f) && !f.negiert) zahlung = 'ja';
+      if (f.termin && f.termin.datum) termin = termin || f.termin;
+    } else if (f.modal === 'moeglichkeit' || f.modal === 'erlaubnis') {
+      if (fd) weitere.push(fd);
+    }
+    /* keine Zahlungspflicht: „müssen Sie nichts zahlen“, „bitte nicht erneut überweisen“ */
+    if (istZahlen(f) && (f.modal === 'keine_pflicht' || f.modal === 'verbot') && zahlung !== 'ja') zahlung = 'nein';
+    /* Geld fließt zum Leser */
+    if (AN_LESER.has(h) && agens !== 'leser' && (rolle(f, 'empfaenger') === 'leser') && f.modal !== 'pflicht' && zahlung !== 'ja') zahlung = 'nein';
+    /* Antrag */
+    if (h === 'bewilligen' && !f.negiert && !['unmoeglich', 'verbot'].includes(f.modal)) antrag = antrag || 'ja';
+    if (h === 'ablehnen' && !f.negiert && ['tatsache', 'ankuendigung'].includes(f.modal)) antrag = 'nein';
+    if (h === 'bewilligen' && (f.negiert || f.modal === 'unmoeglich')) antrag = 'nein';
+    if (!termin && f.termin && f.termin.datum && f.termin.uhrzeit && ['aufforderung', 'pflicht', 'ankuendigung'].includes(f.modal)) termin = f.termin;
+  }
+  /* Beträge: zuerst der einer Zahlungsaufgabe, dann alle anderen in Textreihenfolge */
+  const alle = [];
+  const sammle = f => { if (!f) return; if (f.betrag != null) alle.push({ cent: f.betrag, f }); for (const k of ['bedingung', 'bedingung_neg', 'folge_sonst', 'inhalt', 'grund', 'zweck']) sammle(f[k]); for (const x of f.alternative || []) sammle(x); };
+  for (const f of oben) sammle(f);
+  const zahlBetrag = alle.find(x => istZahlen(x.f) && AUFTRAG.has(x.f.modal));
+  if (zahlBetrag) betraege.push(betragText(zahlBetrag.cent));
+  for (const x of alle) { const t = betragText(x.cent); if (!betraege.includes(t)) betraege.push(t); }
+
+  /* Briefart aus den Aufgaben und Handlungen */
+  const hs = new Set(oben.map(handlung));
+  let briefart = 'information';
+  const hat = (...xs) => xs.some(x => hs.has(x));
+  if (zahlung === 'ja') briefart = hat('mahnen', 'vollstrecken') ? 'mahnung' : 'zahlungsaufforderung';
+  else if (termin && aufgaben.length) briefart = 'einladung';
+  else if (hat('äußern', 'anhören') && oben.some(f => handlung(f) === 'äußern' && f.modal === 'moeglichkeit')) briefart = 'anhoerung';
+  else if (aufgaben.some(a => EINREICHEN.has(a.handlung))) briefart = 'mitwirkung';
+  else if (antrag === 'nein') briefart = 'ablehnung';
+  else if (antrag === 'ja') briefart = 'bewilligung';
+  if (hat('aufheben_ungueltig') && hat('erstatten')) briefart = 'rueck';
+
+  return {
+    briefdatum, briefart,
+    frist: fristen.length ? fristen[0] : null, fristen: [...new Set(fristen)], weitere_fristen: [...new Set(weitere)],
+    termin: termin ? [termin.datum, termin.uhrzeit].filter(Boolean).join(' ') : null,
+    betrag: betraege.length ? betraege[0] : null, betraege,
+    zahlung, antrag, aufgaben
+  };
+}
+
+module.exports = { fasseZusammen, fristDatum, betragText, briefdatumAus };

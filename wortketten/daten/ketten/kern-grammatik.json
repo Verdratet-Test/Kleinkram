@@ -1,0 +1,842 @@
+{
+ "bereich": "Kern: Mehrwort-Funktionswörter, Nominalgruppen, Präpositionalgruppen",
+ "autor": "kern",
+ "ketten": [
+  {
+   "id": "ES_SEI_DENN",
+   "art": "SUBJ",
+   "stufe": 1,
+   "beschreibung": "„es sei denn“ = außer wenn (verneinte Bedingung)",
+   "muster": [
+    {
+     "w": "es"
+    },
+    {
+     "w": "sei"
+    },
+    {
+     "w": "denn"
+    }
+   ],
+   "ergebnis": {
+    "logik": "bedingung_neg"
+   },
+   "beispiele": [
+    "es sei denn"
+   ]
+  },
+  {
+   "id": "AUSSER_WENN",
+   "art": "SUBJ",
+   "stufe": 1,
+   "beschreibung": "„außer wenn“ = verneinte Bedingung",
+   "muster": [
+    {
+     "w": "außer"
+    },
+    {
+     "w": [
+      "wenn",
+      "falls"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "logik": "bedingung_neg"
+   },
+   "beispiele": [
+    "außer wenn"
+   ]
+  },
+  {
+   "id": "SO_DASS",
+   "art": "SUBJ",
+   "stufe": 1,
+   "beschreibung": "„so dass“ = mit der Folge",
+   "muster": [
+    {
+     "w": "so"
+    },
+    {
+     "w": "dass"
+    }
+   ],
+   "ergebnis": {
+    "logik": "folge"
+   },
+   "beispiele": [
+    "so dass"
+   ]
+  },
+  {
+   "id": "NOCH_NICHT",
+   "art": "NEG",
+   "stufe": 1,
+   "beschreibung": "„noch nicht“ = bis jetzt nicht, später vielleicht",
+   "muster": [
+    {
+     "w": "noch"
+    },
+    {
+     "w": "nicht"
+    }
+   ],
+   "ergebnis": {
+    "logik": "noch_nicht"
+   },
+   "beispiele": [
+    "noch nicht"
+   ]
+  },
+  {
+   "id": "NICHT_MEHR",
+   "art": "NEG",
+   "stufe": 1,
+   "beschreibung": "„nicht mehr“ = ab jetzt nicht",
+   "muster": [
+    {
+     "w": "nicht"
+    },
+    {
+     "w": "mehr"
+    }
+   ],
+   "ergebnis": {
+    "logik": "nicht_mehr"
+   },
+   "beispiele": [
+    "nicht mehr"
+   ]
+  },
+  {
+   "id": "NOCH_EINMAL",
+   "art": "ADV",
+   "stufe": 1,
+   "beschreibung": "„noch einmal“ = wiederholt",
+   "muster": [
+    {
+     "w": "noch"
+    },
+    {
+     "w": [
+      "einmal",
+      "mal"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "logik": "wiederholung"
+   },
+   "beispiele": [
+    "noch einmal"
+   ]
+  },
+  {
+   "id": "INNERHALB_VON",
+   "art": "PRAEP",
+   "stufe": 1,
+   "beschreibung": "„innerhalb von“ / „binnen“ leitet eine Frist ein",
+   "muster": [
+    {
+     "w": [
+      "innerhalb",
+      "binnen"
+     ]
+    },
+    {
+     "w": "von"
+    }
+   ],
+   "ergebnis": {
+    "kasus": "dat",
+    "bed": "frist",
+    "lemma": "innerhalb"
+   },
+   "beispiele": [
+    "innerhalb von"
+   ]
+  },
+  {
+   "id": "IN_HOEHE_VON",
+   "art": "PRAEP",
+   "stufe": 1,
+   "beschreibung": "„in Höhe von“ leitet einen Betrag ein",
+   "muster": [
+    {
+     "w": "in"
+    },
+    {
+     "w": "höhe"
+    },
+    {
+     "w": "von"
+    }
+   ],
+   "ergebnis": {
+    "kasus": "dat",
+    "bed": "betrag",
+    "lemma": "in Höhe von"
+   },
+   "beispiele": [
+    "in Höhe von"
+   ]
+  },
+  {
+   "id": "AUF_GRUND",
+   "art": "PRAEP",
+   "stufe": 1,
+   "beschreibung": "„auf Grund“ = wegen",
+   "muster": [
+    {
+     "w": "auf"
+    },
+    {
+     "w": "grund"
+    }
+   ],
+   "ergebnis": {
+    "kasus": "gen",
+    "bed": "grund",
+    "lemma": "aufgrund"
+   },
+   "beispiele": [
+    "auf Grund"
+   ]
+  },
+  {
+   "id": "IM_RAHMEN",
+   "art": "PRAEP",
+   "stufe": 1,
+   "beschreibung": "„im Rahmen“ = als Teil von",
+   "muster": [
+    {
+     "w": "im"
+    },
+    {
+     "w": "rahmen"
+    }
+   ],
+   "ergebnis": {
+    "kasus": "gen",
+    "bed": "bezug",
+    "lemma": "im Rahmen"
+   },
+   "beispiele": [
+    "im Rahmen"
+   ]
+  },
+  {
+   "id": "IM_HINBLICK_AUF",
+   "art": "PRAEP",
+   "stufe": 1,
+   "beschreibung": "„im Hinblick auf“ = wegen / zum Thema",
+   "muster": [
+    {
+     "w": "im"
+    },
+    {
+     "w": "hinblick"
+    },
+    {
+     "w": "auf"
+    }
+   ],
+   "ergebnis": {
+    "kasus": "akk",
+    "bed": "bezug",
+    "lemma": "im Hinblick auf"
+   },
+   "beispiele": [
+    "im Hinblick auf"
+   ]
+  },
+  {
+   "id": "MIT_WIRKUNG",
+   "art": "PRAEP",
+   "stufe": 1,
+   "beschreibung": "„mit Wirkung vom/zum“ = gültig ab",
+   "muster": [
+    {
+     "w": "mit"
+    },
+    {
+     "w": "wirkung"
+    },
+    {
+     "w": [
+      "vom",
+      "zum",
+      "ab"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "kasus": "dat",
+    "bed": "zeit_ab",
+    "lemma": "mit Wirkung ab"
+   },
+   "beispiele": [
+    "mit Wirkung vom",
+    "mit Wirkung zum"
+   ]
+  },
+  {
+   "id": "ZU_INFINITIV",
+   "art": "ZUINF",
+   "stufe": 1,
+   "beschreibung": "„zu“ + Infinitiv (zu zahlen, zu beantragen)",
+   "muster": [
+    {
+     "w": "zu"
+    },
+    {
+     "a": "V",
+     "vf": "inf",
+     "name": "v"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "v",
+    "vf": "zuinf"
+   },
+   "beispiele": [
+    "zu zahlen",
+    "zu beantragen"
+   ]
+  },
+  {
+   "id": "ERGAENZUNG",
+   "art": "N",
+   "stufe": 1,
+   "beschreibung": "Ergänzungsstrich: „Kranken- und Pflegeversicherung“",
+   "muster": [
+    {
+     "re": "[\\p{L}]+-",
+     "name": "vorne"
+    },
+    {
+     "w": [
+      "und",
+      "oder",
+      "sowie",
+      "bzw."
+     ]
+    },
+    {
+     "a": "N",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "*.pl",
+    "wert": {
+     "auch": "$vorne.text"
+    }
+   },
+   "beispiele": [
+    "Kranken- und Pflegeversicherung"
+   ]
+  },
+  {
+   "id": "NP_ART",
+   "art": "NP",
+   "stufe": 2,
+   "beschreibung": "Nominalgruppe mit Begleiter: „die fehlenden Unterlagen“, „der AOK“. Artikel, Adjektive und Nomen müssen in Kasus, Zahl und Genus übereinstimmen (Schnittmenge der Merkmale).",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "name": "det"
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true,
+     "name": "adj"
+    },
+    {
+     "a": [
+      "N",
+      "NAME"
+     ],
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "det": "$det.lemma",
+     "neg": "$det.l.neg",
+     "besitz": "$det.l.besitz",
+     "def": "$det.l.def",
+     "adj": "$adj.lemma"
+    }
+   },
+   "beispiele": [
+    "die Unterlagen",
+    "der zuständigen Behörde",
+    "einen neuen Antrag",
+    "keine weiteren Unterlagen",
+    "Ihr Bescheid",
+    "der AOK"
+   ],
+   "gegenbeispiele": [
+    "der Unterlagen Antrag",
+    "den Behörde"
+   ]
+  },
+  {
+   "id": "NP_OHNE_ART",
+   "art": "NP",
+   "stufe": 2,
+   "beschreibung": "Nominalgruppe ohne Begleiter: „weitere Unterlagen“, „Unterlagen“ (starke Adjektivendung)",
+   "muster": [
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true,
+     "name": "adj"
+    },
+    {
+     "a": "N",
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "adj": "$adj.lemma"
+    }
+   },
+   "beispiele": [
+    "vollständige Unterlagen",
+    "Unterlagen"
+   ]
+  },
+  {
+   "id": "NP_ZAHL",
+   "art": "NP",
+   "stufe": 2,
+   "beschreibung": "Zahl + Nomen: „zwei Wochen“, „3 Monate“",
+   "muster": [
+    {
+     "a": [
+      "ZAHL",
+      "ZAHLWORT"
+     ],
+     "name": "zahl",
+     "nicht": {
+      "re": "(19|20)\\d\\d"
+     }
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "N",
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "anzahl": "$zahl.zahl",
+     "anzahlWort": "$zahl.l.zahl"
+    }
+   },
+   "beispiele": [
+    "zwei Wochen",
+    "3 Monate"
+   ],
+   "gegenbeispiele": [
+    "2026 Einkommen"
+   ]
+  },
+  {
+   "id": "NP_ART_ZAHL",
+   "art": "NP",
+   "stufe": 2,
+   "beschreibung": "Begleiter + Zahl + Nomen: „die zwei Kinder“, „der 3 Monate“",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "name": "det"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "ZAHLWORT"
+     ],
+     "name": "zahl"
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "N",
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "det": "$det.lemma",
+     "anzahl": "$zahl.zahl",
+     "anzahlWort": "$zahl.l.zahl"
+    }
+   },
+   "beispiele": [
+    "die zwei Kinder"
+   ]
+  },
+  {
+   "id": "NP_NAME",
+   "art": "NP",
+   "stufe": 2,
+   "beschreibung": "Nomen + Eigenname: „Jobcenter Musterstadt“, „Frau Demir“",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "opt": true,
+     "name": "det"
+    },
+    {
+     "a": "N",
+     "kng": "1",
+     "name": "kopf"
+    },
+    {
+     "a": "NAME",
+     "mehr": true,
+     "name": "name"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "name": "$name.text",
+     "det": "$det.lemma"
+    }
+   },
+   "beispiele": [
+    "Frau Demir",
+    "das Jobcenter Musterstadt"
+   ]
+  },
+  {
+   "id": "NP_GEN",
+   "art": "NP",
+   "stufe": 3,
+   "beschreibung": "Nominalgruppe mit Genitiv-Ergänzung: „die Höhe des Betrags“",
+   "muster": [
+    {
+     "a": "NP",
+     "name": "kopf",
+     "nicht": {
+      "k": "NP_GEN"
+     }
+    },
+    {
+     "a": "NP",
+     "kasus": "gen",
+     "name": "gen",
+     "nicht": {
+      "a": "NP",
+      "k": [
+       "NP_OHNE_ART",
+       "NP_ZAHL"
+      ]
+     }
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "attribut": "$gen.lemma",
+     "det": "$kopf.det",
+     "neg": "$kopf.neg",
+     "besitz": "$kopf.besitz"
+    }
+   },
+   "beispiele": [
+    "die Höhe des Betrags",
+    "die Vorlage der Unterlagen"
+   ]
+  },
+  {
+   "id": "NP_KOORD",
+   "art": "NP",
+   "stufe": 3,
+   "beschreibung": "Aufzählung mit und/oder: „Kontoauszüge und Lohnabrechnungen“ (gemeinsamer Kasus, Mehrzahl)",
+   "muster": [
+    {
+     "a": "NP",
+     "name": "a"
+    },
+    {
+     "w": [
+      "und",
+      "oder",
+      "sowie",
+      "beziehungsweise",
+      "bzw."
+     ],
+     "name": "konj"
+    },
+    {
+     "a": "NP",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "koord": true,
+    "wert": {
+     "glieder": [
+      "$a.lemma",
+      "$kopf.lemma"
+     ],
+     "verbindung": "$konj.text"
+    }
+   },
+   "beispiele": [
+    "Kontoauszüge und Lohnabrechnungen",
+    "den Antrag oder die Unterlagen"
+   ]
+  },
+  {
+   "id": "NP_LISTE",
+   "art": "NP",
+   "stufe": 3,
+   "beschreibung": "Aufzählung mit Komma: „Kontoauszüge, Lohnabrechnungen und den Mietvertrag“",
+   "muster": [
+    {
+     "a": "NP",
+     "name": "a",
+     "nicht": {
+      "k": [
+       "NP_KOORD",
+       "NP_LISTE"
+      ]
+     }
+    },
+    {
+     "w": ","
+    },
+    {
+     "k": [
+      "NP_KOORD",
+      "NP_LISTE"
+     ],
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "koord": true,
+    "wert": {
+     "glieder": [
+      "$a.lemma",
+      "$kopf.glieder"
+     ],
+     "verbindung": "$kopf.verbindung"
+    }
+   },
+   "beispiele": [
+    "Kontoauszüge, Lohnabrechnungen und den Mietvertrag"
+   ]
+  },
+  {
+   "id": "PP",
+   "art": "PP",
+   "stufe": 4,
+   "beschreibung": "Präposition + Nominalgruppe im verlangten Kasus: „bei der zuständigen Stelle“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "name": "p",
+     "nicht": {
+      "l": [
+       "zum",
+       "zur",
+       "im",
+       "ins",
+       "am",
+       "ans",
+       "vom",
+       "beim",
+       "aufs",
+       "fürs",
+       "durchs",
+       "ums"
+      ]
+     }
+    },
+    {
+     "a": "NP",
+     "rektion": "p",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "praep": "$p.lemma",
+     "bed": "$p.bed",
+     "det": "$kopf.det",
+     "besitz": "$kopf.besitz",
+     "glieder": "$kopf.glieder"
+    }
+   },
+   "beispiele": [
+    "bei der zuständigen Stelle",
+    "gegen diesen Bescheid"
+   ],
+   "gegenbeispiele": [
+    "mit den Bescheid"
+   ]
+  },
+  {
+   "id": "PP_KONTR",
+   "art": "PP",
+   "stufe": 4,
+   "beschreibung": "verschmolzene Präposition + Nomen: „zum Termin“, „im Bewilligungszeitraum“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "l": [
+      "zum",
+      "zur",
+      "im",
+      "ins",
+      "am",
+      "ans",
+      "vom",
+      "beim",
+      "aufs",
+      "fürs",
+      "durchs",
+      "ums"
+     ],
+     "kng": "1",
+     "name": "p"
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "N",
+     "kng": "1",
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "kng": "@1",
+    "wert": {
+     "praep": "$p.l.praep",
+     "bed": "$p.bed",
+     "det": "der"
+    }
+   },
+   "beispiele": [
+    "zum Termin",
+    "zur weiteren Bearbeitung"
+   ]
+  },
+  {
+   "id": "PP_PRON",
+   "art": "PP",
+   "stufe": 4,
+   "beschreibung": "Präposition + Pronomen: „bei uns“, „an Sie“, „von Ihnen“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "name": "p"
+    },
+    {
+     "a": "PRON",
+     "rektion": "p",
+     "name": "kopf",
+     "nicht": {
+      "l": [
+       "der",
+       "welcher"
+      ]
+     }
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "praep": "$p.lemma",
+     "bed": "$p.bed",
+     "ref": "$kopf.l.ref"
+    }
+   },
+   "beispiele": [
+    "bei uns",
+    "von Ihnen"
+   ]
+  },
+  {
+   "id": "PP_WERT",
+   "art": "PP",
+   "stufe": 4,
+   "beschreibung": "Präposition + Datum/Betrag/Zahl: „ab 01.02.2027“, „von 120,00 €“",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "name": "p"
+    },
+    {
+     "a": [
+      "DATUM",
+      "BETRAG",
+      "ZAHL",
+      "UHRZEIT",
+      "PROZENT"
+     ],
+     "name": "kopf"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "kopf",
+    "wert": {
+     "praep": "$p.lemma",
+     "bed": "$p.bed",
+     "art": "$kopf.art",
+     "wert": "$kopf.wert"
+    }
+   },
+   "beispiele": [
+    "ab 01.02.2027",
+    "von 120,00 €",
+    "in Höhe von 50 Euro"
+   ]
+  }
+ ]
+}
