@@ -24,7 +24,8 @@ const ABK = {
   'z. Hd.': 'zu Händen', 'S.': 'Satz', 'v.': 'vom', 'Std.': 'Stunden', 'Pers.': 'Person', 'Kfz.': 'Kraftfahrzeug',
   'i. H. v.': 'in Höhe von', 'Kunden-Nr.': 'Kundennummer', 'BG-Nr.': 'BG-Nummer', 'St.-Nr.': 'Steuernummer', 'Steuer-Nr.': 'Steuernummer',
   'Betr.': 'Betreff', 'IdNr.': 'Identifikationsnummer', 'lit.': 'Buchstabe', 'Vers.-Nr.': 'Versicherungsnummer', 'Rg.-Nr.': 'Rechnungsnummer',
-  'allg.': 'allgemein', 'zust.': 'zuständig', 'Tsd.': 'Tausend', 'lfd.': 'laufend', 'Ref.': 'Referat', 'St.': 'Sankt'
+  'allg.': 'allgemein', 'zust.': 'zuständig', 'Tsd.': 'Tausend', 'lfd.': 'laufend', 'Ref.': 'Referat', 'St.': 'Sankt',
+  'verst.': 'verstorben', 'gest.': 'gestorben', 'verw.': 'verwitwet', 'led.': 'ledig', 'verh.': 'verheiratet'
 };
 const ABK_LISTE = Object.keys(ABK).sort((a, b) => b.length - a.length);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -143,6 +144,13 @@ function abschnitte(tokens) {
     klammer = 0;
   };
   let klammer = 0;                                 // offene runde Klammern im aktuellen Abschnitt
+  /* Zeilen mit „|“ sind Tabellenzeilen: ein Punkt darin („I. Hauptforderung | …“) beendet keinen Satz */
+  const inTabZeile = new Array(tokens.length).fill(false);
+  for (let a = 0; a < tokens.length;) {
+    let b = a; while (b < tokens.length && tokens[b].art !== 'UMBRUCH' && tokens[b].art !== 'ABSATZ') b++;
+    if (tokens.slice(a, b).some(t => t.t === '|')) for (let k = a; k < b; k++) inTabZeile[k] = true;
+    a = b + 1;
+  }
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i], vor = tokens[i - 1], nach = tokens[i + 1];
     if (tok.art === 'ABSATZ') { schliesse('absatz'); zeile = []; klammer = 0; continue; }
@@ -173,11 +181,14 @@ function abschnitte(tokens) {
     if (tok.art === 'SZ' && /[.!?]/.test(tok.t)) {
       /* Kein Satzende innerhalb einer Klammer („(IBAN endend auf ...4812)“) */
       if (klammer > 0 && nach && nach.art !== 'UMBRUCH') continue;
+      if (inTabZeile[i]) continue;
       /* Kein Satzende, wenn klein weitergeht */
       if (nach && istWort(nach) && !nach.gross) continue;
       /* Ordnungszahl nach Artikel/Präposition („des 18. Lebensjahres“, „zum 1. Januar“) ist kein Satzende */
       const vv = tokens[i - 2];
       if (vor && vor.art === 'ZAHL' && /^\d{1,3}$/.test(vor.t) && vor.bis === tok.von && vv && /^(der|des|dem|den|die|das|zum|zur|am|im|vom|ab|bis|nach|seit|vor|im|beim|ihres|ihrem|ihren|seines|seinem)$/i.test(vv.t) && nach && istWort(nach)) continue;
+      /* Initiale eines Namens („Frau B. Lorenz“) ist kein Satzende */
+      if (vor && /^\p{Lu}$/u.test(vor.t) && vor.bis === tok.von && vv && /^(Frau|Herr|Herrn|Dr|Doktor|Prof|\p{Lu})$/u.test(vv.t) && nach && istWort(nach) && nach.gross) continue;
       /* Punkt mitten in einer Nummer („1234.5678.9“) ist kein Satzende */
       if (nach && nach.von === tok.bis && /^\d/.test(nach.t) && i > 0 && /\d$/.test(tokens[i - 1].t) && tokens[i - 1].bis === tok.von) continue;
       schliesse('satz');

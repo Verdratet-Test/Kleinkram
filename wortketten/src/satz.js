@@ -627,6 +627,8 @@ function zusatzangaben(els, kands, gebraucht) {
       const neu = Object.assign(normWert(l0.wert), { text: st.text, kette: l0.id });
       /* ein Zeitraum mit Ende („vom 01.10.2026 bis zum 31.03.2027“) ergänzt eine frühere Angabe ohne Ende („Antrag vom 04.09.2026“) */
       if (!z.zeit) z.zeit = neu; else if (!z.zeit.bis && neu.bis) z.zeit = Object.assign({}, z.zeit, { von: neu.von, bis: neu.bis, zeitraum_text: neu.text });
+      /* ein Beginn („ab dem 01.11.2026“) ergänzt eine andere Zeitangabe („für das Jahr 2024“) */
+      else if (neu.ab && !z.zeit.ab) z.zeit = Object.assign({}, z.zeit, { ab: neu.ab });
       return;
     }
     if (l0.art === 'TERMIN' && l0.wert) {
@@ -645,11 +647,16 @@ function zusatzangaben(els, kands, gebraucht) {
       const praep = String(w.praep || '').toLowerCase();
       const bis = praep === 'bis' || ((praep === 'zum' || praep === 'zu') && ((vor && wort(vor) === 'bis') || spaet)) || (spaet && ['am', 'an'].includes(praep));
       if (bis) z.frist = !z.frist || (z.frist.dauer && !z.frist.bis) ? { bis: datumText(w.wert), text: (vor && wort(vor) === 'bis' ? 'bis ' : '') + st.text } : z.frist;
-      else if (['ab', 'seit', 'mit wirkung ab'].includes(praep)) z.zeit = z.zeit || { ab: datumText(w.wert), text: st.text };
+      else if (['ab', 'seit', 'mit wirkung ab'].includes(praep)) z.zeit = !z.zeit ? { ab: datumText(w.wert), text: st.text } : z.zeit.ab ? z.zeit : Object.assign({}, z.zeit, { ab: datumText(w.wert) });
       else if (['am', 'an'].includes(praep)) z.termin = z.termin || { datum: datumText(w.wert), text: st.text };
       else if (['vom', 'von'].includes(praep)) z.zeit = z.zeit || { datum: datumText(w.wert), text: st.text };
       else z.zeit = z.zeit || { datum: datumText(w.wert), text: st.text };
       return;
+    }
+    /* „spätestens bis zum Einschulungstag“, „bis zum Termin“: Frist bis zu einem Termin, der anderswo im Brief steht */
+    if (pp && /(tag|termin)$/i.test(st.text) && !/^(bis )?(zum|am) (nächsten|folgenden) /i.test(st.text)) {
+      const praep = String(w.praep || '').toLowerCase();
+      if (praep === 'bis' || ((praep === 'zum' || praep === 'zu') && ((vor && wort(vor) === 'bis') || spaet))) { z.frist = z.frist || { bezug: 'termin', text: (vor && wort(vor) === 'bis' ? 'bis ' : '') + st.text }; return; }
     }
     if (pp && w.art === 'BETRAG') { if (z.betrag == null) z.betrag = w.wert.cent; return; }
     if (pp && w.art === 'UHRZEIT' && w.wert) { z.termin = Object.assign(z.termin || {}, { uhrzeit: normWert(w.wert) }); return; }

@@ -74,7 +74,9 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **146/159 (91,8 %)** |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
-| Tabellen-Test, 4 erfundene Briefe, Felder | **12/12** |
+| 10 weitere Briefe (3. Runde, 21–30) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 59/80 (73,8 %) |
+| 30 Briefe gegen die Soll-Werte nach den Regeln der 3. Runde | **239/240** |
+| Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.

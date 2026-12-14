@@ -94,6 +94,12 @@ function leseZelle(toks, eng, betragsSpalte) {
     if (l.id === 'DAUER_ZAHL' && w) { z.dauer = z.dauer || w; return; }
   });
   for (const [re, p] of PERIODE) if (!z.periode && re.test(z.text)) z.periode = p;
+  /* wiederkehrende Fälligkeit: „fällig am 15. des Folgemonats“, „fällig zum 05. eines jeden Monats“ */
+  const mf = /(fällig|zahlbar|zu zahlen)\s+(?:jeweils\s+)?(?:am|zum|bis zum|bis)?\s*(\d{1,2})\.\s*(des Folgemonats|des folgenden Monats|des nächsten Monats|eines jeden Monats|jedes Monats|des jeweiligen Monats|des laufenden Monats|des Monats)/i.exec(z.text);
+  if (mf) { z.faellig_monatlich = { tag: Number(mf[2]), folgemonat: /folge|nächsten/i.test(mf[3]) }; z.periode = z.periode || 'monatlich'; }
+  /* Beginn einer Leistung oder eines Beitrags: „ab 01.09.2026“ */
+  const ab = /\b(?:ab|mit Wirkung ab|beginnend am|seit)\s+(?:dem\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})/i.exec(z.text);
+  if (ab) z.ab = `${ab[1].padStart(2, '0')}.${ab[2].padStart(2, '0')}.${ab[3]}`;
   return z;
 }
 
@@ -148,7 +154,7 @@ function leseTabelle(segs, eng) {
     if (alle.length > 1) z.werte = gelesen.map((g, i) => g.betrag != null ? { spalte: kopf ? kopf[i] : i, betrag: g.betrag } : null).filter(Boolean);
     const fl = gelesen.find(x => x.faelligkeiten);
     if (fl) { z.faelligkeiten = fl.faelligkeiten; if (!gelesen.some(x => x.frist)) z.frist = { bis: fl.faelligkeiten[0] }; }
-    for (const k of ['frist', 'datum', 'dauer', 'periode']) {
+    for (const k of ['frist', 'datum', 'dauer', 'periode', 'faellig_monatlich', 'ab']) {
       const g = gelesen.find(x => x[k] != null);
       if (g) z[k] = g[k];
     }
@@ -160,7 +166,9 @@ function leseTabelle(segs, eng) {
     zeilen.push(z);
   }
   /* Ergebnis der Rechnung */
-  const mitBetrag = zeilen.filter(z => z.betrag != null);
+  /* Rechenvarianten („Prognose bei jährlicher Rentenanpassung von 2 %“, „Beispiel“, „Szenario“) sind kein Ergebnis */
+  const VARIANTE = /^(prognose|szenario|variante|beispiel|modellrechnung)\b|\bbei (einer )?(jährlicher|angenommener|unterstellter) /i;
+  const mitBetrag = zeilen.filter(z => z.betrag != null && !(z.rolle !== 'endbetrag' && VARIANTE.test(z.bezeichnung)));
   const ende = mitBetrag.filter(z => z.rolle === 'endbetrag');
   /* ohne Endbetrag: eine laufende (monatliche …) Leistung geht einer einmaligen Nachzahlung vor */
   const laufend = mitBetrag.filter(z => z.periode && z.periode !== 'einmalig' && !/einmalig|nachzahlung/i.test(z.zellen.join(' ')));
