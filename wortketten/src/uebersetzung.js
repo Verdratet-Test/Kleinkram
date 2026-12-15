@@ -23,7 +23,7 @@ const DET = { den: 'def', die: 'def', das: 'def', der: 'def', dem: 'def', des: '
   jede: 'jede', jeden: 'jede', jedes: 'jede', jeder: 'jede', alle: 'alle', sämtliche: 'alle', etwaige: 'etwaige', eventuelle: 'etwaige' };
 /* Wortlaut im Deutschen direkt einsetzbar (Akkusativ gleich Nominativ oder schon Akkusativ) */
 const DE_DIREKT = /^(den|die|das|ihren|ihre|ihr|diese|diesen|dieses|eine|einen|ein|alle|sämtliche|etwaige|eventuelle|jede|jedes|jeden)$/i;
-const KEIN_OBJEKT = /^(minuten|stunden|tage|tagen|wochen|monate|unabhängig|dies|diesen|das|es|er|sie|ihn|ihm|ihr|ihnen|diese|dieser|dieses|welche|wir|ich)$/i;
+const KEIN_OBJEKT = /^(minuten|stunden|tage|tagen|wochen|monate|unabhängig|woche|monat|jahr|tag|dies|diesen|das|es|er|sie|ihn|ihm|ihr|ihnen|diese|dieser|dieses|welche|wir|ich)$/i;
 
 function ladeDatenNode() {
   const fs = require('fs'), path = require('path');
@@ -135,9 +135,14 @@ function erstelle(opt = {}) {
       if (i > 0) {
         const vor = a.text.slice(0, i).trim().split(/\s+/);
         let n = 0;
-        while (n < 3 && vor.length > n) { const w = vor[vor.length - 1 - n]; if (DET[w.toLowerCase()] || w.toLowerCase() === 'oben' || adjStamm(w)) n++; else break; }
+        while (n < 3 && vor.length > n) { const w = vor[vor.length - 1 - n]; if (DET[w.toLowerCase()] || w.toLowerCase() === 'oben' || (adjStamm(w) && adjStamm(w) !== w.toLowerCase())) n++; else break; }  /* ungebeugt („gesondert“) ist Adverb, nicht Teil des Objekts */
         if (n) thema = Object.assign({}, thema, { text: vor.slice(vor.length - n).join(' ') + ' ' + thema.text });
       }
+    }
+    if (thema && thema.text) {
+      const w = String(thema.text).trim().split(/\s+/);
+      while (w.length > 1 && adjStamm(w[0]) === w[0].toLowerCase()) w.shift();
+      if (w.join(' ') !== String(thema.text).trim()) thema = Object.assign({}, thema, { text: w.join(' ') });
     }
     const themaGut = thema && thema.text && !/^\d/.test(thema.text) && !KEIN_OBJEKT.test(String(thema.lemma || thema.text).split(/\s+/).pop())
       && String(thema.text).length <= 90
