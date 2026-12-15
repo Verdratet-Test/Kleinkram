@@ -31,6 +31,13 @@ Eine eigene, regelbasierte Sprach-Engine für deutsche Behördenbriefe, von Grun
    - Fälligkeiten in der Bezeichnung („fällig am 16.11.2026“, „zahlbar binnen 2 Wochen nach Rechtskraft“) oder in einer Spalte „Fälligkeit“ werden zu Fristen. „Nach Rechtskraft“ heißt: ab dem Tag nach Ablauf der Einspruchs- oder Widerspruchsfrist des Briefs.
    - Einschübe in Klammern im Fließtext („(ELSTER)“) und Überschriften vor einem Doppelpunkt („Zahlungshinweis: …“) werden vor der Satzanalyse abgetrennt.
 7. **Brief** (`src/brief.js`): Fasst den Brief zusammen: Aufgaben, Frist, weitere Fristen, Termin, Betrag, Zahlung ja/nein, Antrag bewilligt/abgelehnt und Briefart. Eine Frist als Dauer wird ab Briefdatum + 4 Tage gerechnet; endet sie an einem Wochenende, gilt der Montag. Dazu kommen `tabellen` (Zeilen und Ergebnis) und `betrag_periode` (z. B. monatlich). Hat eine Zahlungsaufgabe im Text keine Frist, gilt die Fälligkeit aus der Tabelle (`frist_aus: "tabelle"`). Aufgaben unter einer Bedingung tragen `bedingt: true`. `zahlung` ist `ja`, `nein` oder `lastschrift` (der Betrag wird abgebucht, ohne dass der Leser etwas tun muss; Datum und Betrag stehen in `abbuchung`). Fristen relativ zu einem Termin („bis spätestens zwei Wochen vor dem Termin“) werden vom Termin aus zurückgerechnet.
+   - **Voraussetzungen über Satzgrenzen:** Hängt eine Aufgabe an einer Bedingung („Sie müssen nur dann zahlen, wenn eine Freigabe vorliegt“) und stellt ein anderer Satz den Sachverhalt fest („In Ihrem Fall liegt keine Freigabe vor“), wird beides verknüpft. Verglichen werden Rahmen, nicht Wortlaut: ein Sachverhaltsverb (vorliegen, bestehen, zugrunde liegen, erteilen, eingehen …) und der Kopf des Gegenstands („staatsanwaltschaftlicher Auftrag“ = „Auftrag der Staatsanwaltschaft“).
+     - `fehlt`: Die Voraussetzung fehlt. Aus dieser Regel folgt keine Pflicht. Die Aufgabe trägt `entfaellt: true` und setzt weder `zahlung` noch `termin`.
+     - `erfuellt`: Eine hinreichende Bedingung („Wenn …, müssen Sie …“, „…, es sei denn …“) ist festgestellt. Die Aufgabe gilt unbedingt.
+     - `offen`: Die Bedingung ist mit „nur“ nur notwendig und liegt vor. Daraus allein folgt keine Pflicht. Die Aufgabe bleibt `bedingt`.
+     - `unklar`: Die Feststellungen widersprechen sich („inzwischen liegt … vor“), oder der Brief nennt dieselbe Pflicht noch einmal ohne Bedingung („Sie müssen dennoch …“).
+     - Fragen, andere Gegenstände und Feststellungen unter einer Bedingung zählen nicht. Die Liste steht in `voraussetzungen` (`handlung`, `ergebnis`, `grund`, `regel`, `beleg`).
+     - Eine nachgestellte Bedingung gilt für alle verbundenen Verben („verpflichtet zu erscheinen und auszusagen, wenn …“).
 
 ## Benutzen
 
@@ -49,6 +56,7 @@ Werkzeuge:
 | `node werkzeuge/pruefe.js` | alle Daten prüfen (`--datei`, `--lesarten Wort`, `--formen Verb`, `--kette "Text"`) |
 | `node test/pruefe-saetze.js` | Goldstandard: 160 Prüfsätze (`--fehler`, `--phaenomen modal`) |
 | `node test/blindtest.js` | Blindtest auf 24 fremden Briefen (`--zeige`) |
+| `node test/voraussetzung.js` | Voraussetzungen über Satzgrenzen (39 erfundene Fälle) |
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
 | `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
 | `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps |
@@ -71,7 +79,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **142/159 (89,3 %)** ¹ ³ |
+| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **144/159 (90,6 %)** ¹ ³ |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
 | 10 weitere Briefe (3. Runde, 21–30) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 59/80 (73,8 %) |
@@ -94,12 +102,13 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 50 Briefe 151–200 nach den Regeln der 10. Runde | **398/400** ⁴ |
 | 90 Briefe 01–90 nach den Regeln der 10. Runde (dazu v2 01–10: 80/80) | **717/720** ⁴ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
+| Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.
 
 ² Kein Blindtest im strengen Sinn: Die Vorlagen der Briefe 01–10 kannte die Engine schon. Der Lauf zeigt, dass die Regeln geänderte Daten und Formulierungen vertragen; für neue Brieftypen gilt der erste Lauf der Runden 3–9 (65–89 %).
 
-³ Bis Runde 9: 148/159. Der Rückgang betrifft nur `briefart` (6 Briefe): Seit Runde 10 gilt eine Zeile direkt vor der Anrede als Betreff, auch ohne „Betreff:“. Damit vergibt die Engine dort Briefarten des neuen Schemas (`bussgeldbescheid`, `mahnung`, `bescheid`), die das alte Schema nicht kannte. Ohne diese Regel: 147/159, dafür 5 Fehler mehr in 151–200.
+³ Bis Runde 9: 148/159. Der Rückgang betrifft nur `briefart` (6 Briefe; 2 Felder kamen danach durch Zeitspanne und Aufzählung zurück): Seit Runde 10 gilt eine Zeile direkt vor der Anrede als Betreff, auch ohne „Betreff:“. Damit vergibt die Engine dort Briefarten des neuen Schemas (`bussgeldbescheid`, `mahnung`, `bescheid`), die das alte Schema nicht kannte. Ohne diese Regel: 147/159, dafür 5 Fehler mehr in 151–200.
 
 ⁴ Neue Festlegung seit Runde 10: Wird ein Betrag nur abgebucht (Lastschrift, „bitte nicht überweisen“), ist `zahlung` = `lastschrift` und die Briefart `bescheid` (bei einer Festsetzung) oder `benachrichtigung`. Die Soll-Werte der Briefe 15, 17 und 57 (vorher `ja` / `zahlungsaufforderung`) wurden darauf umgestellt. Offen in 151–200: 172 und 191 (Gebührenbescheid mit Zahlungsfrist). Das Soll sagt dort `bescheid`, frühere Soll-Werte (61, 70, 75, 81, v2-01) sagen bei gleichem Aufbau `zahlungsaufforderung`.
 

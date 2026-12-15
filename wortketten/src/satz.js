@@ -68,6 +68,8 @@ function normWert(w) {
   const o = {};
   for (const [k, v] of Object.entries(w)) o[k] = k === 'einheit' && typeof v === 'string' ? einheitNorm(v) : normWert(v);
   if (o.dauer && typeof o.dauer.zahl === 'string') o.dauer.zahl = parseFloat(o.dauer.zahl);
+  /* „zwischen 8 und 12 Uhr“: die erste Stunde der Spanne kommt als bloße Zahl → „08:00“ */
+  for (const k of ['uhrzeit', 'uhrzeit_bis']) if (o[k] && typeof o[k] === 'object' && o[k].zahl != null && !isNaN(parseInt(o[k].zahl, 10))) o[k] = `${String(parseInt(o[k].zahl, 10)).padStart(2, '0')}:00`;
   /* „vom 01.01. bis 31.12.2027“: fehlendes Jahr vom Enddatum übernehmen */
   if (typeof o.von === 'string' && typeof o.bis === 'string' && /\.$/.test(o.von) && /\d{4}$/.test(o.bis)) o.von += o.bis.slice(-4);
   /* Monatszeitraum („von Oktober 2026 bis September 2027“, „für die Monate Januar bis März 2027“): erster Tag bis letzter Tag */
@@ -187,7 +189,7 @@ function teilsaetze(stuecke) {
           einordnen(b);
           vorne.trenner = null; geteilt.push(vorne);
           if (rest.subj) { b.subj = rest.subj; b.typ = rest.typ; }
-          b.konj = konj; rest = b; erfolg = true; break;
+          b.konj = konj; b.teiltMit = vorne; rest = b; erfolg = true; break;
         }
         /* offene Satzklammer: „kann … schriftlich oder zur Niederschrift … eingelegt werden“ – der hintere Teil schließt
            die Klammer des vorderen (Infinitiv/Partizip am Ende, kein eigenes Pronomen-Subjekt) und ist kein eigener Satz */
@@ -922,7 +924,19 @@ function analysiereAbschnitt(seg, eng) {
       const zielF = (!vor || vor.t.typ === 'ZU') && nach ? nach.f : (vor && vor.t.typ === 'NS' && nach && nach.t.typ === 'HS' && i === 1 ? nach.f : ziel);
       /* „da/weil … sonst …“ ist keine Begründung, sondern die Folge bei Nichtbefolgen */
       const logik = t.subj.logik === 'grund' && t.els.some(st => wort(st) === 'sonst') ? 'folge_sonst' : t.subj.logik;
-      if (zielF) { verknuepfe(zielF, logik, f); f._angehaengt = true; continue; }
+      if (zielF) {
+        verknuepfe(zielF, logik, f); f._angehaengt = true;
+        /* „sind nur dann verpflichtet zu erscheinen und auszusagen, wenn …“: eine nachgestellte Bedingung gilt für alle verbundenen Verben des Satzes */
+        if (zielF === (vor && vor.f) && /^bedingung/.test(logik)) {
+          for (let tz = vor.t, k = ergebnisse.indexOf(vor) - 1; tz && tz.teiltMit && k >= 0; k--) {
+            const x = ergebnisse[k];
+            if (x.t !== tz.teiltMit) break;
+            if (x.f && !x.f.bedingung && !x.f.bedingung_neg) verknuepfe(x.f._ersetztDurch || x.f, logik, f);
+            tz = x.t;
+          }
+        }
+        continue;
+      }
     }
     if (t.typ === 'ZU' && t.konj && vor && vor.t.typ === 'ZU' && vor.f) {
       /* „…, das Formular auszufüllen und zu unterschreiben“: zweiter zu-Satz übernimmt Modalität, Handelnden und Frist des ersten */

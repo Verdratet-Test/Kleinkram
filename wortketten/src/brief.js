@@ -110,6 +110,64 @@ function aufAntrag(f) {
   return texte.some(t => /(^|\s)(auf|aufgrund) (Ihren|Ihr|Ihres|den|des|Ihre|die) ([\wäöüß-]+ )?[\wäöüß-]*(antrag|antrags|anmeldung)\b/i.test(String(t || '')));
 }
 
+/* „verpflichtet zu erscheinen“, „verpflichtet auszusagen“: die eigentliche Handlung ist der zu-Infinitiv */
+function zuHandlung(h, f) {
+  if (!['verpflichten', 'anhalten', 'gehalten'].includes(h) || f.inhalt) return h;
+  const m = /\bzu ([a-zäöüß]+(?:en|ern|eln))\s*$|\b(ab|an|auf|aus|bei|ein|mit|nach|vor|zurück|weiter|teil|fest|dar|her|hin)zu([a-zäöüß]+(?:en|ern|eln))\s*$/.exec(String(f.text || ''));
+  return m ? (m[1] || m[2] + m[3]) : h;
+}
+
+/* Voraussetzungen über Satzgrenzen hinweg:
+   Regel „Sie müssen nur dann zahlen, wenn eine Freigabe vorliegt.“ + Feststellung „Eine Freigabe liegt nicht vor.“
+   → aus dieser Regel folgt keine Pflicht (ergebnis „fehlt“).
+   Bei einer hinreichenden Bedingung ohne „nur“ („Wenn eine Freigabe vorliegt, müssen Sie zahlen.“) macht eine
+   festgestellte Voraussetzung die Aufgabe unbedingt (ergebnis „erfuellt“). Bei „nur … wenn“ beweist die
+   Voraussetzung allein keine Pflicht (ergebnis „offen“). Widersprechen sich die Feststellungen, ist das Ergebnis „unklar“.
+   Verglichen werden Rahmen, nicht Wortlaut: Sachverhaltsverb (vorliegen, bestehen, erteilen …) und Kopf des Gegenstands. */
+const SACH_VERB = { vorliegen: 'da', liegen: 'da', bestehen: 'da', vorhanden: 'da', geben: 'da', existieren: 'da',
+  erteilen: 'erteilt', ausstellen: 'erteilt', genehmigen: 'erteilt', bewilligen: 'erteilt', freigeben: 'erteilt', eingehen: 'eingegangen', einreichen: 'eingegangen', vorlegen: 'eingegangen' };
+function pruefeVoraussetzungen(oben, satzText) {
+  const erg = new Map();
+  const gegenstand = fr => { const r = fr.rollen || {}; const x = r.thema || r.patiens || (fr.passiv ? null : r.agens); return x && x.lemma ? String(x.lemma).toLowerCase() : null; };
+  const schluessel = fr => { const k = SACH_VERB[fr.verb] || SACH_VERB[fr.handlung]; const g = gegenstand(fr); return k && g ? k + '|' + g : null; };
+  /* Feststellungen: unbedingte Aussagesätze über einen Sachverhalt */
+  const fakten = new Map();
+  for (const fr of oben) {
+    if (fr.bedingung || fr.bedingung_neg || !['tatsache', 'ankuendigung'].includes(fr.modal)) continue;
+    const st = String(satzText.get(fr) || fr.text || '').trim();
+    if (/\?\s*$/.test(st)) continue;
+    const k = schluessel(fr); if (!k) continue;
+    if (!fakten.has(k)) fakten.set(k, []);
+    fakten.get(k).push({ wert: !fr.negiert, text: st, spaet: /\b(inzwischen|mittlerweile|nunmehr)\b/i.test(st) });
+  }
+  for (const f of oben) {
+    const c = f.bedingung || f.bedingung_neg; if (!c) continue;
+    const k = schluessel(c); if (!k || !fakten.has(k)) continue;
+    const fs = fakten.get(k), werte = new Set(fs.map(x => x.wert));
+    const regel = String(satzText.get(f) || f.text || '').trim();
+    if (werte.size > 1) { erg.set(f, { ergebnis: 'unklar', grund: 'widersprüchliche Angaben', regel, beleg: fs.map(x => x.text).join(' / ') }); continue; }
+    const v = [...werte][0];
+    /* gilt die Bedingung? „wenn eine Freigabe vorliegt“ (c positiv), „wenn keine Freigabe vorliegt“ (c verneint), „es sei denn, …“ (umgekehrt) */
+    let gilt = c.negiert ? !v : v;
+    if (f.bedingung_neg && !f.bedingung) gilt = !gilt;
+    const nur = /\b(nur|ausschließlich|erst)\b/i.test(String(f.text || ''));
+    const beleg = fs[0].text;
+    if (!gilt) erg.set(f, { ergebnis: 'fehlt', grund: 'Voraussetzung fehlt', regel, beleg });
+    else erg.set(f, nur ? { ergebnis: 'offen', grund: 'Voraussetzung erfüllt, aber nur notwendig', regel, beleg } : { ergebnis: 'erfuellt', grund: 'Voraussetzung erfüllt', regel, beleg });
+  }
+  /* „Sie müssen dennoch zahlen“: eine eigene unbedingte Pflicht derselben Handlung macht das Ergebnis unklar */
+  for (const [f, r] of erg) {
+    if (r.ergebnis !== 'fehlt') continue;
+    const h = zuHandlung(f.handlung, f);
+    const andere = oben.find(x => x !== f && !x.bedingung && !x.bedingung_neg && !x.negiert && zuHandlung(x.handlung, x) === h && x.modal === 'pflicht' && (x.rollen && x.rollen.agens && x.rollen.agens.ref === 'leser' || /\b(dennoch|trotzdem|gleichwohl|unabhängig davon)\b/i.test(x.text || '')));
+    if (andere) Object.assign(r, { ergebnis: 'unklar', grund: 'weitere Pflicht im Brief', beleg: r.beleg + ' / ' + String(satzText.get(andere) || andere.text).trim() });
+  }
+  return erg;
+}
+
+/* wie in tabelle.js: Bezeichnungen eines Endbetrags */
+const ENDBETRAG = /(gesamt|summe|insgesamt|verbleibend|endbetrag|auszahlungsbetrag|zahlbetrag|zahlbar|zu zahlen|restbetrag|offener betrag|noch offen|abschlusszahlung|forderung gesamt|saldo)/i;
+
 /** Zusammenfassung eines analysierten Briefs */
 function fasseZusammen(analyse, eng) {
   const abschnitte = analyse.abschnitte;
@@ -129,6 +187,7 @@ function fasseZusammen(analyse, eng) {
   }
   const BEZAHLT = /(bereits|schon|vor Ort|in bar|bar|sofort|direkt)\b[^.;]{0,30}?(beglichen|bezahlt|gezahlt|entrichtet|vereinnahmt|erhoben)/i;
 
+  const voraus = pruefeVoraussetzungen(oben, satzText);
   const aufgaben = [], fristen = [], weitere = [], betraege = [];
   let zusendung = false;   // Antrag „bewilligt“ nur, weil das Beantragte zugesandt wird
   let termin = null, zahlung = null, antrag = null, gebuehr = false, gebuehrInfo = null;
@@ -193,8 +252,12 @@ function fasseZusammen(analyse, eng) {
       const fr0 = f.frist || (f.inhalt && f.inhalt.frist);
       /* „Bei Verlust …“, „Im Falle …“ am Satzanfang ist eine Bedingung; Auflagen einer Genehmigung ebenso */
       const beiFall = /^(Bei|Im Falle?|Für den Fall|Sofern|Soweit|Falls)\b/.test(String(f.text || '').trim()) || auflage.has(f);
-      const auf = Object.assign({ handlung: anordnung ? handlung(f.inhalt) : h, modal: anordnung ? 'aufforderung' : f.modal, frist: fd, text: f.text }, f.bedingung || f.bedingung_neg || beiFall ? { bedingt: true } : {},
-        fr0 && fr0.bezug === 'termin' && !fr0.vor ? { bis_termin: true } : {});
+      const vs = voraus.get(f);
+      const auf = Object.assign({ handlung: anordnung ? handlung(f.inhalt) : zuHandlung(h, f), modal: anordnung ? 'aufforderung' : f.modal, frist: fd, text: f.text },
+        (f.bedingung || f.bedingung_neg || beiFall) && !(vs && vs.ergebnis === 'erfuellt') ? { bedingt: true } : {},
+        fr0 && fr0.bezug === 'termin' && !fr0.vor ? { bis_termin: true } : {},
+        vs ? { voraussetzung: vs } : {}, vs && vs.ergebnis === 'fehlt' ? { entfaellt: true } : {});
+      const entfaellt = !!auf.entfaellt;
       /* Datum in einer Klammer des Satzes: „(gültig bis 14.10.2027)“ – die Aufgabe ist bis zum Ablauf eines Dokuments möglich, keine dringende Frist;
          „(erster Nachweis fällig bis 31.03.2027)“ – die Frist der Aufgabe */
       const kl = String(satzText.get(f) || '').match(/\(([^()]*)\)/g) || [];
@@ -208,10 +271,10 @@ function fasseZusammen(analyse, eng) {
       if (/\b(halbjährlich|vierteljährlich|jährlich|monatlich|wöchentlich|regelmäßig)\b/i.test(f.text || '')) auf.wiederkehrend = true;
       aufgaben.push(auf);
       if (fd) fristen.push(fd);
-      if (istZahlen(f) && !f.negiert) zahlung = 'ja';
+      if (istZahlen(f) && !f.negiert && !entfaellt) zahlung = 'ja';
       /* „bringen Sie … eine EC-Karte zur Begleichung der Bearbeitungsgebühr … mit“: gezahlt wird vor Ort */
       if (!f.negiert && /\bzur (Begleichung|Bezahlung|Zahlung|Entrichtung) (der|des|einer|eines|Ihrer|Ihres) [\wäöüß-]*(gebühr|gebühren|kosten|entgelt|entgelts|beitrag|beitrags|betrag|betrags)\b/i.test(satzText.get(f) || f.text || '')) zahlung = 'ja';
-      if (kuenftig(f.termin)) termin = termin || f.termin;
+      if (kuenftig(f.termin) && !entfaellt) termin = termin || f.termin;
     } else if (f.modal === 'moeglichkeit' || f.modal === 'erlaubnis') {
       if (fd) weitere.push(fd);
     }
@@ -356,6 +419,18 @@ function fasseZusammen(analyse, eng) {
     };
     const erg = a.tabelle.zeilen.find(z => z.ergebnis);
     tabellen.push({ kopf: a.tabelle.kopf, ergebnis: erg ? zeile(erg) : null, zeilen: a.tabelle.zeilen.map(zeile) });
+  }
+  /* Aufzählung wie eine zweispaltige Tabelle („- Hauptforderung: 1.200,00 EUR / - Mahngebühr: 52,00 EUR / - Gesamtbetrag: 1.252,00 EUR“):
+     die letzte Zeile mit Endbetrag-Bezeichnung ist das Ergebnis */
+  for (let i = 0; i < abschnitte.length; i++) {
+    const posten = [];
+    for (; i < abschnitte.length && abschnitte[i].art === 'punkt'; i++) {
+      const m = /^\s*([^:\n]{2,60}?)\s*:\s*(-?\s*[\d.]+,\d\d)\s*(?:EUR|€|Euro)\s*$/i.exec(String(abschnitte[i].text));
+      if (m) posten.push({ bezeichnung: m[1].trim(), cent: Math.round(Number(m[2].replace(/[\s.]/g, '').replace(',', '.')) * 100) });
+    }
+    const ende = posten.filter(z => ENDBETRAG.test(z.bezeichnung) && z.cent > 0).pop();
+    if (ende && posten.length >= 2 && !BEZAHLT.test(ende.bezeichnung)) tabellen.push({ kopf: null, liste: true, ergebnis: { bezeichnung: ende.bezeichnung, betrag: betragText(ende.cent) },
+      zeilen: posten.map(z => ({ bezeichnung: z.bezeichnung, betrag: (z.cent < 0 ? '-' : '') + betragText(Math.abs(z.cent)) })) });
   }
   const tabErgebnis = tabellen.map(t => t.ergebnis).filter(e => e && e.betrag && !e.betrag.startsWith('-') && !e.bezahlt);
   let betragPeriode = null;
@@ -637,7 +712,8 @@ function fasseZusammen(analyse, eng) {
     frist, weitere_fristen: weitereFristen, handlungsfrist: sortiert(primaer)[0] || null, fristen: [...new Set(fristen)],
     termin: termin ? [termin.datum, termin.uhrzeit].filter(Boolean).join(' ') : null,
     betrag: betraege.length ? betraege[0] : null, betrag_periode: betragPeriode, betraege,
-    zahlung, abbuchung, antrag: antragS, aufgaben, tabellen
+    zahlung, abbuchung, antrag: antragS, aufgaben, tabellen,
+    voraussetzungen: aufgaben.filter(a => a.voraussetzung).map(a => Object.assign({ handlung: a.handlung }, a.voraussetzung))
   };
 }
 
