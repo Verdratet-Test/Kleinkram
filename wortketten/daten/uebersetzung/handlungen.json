@@ -1,0 +1,633 @@
+{
+  "_beschreibung": "Satzmuster je Handlung. objekt: woher das Objekt kommt (betrag = Geldbetrag der Aufgabe, thema = Rolle thema, keins). Platzhalter: {obj} übersetztes Objekt (DE: Wortlaut des Briefs), {zitat} deutscher Wortlaut in „…“, {betrag} Betrag. Muster: obj / zitat / betrag / ohne. tr_kasus: Fall des Objekts im Türkischen (akk oder nom).",
+  "handlungen": {
+    "überweisen": {
+      "objekt": "betrag",
+      "de": {
+        "betrag": "Überweisen Sie {betrag}.",
+        "obj": "Überweisen Sie {obj}.",
+        "zitat": "Überweisen Sie diesen Betrag: {zitat}.",
+        "ohne": "Überweisen Sie den Betrag."
+      },
+      "en": {
+        "betrag": "Transfer {betrag}.",
+        "obj": "Transfer {obj}.",
+        "zitat": "Transfer this amount: {zitat}.",
+        "ohne": "Transfer the amount."
+      },
+      "tr": {
+        "betrag": "{betrag} havale edin.",
+        "obj": "{obj} havale edin.",
+        "zitat": "Şu tutarı havale edin: {zitat}.",
+        "ohne": "Tutarı havale edin."
+      }
+    },
+    "zahlen": {
+      "objekt": "betrag",
+      "alias": [
+        "begleichen",
+        "entrichten",
+        "bezahlen"
+      ],
+      "de": {
+        "betrag": "Bezahlen Sie {betrag}.",
+        "obj": "Bezahlen Sie {obj}.",
+        "zitat": "Bezahlen Sie diesen Betrag: {zitat}.",
+        "ohne": "Bezahlen Sie den Betrag."
+      },
+      "en": {
+        "betrag": "Pay {betrag}.",
+        "obj": "Pay {obj}.",
+        "zitat": "Pay this amount: {zitat}.",
+        "ohne": "Pay the amount."
+      },
+      "tr": {
+        "betrag": "{betrag} ödeyin.",
+        "obj": "{obj} ödeyin.",
+        "zitat": "Şu tutarı ödeyin: {zitat}.",
+        "ohne": "Tutarı ödeyin."
+      }
+    },
+    "erstatten": {
+      "objekt": "betrag",
+      "alias": [
+        "zurückzahlen"
+      ],
+      "de": {
+        "betrag": "Zahlen Sie {betrag} zurück.",
+        "obj": "Zahlen Sie {obj} zurück.",
+        "zitat": "Zahlen Sie diesen Betrag zurück: {zitat}.",
+        "ohne": "Zahlen Sie den Betrag zurück."
+      },
+      "en": {
+        "betrag": "Pay back {betrag}.",
+        "obj": "Pay back {obj}.",
+        "zitat": "Pay back this amount: {zitat}.",
+        "ohne": "Pay back the amount."
+      },
+      "tr": {
+        "betrag": "{betrag} geri ödeyin.",
+        "obj": "{obj} geri ödeyin.",
+        "zitat": "Şu tutarı geri ödeyin: {zitat}.",
+        "ohne": "Tutarı geri ödeyin."
+      }
+    },
+    "mitteilen": {
+      "objekt": "thema",
+      "alias": [
+        "anzeigen",
+        "melden",
+        "informieren",
+        "benachrichtigen",
+        "unterrichten",
+        "benennen"
+      ],
+      "de": {
+        "obj": "Teilen Sie dem Amt {obj} mit.",
+        "zitat": "Teilen Sie dem Amt mit: {zitat}.",
+        "ohne": "Geben Sie dem Amt Bescheid."
+      },
+      "en": {
+        "obj": "Tell the office about {obj}.",
+        "zitat": "Tell the office: {zitat}.",
+        "ohne": "Inform the office."
+      },
+      "tr": {
+        "obj": "{obj} kuruma bildirin.",
+        "zitat": "Kuruma şunu bildirin: {zitat}.",
+        "ohne": "Kuruma bilgi verin."
+      },
+      "an_amt": true
+    },
+    "einreichen": {
+      "objekt": "thema",
+      "alias": [
+        "vorlegen",
+        "nachreichen",
+        "abgeben",
+        "einsenden",
+        "beibringen",
+        "beilegen"
+      ],
+      "de": {
+        "obj": "Reichen Sie {obj} ein.",
+        "zitat": "Reichen Sie das ein: {zitat}.",
+        "ohne": "Reichen Sie die verlangten Unterlagen ein."
+      },
+      "en": {
+        "obj": "Submit {obj}.",
+        "zitat": "Submit the following: {zitat}.",
+        "ohne": "Submit the requested documents."
+      },
+      "tr": {
+        "obj": "{obj} teslim edin.",
+        "zitat": "Şunu teslim edin: {zitat}.",
+        "ohne": "İstenen belgeleri teslim edin."
+      }
+    },
+    "senden": {
+      "objekt": "thema",
+      "alias": [
+        "schicken",
+        "übermitteln",
+        "zusenden",
+        "übersenden"
+      ],
+      "de": {
+        "obj": "Schicken Sie {obj}.",
+        "zitat": "Schicken Sie das: {zitat}.",
+        "ohne": "Schicken Sie die verlangten Unterlagen."
+      },
+      "en": {
+        "obj": "Send {obj}.",
+        "zitat": "Send the following: {zitat}.",
+        "ohne": "Send the requested documents."
+      },
+      "tr": {
+        "obj": "{obj} gönderin.",
+        "zitat": "Şunu gönderin: {zitat}.",
+        "ohne": "İstenen belgeleri gönderin."
+      }
+    },
+    "zurücksenden": {
+      "objekt": "thema",
+      "alias": [
+        "zurückschicken"
+      ],
+      "de": {
+        "obj": "Schicken Sie {obj} zurück.",
+        "zitat": "Schicken Sie das zurück: {zitat}.",
+        "ohne": "Schicken Sie es zurück."
+      },
+      "en": {
+        "obj": "Send {obj} back.",
+        "zitat": "Send the following back: {zitat}.",
+        "ohne": "Send it back."
+      },
+      "tr": {
+        "obj": "{obj} geri gönderin.",
+        "zitat": "Şunu geri gönderin: {zitat}.",
+        "ohne": "Geri gönderin."
+      }
+    },
+    "mitbringen": {
+      "objekt": "thema",
+      "alias": [
+        "mitnehmen",
+        "mitführen",
+        "bringen"
+      ],
+      "de": {
+        "obj": "Bringen Sie {obj} mit.",
+        "zitat": "Bringen Sie das mit: {zitat}.",
+        "ohne": "Bringen Sie mit, was im Brief steht."
+      },
+      "en": {
+        "obj": "Bring {obj} with you.",
+        "zitat": "Bring this with you: {zitat}.",
+        "ohne": "Bring what the letter lists."
+      },
+      "tr": {
+        "obj": "{obj} yanınızda getirin.",
+        "zitat": "Şunu yanınızda getirin: {zitat}.",
+        "ohne": "Mektupta yazanları yanınızda getirin."
+      },
+      "termin": true
+    },
+    "bereithalten": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Halten Sie {obj} bereit.",
+        "zitat": "Halten Sie das bereit: {zitat}.",
+        "ohne": "Halten Sie bereit, was im Brief steht."
+      },
+      "en": {
+        "obj": "Have {obj} ready.",
+        "zitat": "Have this ready: {zitat}.",
+        "ohne": "Have ready what the letter lists."
+      },
+      "tr": {
+        "obj": "{obj} hazır bulundurun.",
+        "zitat": "Şunu hazır bulundurun: {zitat}.",
+        "ohne": "Mektupta yazanları hazır bulundurun."
+      }
+    },
+    "erscheinen": {
+      "objekt": "keins",
+      "alias": [
+        "einfinden",
+        "kommen",
+        "vorsprechen",
+        "aufsuchen"
+      ],
+      "termin": true,
+      "de": {
+        "ohne": "Kommen Sie persönlich zum Termin."
+      },
+      "en": {
+        "ohne": "Come to the appointment in person."
+      },
+      "tr": {
+        "ohne": "Randevuya bizzat gelin."
+      }
+    },
+    "absagen": {
+      "objekt": "keins",
+      "de": {
+        "ohne": "Sagen Sie den Termin ab."
+      },
+      "en": {
+        "ohne": "Cancel the appointment."
+      },
+      "tr": {
+        "ohne": "Randevuyu iptal edin."
+      }
+    },
+    "kontaktieren": {
+      "objekt": "keins",
+      "alias": [
+        "wenden"
+      ],
+      "de": {
+        "ohne": "Melden Sie sich beim Amt."
+      },
+      "en": {
+        "ohne": "Contact the office."
+      },
+      "tr": {
+        "ohne": "Kurumla iletişime geçin."
+      },
+      "an_amt": true
+    },
+    "antworten": {
+      "objekt": "keins",
+      "de": {
+        "ohne": "Antworten Sie dem Amt."
+      },
+      "en": {
+        "ohne": "Reply to the office."
+      },
+      "tr": {
+        "ohne": "Kuruma cevap verin."
+      },
+      "an_amt": true
+    },
+    "angeben": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Geben Sie {obj} an.",
+        "zitat": "Geben Sie das an: {zitat}.",
+        "ohne": "Machen Sie die verlangten Angaben."
+      },
+      "en": {
+        "obj": "State {obj}.",
+        "zitat": "State the following: {zitat}.",
+        "ohne": "Give the requested details."
+      },
+      "tr": {
+        "obj": "{obj} belirtin.",
+        "zitat": "Şunu belirtin: {zitat}.",
+        "ohne": "İstenen bilgileri verin."
+      }
+    },
+    "abholen": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Holen Sie {obj} ab.",
+        "zitat": "Holen Sie das ab: {zitat}.",
+        "ohne": "Holen Sie es beim Amt ab."
+      },
+      "en": {
+        "obj": "Pick up {obj}.",
+        "zitat": "Pick up the following: {zitat}.",
+        "ohne": "Pick it up at the office."
+      },
+      "tr": {
+        "obj": "{obj} teslim alın.",
+        "zitat": "Şunu teslim alın: {zitat}.",
+        "ohne": "Kurumdan teslim alın."
+      }
+    },
+    "zurückgeben": {
+      "objekt": "thema",
+      "alias": [
+        "zurückbringen"
+      ],
+      "de": {
+        "obj": "Geben Sie {obj} zurück.",
+        "zitat": "Geben Sie das zurück: {zitat}.",
+        "ohne": "Geben Sie es zurück."
+      },
+      "en": {
+        "obj": "Return {obj}.",
+        "zitat": "Return the following: {zitat}.",
+        "ohne": "Return it."
+      },
+      "tr": {
+        "obj": "{obj} iade edin.",
+        "zitat": "Şunu iade edin: {zitat}.",
+        "ohne": "İade edin."
+      }
+    },
+    "bestätigen": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Bestätigen Sie {obj}.",
+        "zitat": "Bestätigen Sie das: {zitat}.",
+        "ohne": "Bestätigen Sie es dem Amt."
+      },
+      "en": {
+        "obj": "Confirm {obj}.",
+        "zitat": "Confirm the following: {zitat}.",
+        "ohne": "Confirm it to the office."
+      },
+      "tr": {
+        "obj": "{obj} onaylayın.",
+        "zitat": "Şunu onaylayın: {zitat}.",
+        "ohne": "Kuruma onay verin."
+      },
+      "an_amt": true
+    },
+    "nachweisen": {
+      "objekt": "thema",
+      "de": {
+        "zitat": "Weisen Sie das mit einem Beleg nach: {zitat}.",
+        "ohne": "Schicken Sie dem Amt einen Nachweis."
+      },
+      "en": {
+        "zitat": "Provide proof of the following: {zitat}.",
+        "ohne": "Send proof to the office."
+      },
+      "tr": {
+        "zitat": "Şunu bir belgeyle kanıtlayın: {zitat}.",
+        "ohne": "Kuruma kanıt belgesi gönderin."
+      },
+      "an_amt": true
+    },
+    "unterschreiben": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Unterschreiben Sie {obj}.",
+        "zitat": "Unterschreiben Sie das: {zitat}.",
+        "ohne": "Unterschreiben Sie."
+      },
+      "en": {
+        "obj": "Sign {obj}.",
+        "zitat": "Sign the following: {zitat}.",
+        "ohne": "Sign it."
+      },
+      "tr": {
+        "obj": "{obj} imzalayın.",
+        "zitat": "Şunu imzalayın: {zitat}.",
+        "ohne": "İmzalayın."
+      }
+    },
+    "ausfüllen": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Füllen Sie {obj} aus.",
+        "zitat": "Füllen Sie das aus: {zitat}.",
+        "ohne": "Füllen Sie das Formular aus."
+      },
+      "en": {
+        "obj": "Fill in {obj}.",
+        "zitat": "Fill in the following: {zitat}.",
+        "ohne": "Fill in the form."
+      },
+      "tr": {
+        "obj": "{obj} doldurun.",
+        "zitat": "Şunu doldurun: {zitat}.",
+        "ohne": "Formu doldurun."
+      }
+    },
+    "beantragen": {
+      "objekt": "thema",
+      "tr_kasus": "nom",
+      "de": {
+        "obj": "Beantragen Sie {obj}.",
+        "zitat": "Stellen Sie einen Antrag: {zitat}.",
+        "ohne": "Stellen Sie einen Antrag."
+      },
+      "en": {
+        "obj": "Apply for {obj}.",
+        "zitat": "Apply for the following: {zitat}.",
+        "ohne": "Submit an application."
+      },
+      "tr": {
+        "obj": "{obj} için başvurun.",
+        "zitat": "Şunun için başvurun: {zitat}.",
+        "ohne": "Başvuru yapın."
+      }
+    },
+    "prüfen": {
+      "objekt": "thema",
+      "alias": [
+        "überprüfen",
+        "kontrollieren"
+      ],
+      "de": {
+        "obj": "Prüfen Sie {obj}.",
+        "zitat": "Prüfen Sie das: {zitat}.",
+        "ohne": "Prüfen Sie die Angaben."
+      },
+      "en": {
+        "obj": "Check {obj}.",
+        "zitat": "Check the following: {zitat}.",
+        "ohne": "Check the details."
+      },
+      "tr": {
+        "obj": "{obj} kontrol edin.",
+        "zitat": "Şunu kontrol edin: {zitat}.",
+        "ohne": "Bilgileri kontrol edin."
+      }
+    },
+    "aufbewahren": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Bewahren Sie {obj} auf.",
+        "zitat": "Bewahren Sie das auf: {zitat}.",
+        "ohne": "Bewahren Sie den Brief auf."
+      },
+      "en": {
+        "obj": "Keep {obj}.",
+        "zitat": "Keep the following: {zitat}.",
+        "ohne": "Keep the letter."
+      },
+      "tr": {
+        "obj": "{obj} saklayın.",
+        "zitat": "Şunu saklayın: {zitat}.",
+        "ohne": "Mektubu saklayın."
+      }
+    },
+    "beachten": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Beachten Sie {obj}.",
+        "zitat": "Beachten Sie das: {zitat}.",
+        "ohne": "Beachten Sie die Hinweise im Brief."
+      },
+      "en": {
+        "obj": "Note {obj}.",
+        "zitat": "Note the following: {zitat}.",
+        "ohne": "Note the information in the letter."
+      },
+      "tr": {
+        "obj": "{obj} dikkate alın.",
+        "zitat": "Şunu dikkate alın: {zitat}.",
+        "ohne": "Mektuptaki bilgileri dikkate alın."
+      }
+    },
+    "abwarten": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Warten Sie auf {obj}.",
+        "zitat": "Warten Sie darauf: {zitat}.",
+        "ohne": "Warten Sie ab."
+      },
+      "en": {
+        "obj": "Wait for {obj}.",
+        "zitat": "Wait for the following: {zitat}.",
+        "ohne": "Wait."
+      },
+      "tr": {
+        "obj": "{obj} bekleyin.",
+        "zitat": "Şunu bekleyin: {zitat}.",
+        "ohne": "Bekleyin."
+      }
+    },
+    "sorgen": {
+      "objekt": "keins",
+      "nur_wenn": "Deckung",
+      "de": {
+        "ohne": "Sorgen Sie dafür, dass genug Geld auf dem Konto ist."
+      },
+      "en": {
+        "ohne": "Make sure there is enough money in your account."
+      },
+      "tr": {
+        "ohne": "Hesabınızda yeterli para olmasını sağlayın."
+      }
+    }
+  },
+  "bedingungen": [
+    {
+      "id": "schon_bezahlt",
+      "muster": "\\b(bereits|schon)\\b.*\\b(überwiesen|bezahlt|gezahlt|beglichen|erfolgt|geleistet)\\b",
+      "de": "Wenn Sie schon bezahlt haben:",
+      "en": "If you have already paid:",
+      "tr": "Ödemeyi zaten yaptıysanız:"
+    },
+    {
+      "id": "nicht_hochgeladen",
+      "muster": "\\bnicht\\b.*\\bhochgeladen\\b",
+      "de": "Wenn Sie es noch nicht im Portal hochgeladen haben:",
+      "en": "If you have not uploaded it to the portal yet:",
+      "tr": "Henüz portala yüklemediyseniz:"
+    },
+    {
+      "id": "nicht_kommen",
+      "muster": "verhindert|Verhinderung|\\bnicht\\b.*\\b(wahrnehmen|erscheinen|kommen|teilnehmen)\\b",
+      "de": "Wenn Sie nicht kommen können:",
+      "en": "If you cannot come:",
+      "tr": "Gelemeyecekseniz:"
+    },
+    {
+      "id": "nicht_rechtzeitig",
+      "muster": "\\bnicht\\b.*\\b(rechtzeitig|fristgerecht)\\b",
+      "de": "Wenn Sie es nicht rechtzeitig schaffen:",
+      "en": "If you cannot make it in time:",
+      "tr": "Zamanında yetiştiremezseniz:"
+    },
+    {
+      "id": "krank",
+      "muster": "erkrank|arbeitsunfähig|\\bkrank\\b",
+      "de": "Wenn Sie krank sind:",
+      "en": "If you are ill:",
+      "tr": "Hastaysanız:"
+    },
+    {
+      "id": "verloren",
+      "muster": "verloren|Verlust",
+      "de": "Wenn Sie es verloren haben:",
+      "en": "If you have lost it:",
+      "tr": "Kaybettiyseniz:"
+    },
+    {
+      "id": "nicht_einverstanden",
+      "muster": "nicht einverstanden|Einwände|Einwendungen",
+      "de": "Wenn Sie nicht einverstanden sind:",
+      "en": "If you do not agree:",
+      "tr": "Kabul etmiyorsanız:"
+    },
+    {
+      "id": "einverstanden",
+      "muster": "\\beinverstanden\\b",
+      "de": "Wenn Sie einverstanden sind:",
+      "en": "If you agree:",
+      "tr": "Kabul ediyorsanız:"
+    },
+    {
+      "id": "aenderung",
+      "muster": "Änderung|\\bändern\\b|geändert",
+      "de": "Wenn sich etwas ändert:",
+      "en": "If anything changes:",
+      "tr": "Bir değişiklik olursa:"
+    }
+  ],
+  "texte": {
+    "de": {
+      "frist": "Frist",
+      "gueltig": "Möglich bis",
+      "bis_termin": "Bis zum Termin",
+      "termin": "Termin",
+      "uhr": "um {uhr} Uhr",
+      "empfaenger": "Empfänger",
+      "ort": "Ort",
+      "nur_fall": "Nur in diesem Fall: {zitat}.",
+      "nur_faelle": "Nur in bestimmten Fällen (siehe Brief):",
+      "entfaellt": "Zurzeit nicht nötig:",
+      "grund": "Grund laut Brief",
+      "wiederkehrend": "Regelmäßig wiederholen (siehe Brief).",
+      "lastschrift": "Sie müssen nichts überweisen. Der Betrag wird von Ihrem Konto abgebucht.",
+      "lastschrift_am": "Sie müssen nichts überweisen. {betrag} wird am {datum} von Ihrem Konto abgebucht.",
+      "deckung": "Sorgen Sie dafür, dass genug Geld auf dem Konto ist.",
+      "an": "An"
+    },
+    "en": {
+      "frist": "Deadline",
+      "gueltig": "Possible until",
+      "bis_termin": "By the appointment",
+      "termin": "Appointment",
+      "uhr": "at {uhr}",
+      "empfaenger": "Recipient",
+      "ort": "Place",
+      "nur_fall": "Only in this case (German text): {zitat}.",
+      "nur_faelle": "Only in certain cases (see the letter):",
+      "entfaellt": "Not necessary at the moment:",
+      "grund": "Reason in the letter",
+      "wiederkehrend": "Repeat regularly (see the letter).",
+      "lastschrift": "You do not need to transfer anything. The amount will be debited from your account.",
+      "lastschrift_am": "You do not need to transfer anything. {betrag} will be debited from your account on {datum}.",
+      "deckung": "Make sure there is enough money in your account.",
+      "an": "To"
+    },
+    "tr": {
+      "frist": "Son tarih",
+      "gueltig": "Şu tarihe kadar mümkün",
+      "bis_termin": "Randevuya kadar",
+      "termin": "Randevu",
+      "uhr": "saat {uhr}",
+      "empfaenger": "Alıcı",
+      "ort": "Yer",
+      "nur_fall": "Sadece şu durumda (Almanca metin): {zitat}.",
+      "nur_faelle": "Sadece belirli durumlarda (mektuba bakın):",
+      "entfaellt": "Şu anda gerekli değil:",
+      "grund": "Mektuptaki gerekçe",
+      "wiederkehrend": "Düzenli olarak tekrarlayın (mektuba bakın).",
+      "lastschrift": "Havale yapmanıza gerek yok. Tutar hesabınızdan çekilecek.",
+      "lastschrift_am": "Havale yapmanıza gerek yok. {betrag}, {datum} tarihinde hesabınızdan çekilecek.",
+      "deckung": "Hesabınızda yeterli para olmasını sağlayın.",
+      "an": "Kime"
+    }
+  }
+}

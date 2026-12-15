@@ -28,3 +28,23 @@ fs.mkdirSync(path.join(wurzel, 'dist'), { recursive: true });
 const ziel = path.join(wurzel, 'dist', 'wortketten.js');
 fs.writeFileSync(ziel, out);
 console.log(`${ziel}: ${(out.length / 1024).toFixed(0)} KB, ${daten.lexikon.length} Lexikon-Dateien, ${daten.ketten.length} Ketten-Dateien`);
+
+/* Zweites, eigenes Bündel: Übersetzung (Einfaches Deutsch, Türkisch, Englisch). Wahlweise – die Engine läuft ohne.
+   Im Browser nach wortketten.js laden:  <script src="wortketten-uebersetzung.js"></script>
+   const ue = WortkettenUebersetzung.erstelle();  ue.uebersetze(eng.brief(text), 'tr')
+   Entfernen: diese Datei weglassen (und src/uebersetzung.js, daten/uebersetzung) – sonst ändert sich nichts. */
+if (fs.existsSync(path.join(wurzel, 'src', 'uebersetzung.js'))) {
+  const ordner = path.join(wurzel, 'daten', 'uebersetzung');
+  const udaten = { handlungen: JSON.parse(fs.readFileSync(path.join(ordner, 'handlungen.json'), 'utf8')),
+    woerter: JSON.parse(fs.readFileSync(path.join(ordner, 'woerter.json'), 'utf8')) };
+  const code = fs.readFileSync(path.join(wurzel, 'src', 'uebersetzung.js'), 'utf8');
+  let u = `/* Wortketten-Übersetzung – gebündelt am ${new Date().toISOString().slice(0, 10)}. Eigenes Zusatzmodul zu wortketten.js. */\n`;
+  u += '(function (global) {\n"use strict";\nconst modul = { exports: {} };\n(function (module, exports) {\n' + code + '\n})(modul, modul.exports);\n';
+  u += `const DATEN = ${JSON.stringify(udaten)};\n`;
+  u += 'const U = modul.exports;\nconst api = { erstelle: (opt) => U.erstelle(Object.assign({ daten: DATEN }, opt || {})), version: U.VERSION };\n';
+  u += 'if (typeof module === "object" && module.exports) module.exports = api; else global.WortkettenUebersetzung = api;\n';
+  u += '})(typeof globalThis !== "undefined" ? globalThis : this);\n';
+  const uziel = path.join(wurzel, 'dist', 'wortketten-uebersetzung.js');
+  fs.writeFileSync(uziel, u);
+  console.log(`${uziel}: ${(u.length / 1024).toFixed(0)} KB, ${Object.keys(udaten.handlungen.handlungen).length} Handlungen`);
+}

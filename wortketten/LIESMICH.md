@@ -60,7 +60,26 @@ Werkzeuge:
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
 | `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz, schmale Handy-Zeilen (8 erfundene Fälle) |
 | `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
-| `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps |
+| `node test/uebersetzung.js` | Übersetzungs-Modul: 14 erfundene Sätze × 3 Sprachen, dazu „brief() bleibt unverändert“ (43 Prüfungen) |
+| `node werkzeuge/uebersetzung.js ordner … [--sprache tr] [--zeige 20] [--grund x]` | Abdeckung der Übersetzung über viele Briefe, nicht übersetzte Handlungen nach Häufigkeit |
+| `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps; dazu getrennt `dist/wortketten-uebersetzung.js` |
+
+## Übersetzung (Zusatzmodul, wahlweise)
+
+`src/uebersetzung.js` mit den Daten in `daten/uebersetzung/` macht aus den Aufgaben eines Briefs kurze feste Sätze in **Einfachem Deutsch, Türkisch und Englisch**. Es ist ein eigenes Modul: Die Engine lädt es nicht, `brief()` liefert mit und ohne dieselben Felder (die Engine gibt jeder Aufgabe nur zusätzlich `kern` mit: Verb, Rollen, Betrag, Termin, Bedingung).
+
+```js
+const U = require('./src/uebersetzung.js');     // Browser: dist/wortketten-uebersetzung.js → window.WortkettenUebersetzung
+const ue = U.erstelle();
+ue.uebersetze(eng.brief(text), 'tr');           // { saetze: [{ text, zeilen, sicher, teilweise, grund, original }], abdeckung }
+```
+
+- Übersetzt wird nur, was sicher verstanden ist: bekannte Handlung (26 Stück, z. B. überweisen, einreichen, mitbringen, erscheinen, mitteilen), nicht verneint, Sicherheit ≥ 0,75. Sonst `sicher: false` mit `grund`, und die App zeigt den deutschen Satz.
+- Datum, Uhrzeit und Betrag bleiben unverändert. Dokumentnamen stehen in EN/TR zusätzlich auf Deutsch in Klammern; unbekannte Wörter werden nicht geraten, sondern auf Deutsch in „…“ gezeigt.
+- Bedingungen („Wenn Sie schon bezahlt haben: …“) werden über Muster übersetzt; passt keines, steht die Bedingung auf Deutsch dabei (`teilweise: true`).
+- Abdeckung auf den 540 Briefen (Klartext): 438 von 585 Aufgaben (74,9 %), davon 35 mit deutscher Bedingung oder Liste. Nicht übersetzt: unbekannte Handlung 105, unsicher 41, Empfänger nicht das Amt 1. Auf den App-OCR-Texten von Teil 5: 174 von 209 (83,3 %).
+- Die türkischen und englischen Muster sind von Hand geschrieben und sollten von Muttersprachlern geprüft werden.
+- **Entfernen**: `src/uebersetzung.js`, `daten/uebersetzung/`, `test/uebersetzung.js`, `werkzeuge/uebersetzung.js` löschen und `dist/wortketten-uebersetzung.js` nicht mehr einbinden. Die Engine und alle anderen Tests laufen unverändert weiter.
 
 ## Daten
 
@@ -154,4 +173,4 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 - Die Engine ist **regelbasiert**: Was weder im Lexikon steht noch geraten werden kann, wird als `offen` markiert (`verb_unbekannt`, `bedeutung_mehrdeutig`, `partikel_fehlt`).
 - Die `sicherheit` sinkt in diesen Fällen. Solche Sätze sollen in einer App markiert werden, statt frei übersetzt zu werden.
 - **OCR**: Was Tesseract verliest (Ziffern in Datumsangaben, fehlende Wörter, zerrissene Zeilen im zweispaltigen Kopf), kann die Engine nicht zurückholen. Auf Teil 5 sinkt die Quote vom Klartext (100 %) zum Bild nur mit Tesseract (86,6 %) um 13 Punkte, mit der ganzen Bildkette der App (91,6 %) um 8 Punkte; am stärksten betroffen sind Frist (75 %), weitere Fristen (78 %) und Briefart (80 %).
-- Die Übersetzung ist der nächste Schritt: Jeder Rahmen (Handlung, Modalität, Rollen, Frist) wird mit Satzmustern der Zielsprache erzeugt.
+- **Übersetzung**: nur Aufgaben (was der Leser tun muss), nicht der ganze Brief; Erklärtexte und Begründungen bleiben Sache der App. Listen und Nebensätze, die die Muster nicht kennen, bleiben Deutsch.

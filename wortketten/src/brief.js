@@ -140,6 +140,24 @@ function aufAntrag(f) {
 }
 
 /* „verpflichtet zu erscheinen“, „verpflichtet auszusagen“: die eigentliche Handlung ist der zu-Infinitiv */
+/* Bausteine einer Aufgabe für Folgemodule (z. B. die Übersetzung): Rollen ohne den Leser, Betrag, Termin, Bedingung, Sicherheit.
+   Nur lesend abgeleitet – die Felder des Briefs hängen nicht davon ab. */
+function kernVon(g, f) {
+  const rolle = r => r && { text: r.text || null, lemma: r.lemma || null, typ: r.typ || [], ref: r.ref || null };
+  const rollen = {};
+  for (const [k, v] of Object.entries(g.rollen || {})) if (k !== 'agens' || (v && v.ref !== 'leser')) rollen[k] = rolle(v);
+  const bed = f.bedingung || f.bedingung_neg || g.bedingung || null;
+  return {
+    verb: g.verb || null, negiert: !!(g.negiert || f.negiert), rollen,
+    betrag: g.betrag != null ? betragText(g.betrag) : (f.betrag != null ? betragText(f.betrag) : null),
+    termin: g.termin || f.termin || null,
+    bedingung: bed ? { handlung: bed.handlung || bed.verb || null, negiert: !!bed.negiert, modal: bed.modal || null, text: bed.text || null,
+      rollen: Object.fromEntries(Object.entries(bed.rollen || {}).map(([k, v]) => [k, rolle(v)])), umgekehrt: !!f.bedingung_neg } : null,
+    sicherheit: f.sicherheit != null ? f.sicherheit : (g.sicherheit != null ? g.sicherheit : null),
+    offen: f.offen || g.offen || null,
+  };
+}
+
 function zuHandlung(h, f) {
   if (!['verpflichten', 'anhalten', 'gehalten'].includes(h) || f.inhalt) return h;
   const m = /\bzu ([a-zäöüß]+(?:en|ern|eln))\s*$|\b(ab|an|auf|aus|bei|ein|mit|nach|vor|zurück|weiter|teil|fest|dar|her|hin)zu([a-zäöüß]+(?:en|ern|eln))\s*$/.exec(String(f.text || ''));
@@ -289,6 +307,7 @@ function fasseZusammen(analyse, eng) {
         (f.bedingung || f.bedingung_neg || beiFall) && !(vs && vs.ergebnis === 'erfuellt') ? { bedingt: true } : {},
         fr0 && fr0.bezug === 'termin' && !fr0.vor ? { bis_termin: true } : {},
         vs ? { voraussetzung: vs } : {}, vs && vs.ergebnis === 'fehlt' ? { entfaellt: true } : {});
+      auf.kern = kernVon(anordnung && f.inhalt ? f.inhalt : f, f);
       const entfaellt = !!auf.entfaellt;
       /* Datum in einer Klammer des Satzes: „(gültig bis 14.10.2027)“ – die Aufgabe ist bis zum Ablauf eines Dokuments möglich, keine dringende Frist;
          „(erster Nachweis fällig bis 31.03.2027)“ – die Frist der Aufgabe */
