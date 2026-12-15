@@ -45,6 +45,21 @@ const faelle = [
       { name: 'volle Zeile endet groß, nächste Zeile groß', feld: 'frist', soll: '12.11.2027',
         text: k + 'Nach § 55 OWiG erhalten Sie\nGelegenheit, sich innerhalb einer\nWoche nach Zugang dieses Schreibens\nzu äußern.\nMit freundlichen Grüßen' },
     ]; })(),
+  /* OCR-Lesefehler in Daten und Beträgen (src/ocr.js) */
+  ...(() => { const k = 'Stadt Musterhausen\nDatum: 01.11.2027\nBetreff: Gebührenbescheid\nSehr geehrte Frau Beispiel,\n';
+    const f = (name, feld, soll, satz, kopf = k) => ({ name, feld, soll, text: kopf + satz + '\nMit freundlichen Grüßen' });
+    return [
+      f('Datum ohne zweiten Punkt', 'frist', '15.11.2027', 'Bitte überweisen Sie 40,00 EUR bis zum 15.112027 an die Stadtkasse.'),
+      f('Komma und Doppelpunkt im Datum', 'frist', '15.11.2027', 'Bitte überweisen Sie 40,00 EUR bis zum 15,11:2027 an die Stadtkasse.'),
+      f('O statt 0, l statt 1', 'frist', '10.11.2027', 'Bitte überweisen Sie 40,00 EUR bis zum lO.ll.2O27 an die Stadtkasse.'),
+      f('Anführungszeichen im Datum', 'frist', '15.11.2027', 'Bitte überweisen Sie 40,00 EUR bis zum 15.11. ‚2027 an die Stadtkasse.'),
+      f('unmögliches Jahr (0 als 8 gelesen)', 'briefdatum', '01.11.2027', 'Bitte überweisen Sie 40,00 EUR bis zum 15.11.2027.', k.replace('01.11.2027', '01.11.2827')),
+      f('verlesenes Etikett ohne Anrede', 'briefdatum', '01.11.2027', 'Bitte überweisen Sie 40,00 EUR bis zum 15.11.2027.', 'Amtsgericht Musterhausen\nDatun: 01.11.2027\nBetreff: Mahnbescheid\n'),
+      f('Betrag mit Punkt statt Komma', 'betrag', '86,40 EUR', 'Bitte überweisen Sie 86.40 EUR bis zum 15.11.2027.'),
+      f('Betrag mit Leerzeichen und verlesenem EUR', 'betrag', '86,40 EUR', 'Bitte überweisen Sie 86, 40 FUR bis zum 15.11.2027.'),
+      /* nicht reparieren: Nummer ohne Datumswort, Aufzählung mit Kommas */
+      f('Nummer bleibt Nummer', 'frist', null, 'Ihr Zeichen lautet Az. 2611.2027, bitte stets angeben.'),
+    ]; })(),
 ];
 let ok = 0;
 for (const f of faelle) {

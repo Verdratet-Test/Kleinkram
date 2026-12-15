@@ -10,7 +10,7 @@ const path = require('path');
 const wurzel = path.join(__dirname, '..');
 const { ladeDaten } = require('../src/laden.js');
 
-const module_ = ['merkmale', 'token', 'lexikon', 'ketten', 'satz', 'tabelle', 'brief', 'engine'];
+const module_ = ['merkmale', 'ocr', 'token', 'lexikon', 'ketten', 'satz', 'tabelle', 'brief', 'engine'];
 const daten = ladeDaten(path.join(wurzel, 'daten'));
 let out = `/* Wortketten-Engine – gebündelt am ${new Date().toISOString().slice(0, 10)}. Regelbasierte Analyse deutscher Behördensprache. */\n`;
 out += '(function (global) {\n"use strict";\nconst quellen = {};\nconst cache = {};\n';
@@ -21,7 +21,7 @@ for (const m of module_) {
 }
 out += `const DATEN = ${JSON.stringify(daten)};\n`;
 out += 'const E = require("./engine.js");\n';
-out += 'const api = { erstelle: (opt) => E.erstelle(Object.assign({ daten: DATEN }, opt || {})), version: "0.12.4" };\n';
+out += 'const api = { erstelle: (opt) => E.erstelle(Object.assign({ daten: DATEN }, opt || {})), version: "0.12.5" };\n';
 out += 'if (typeof module === "object" && module.exports) module.exports = api; else global.Wortketten = api;\n';
 out += '})(typeof globalThis !== "undefined" ? globalThis : this);\n';
 fs.mkdirSync(path.join(wurzel, 'dist'), { recursive: true });

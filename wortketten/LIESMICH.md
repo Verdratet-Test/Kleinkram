@@ -99,7 +99,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **144/159 (90,6 %)** ¹ ³ |
+| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **146/159 (91,8 %)** ¹ ³ |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
 | 10 weitere Briefe (3. Runde, 21–30) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 59/80 (73,8 %) |
@@ -127,11 +127,14 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 200 Briefe Teil 5 nach den Regeln der 12. Runde (alle älteren Werte unverändert) | **1600/1600** ⁶ |
 | Teil 5 als **Bild → Tesseract (wie in der App) → Engine**, Engine im Stand des ersten Laufs | 1273/1600 (79,6 %) ⁶ ⁷ |
 | dasselbe mit der Engine nach den Regeln der 12. Runde, vor den OCR-Regeln | 1310/1600 (81,9 %, noch mit den alten SEPA-Soll-Werten) ⁷ |
-| dasselbe nach den OCR-Regeln (Kopf, Anrede, Absätze, schmale Zeilen) | **1386/1600 (86,6 %)** ⁶ ⁷ |
+| dasselbe nach den OCR-Regeln (Kopf, Anrede, Absätze, schmale Zeilen) | **1396/1600 (87,3 %)** ⁶ ⁷ (vor der OCR-Reparatur 0.12.5: 86,6 %) |
 | Teil 5 durch die **ganze Bildkette der App** (`prepDoc`: Blatt finden, entzerren, bis 2× hochrechnen, Licht ausgleichen, schärfen, gerade richten → `ocrEigen`), Engine im Stand des ersten Laufs | 1369/1600 (85,6 %) ⁶ ⁸ |
-| dasselbe mit der Engine jetzt | **1466/1600 (91,6 %)** ⁶ ⁸ |
+| dasselbe mit der Engine jetzt | **1468/1600 (91,8 %)** ⁶ ⁸ (vor 0.12.5: 91,6 %) |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
-| OCR-Test, 18 erfundene Fälle (inkl. Fristdatum am Zeilenende, schmale Spalten) | **18/18** |
+| OCR-Test, 27 erfundene Fälle (inkl. Fristdatum am Zeilenende, schmale Spalten, Lesefehler in Daten und Beträgen) | **27/27** |
+| OCR-Lesefehler simuliert (Teil 5, 35–50 % der Daten, Beträge, Uhrzeiten, „Datum:“ beschädigt; 5 Zufallsläufe) | 0.12.4: 86,6–88,3 % → 0.12.5: **99,9–100 %** |
+| Gegenprobe Lesefehler auf Briefen, an denen nicht entwickelt wurde (1–60 / 81–90 / 151–200, 50 % beschädigt) | 0.12.4: 80,4 / 82,5 / 89,8 % → 0.12.5: **99,6 / 100 / 100 %** (= Klartext) |
+| OCR-Reparatur verändert saubere Texte | **0 von 550** |
 | Schmale Spalten: Teil 5 künstlich auf 35 / 45 / 60 Zeichen umbrochen (wie Handy-OCR) | 0.12.3: 90,5 % / 88,9 % / 99,0 % → 0.12.4: **99,2 % / 99,4 % / 99,5 %** |
 | Gegenprobe schmale Spalten auf Briefen, an denen nicht entwickelt wurde (1–60 / 81–90 / 151–200, je 35 Zeichen) | 0.12.3: 88,5 % / 93,8 % / 98,5 % → 0.12.4: **98,1 % / 100 % / 100 %** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
@@ -174,5 +177,5 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 
 - Die Engine ist **regelbasiert**: Was weder im Lexikon steht noch geraten werden kann, wird als `offen` markiert (`verb_unbekannt`, `bedeutung_mehrdeutig`, `partikel_fehlt`).
 - Die `sicherheit` sinkt in diesen Fällen. Solche Sätze sollen in einer App markiert werden, statt frei übersetzt zu werden.
-- **OCR**: Was Tesseract verliest (Ziffern in Datumsangaben, fehlende Wörter, zerrissene Zeilen im zweispaltigen Kopf), kann die Engine nicht zurückholen. Auf Teil 5 sinkt die Quote vom Klartext (100 %) zum Bild nur mit Tesseract (86,6 %) um 13 Punkte, mit der ganzen Bildkette der App (91,6 %) um 8 Punkte; am stärksten betroffen sind Frist (75 %), weitere Fristen (78 %) und Briefart (80 %).
+- **OCR**: `src/ocr.js` repariert vor der Analyse typische Lesefehler, wenn das Ergebnis eindeutig ist: Trennzeichen in Daten („15,11:2027“, „15.112027“, „15.11. ‚2027“), O/l statt 0/1 in Datumsformen, unmögliche Jahre („2827“), Beträge („86.40 EUR“, „86, 40 FUR“). Abschalten: `eng.analysiere(text, { ocr: false })`. Nicht zurückholen kann die Engine, was Tesseract ganz verliert oder als andere gültige Ziffer liest („11.06.“ statt „11.08.“, „22.1.2027“ statt „22.11.2027“), fehlende Wörter und zerrissene Zeilen im zweispaltigen Kopf. Auf Teil 5 sinkt die Quote vom Klartext (100 %) zum Bild nur mit Tesseract (86,6 %) um 13 Punkte, mit der ganzen Bildkette der App (91,6 %) um 8 Punkte; am stärksten betroffen sind Frist (75 %), weitere Fristen (78 %) und Briefart (80 %).
 - **Übersetzung**: nur Aufgaben (was der Leser tun muss), nicht der ganze Brief; Erklärtexte und Begründungen bleiben Sache der App. Listen und Nebensätze, die die Muster nicht kennen, bleiben Deutsch.

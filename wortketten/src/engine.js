@@ -6,6 +6,7 @@
 const T = require('./token.js');
 const L = require('./lexikon.js');
 const K = require('./ketten.js');
+const O = require('./ocr.js');
 
 function erstelle(opt = {}) {
   const daten = opt.daten || require('./laden.js').ladeDaten(opt.ordner);
@@ -22,7 +23,7 @@ function erstelle(opt = {}) {
 
   return {
     lex, regeln,
-    version: '0.12.4',
+    version: '0.12.5',
     /** Prüft, ob ein Text als Ganzes von der Kette id erkannt wird (für Beispiele in den Daten) */
     findeKette(text, id) {
       let tokens = T.zerlege(text).filter(t => t.art !== 'UMBRUCH' && t.art !== 'ABSATZ');
@@ -51,7 +52,8 @@ function erstelle(opt = {}) {
     abschnitte: text => T.abschnitte(T.zerlege(text)),
     analysiere(text, o = {}) {
       if (!S) throw new Error('Satzlogik (satz.js) fehlt');
-      return S.analysiereText(text, this, o);
+      /* OCR-Lesefehler in Daten und Beträgen vorher reparieren (abschalten: { ocr: false }) */
+      return S.analysiereText(o.ocr === false ? text : O.repariere(text), this, o);
     },
     /** Zusammenfassung eines ganzen Briefs: Aufgaben, Fristen, Termin, Betrag, Zahlung, Antrag, Briefart */
     brief(text) {

@@ -99,6 +99,12 @@ function briefdatumAus(analyse, abschnitte0) {
     const m = re.exec(a.text.trim());
     if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
   }
+  /* eigene Zeile „Datun: 22.02.2029“ (Etikett bis auf ein Zeichen „Datum“, verlesen) – auch ohne Anrede im Brief */
+  for (const a of abschnitte) {
+    if (a.art !== 'zeile' && a.art !== 'satz') continue;
+    const m = /^([A-ZÄÖÜ][a-zäöüß]{3,6})\s*:\s*(\d{1,2}\.\d{1,2}\.\d{4})$/.exec(String(a.text).trim());
+    if (m && abstand(m[1].toLowerCase(), 'datum') <= 1) return m[2].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
+  }
   /* „Datum: …“ mitten in einem Abschnitt (die Kopfzeile davor endete klein: „Stammumfang 168 cm“ + „Datum: 22.10.2026“);
      im Briefkopf auch ohne Doppelpunkt („Geschäftszeichen 78-225/26     Datum 11.12.2026“) */
   const ia = abschnitte.findIndex(a => ANREDE.test(String(a.text)));
