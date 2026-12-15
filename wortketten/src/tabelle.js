@@ -203,8 +203,8 @@ function leseTabelle(segs, eng) {
   /* Ergebnis der Rechnung */
   /* Rechenvarianten („Prognose bei jährlicher Rentenanpassung von 2 %“, „Beispiel“, „Szenario“) sind kein Ergebnis */
   const VARIANTE = /^(prognose|szenario|variante|beispiel|modellrechnung)\b|\bbei (einer )?(jährlicher|angenommener|unterstellter) /i;
-  /* Höchstbeträge („bis 796,00 EUR“), Alternativen, zweckgebundene oder nur auf Antrag gewährte Posten sind nicht der Betrag, der dem Leser zusteht */
-  const NEBEN = /^alternativ|zweckgebunden|\bauf antrag\b|wahlweise|optional/i;
+  /* Höchstbeträge („bis 796,00 EUR“), Alternativen, zweckgebundene (auch der Entlastungsbetrag nach § 45b SGB XI, der nur gegen Belege erstattet wird) oder nur auf Antrag gewährte Posten sind nicht der Betrag, der dem Leser zusteht */
+  const NEBEN = /^alternativ|zweckgebunden|entlastungsbetrag|\bauf antrag\b|wahlweise|optional/i;
   const hoechst = z => z.zellen.slice(1).some(c => /^\s*(bis|max\.?|maximal|höchstens)\s+[\d.]+,\d\d/i.test(c));
   const nebenposten = z => z.rolle !== 'endbetrag' && (NEBEN.test(z.bezeichnung + ' ' + (z.zusatz || '')) || hoechst(z));
   let mitBetrag = zeilen.filter(z => z.betrag != null && !(z.rolle !== 'endbetrag' && VARIANTE.test(z.bezeichnung)));

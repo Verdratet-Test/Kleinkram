@@ -58,6 +58,7 @@ Werkzeuge:
 | `node test/blindtest.js` | Blindtest auf 24 fremden Briefen (`--zeige`) |
 | `node test/voraussetzung.js` | Voraussetzungen über Satzgrenzen (39 erfundene Fälle) |
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
+| `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz (5 erfundene Fälle) |
 | `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
 | `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps |
 
@@ -103,7 +104,13 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 90 Briefe 01–90 nach den Regeln der 10. Runde (dazu v2 01–10: 80/80) | **717/720** ⁴ |
 | 200 Briefe (11. Runde, 217–416, 50 Themen × 4 Fallen), ohne Lösung durchgelaufen, gegen Prüfpunkte aus den Kernaussagen | 407/611 (66,6 %), ohne Briefdatum 353/411 (85,9 %); 42 von 200 Briefen ganz richtig ⁵ |
 | 200 Briefe 217–416 nach den Regeln der 11. Runde (alle älteren Werte unverändert) | **611/611**, Betreff 200/200 ⁵ |
+| 200 Briefe (12. Runde, Teil 5, 151–350), ohne Lösung durchgelaufen, gegen die Soll-Werte des Nutzers | 1520/1600 (95,0 %), 151 von 200 Briefen ganz richtig |
+| 200 Briefe Teil 5 nach den Regeln der 12. Runde (alle älteren Werte unverändert) | **1584/1600 (99,0 %)**, 192 ganz richtig; die 16 übrigen Felder sind die SEPA-Briefe ⁶ |
+| Teil 5 als **Bild → Tesseract (wie in der App) → Engine**, Engine im Stand des ersten Laufs | 1267/1600 (79,2 %) ⁷ |
+| dasselbe mit der Engine nach den Regeln der 12. Runde, vor den OCR-Regeln | 1310/1600 (81,9 %) ⁷ |
+| dasselbe nach den OCR-Regeln (Kopf, Anrede, Absätze) | **1375/1600 (85,9 %)** ⁷ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
+| OCR-Test, 5 erfundene Fälle | **5/5** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.
@@ -115,6 +122,10 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 ⁵ Für 217–416 gab es statt der 8 Felder eine Kernaussage je Brief („Neue Frist 19.01.2027 ersetzt 11.01.2027“, „Derzeit keine Pflicht (zahlen). Freigabe fehlt.“). Daraus wurden nur eindeutige Prüfpunkte abgeleitet (Briefdatum, Frist, Termin, Betrag, Zahlung, Antrag, Handlungsfrist, Voraussetzung). Die Briefart wurde nicht bewertet. Die Briefe folgen 50 Vorlagen mit je 4 Varianten; die Zahl nach den Regeln ist deshalb optimistisch, für neue Briefe gilt der erste Lauf. Größter Fehler im ersten Lauf war das Briefdatum in einer Bezugszeile („Az. 97-217/26  /  10.12.2026“, „Geschäftszeichen … Datum 11.12.2026“).
 
 ⁴ Neue Festlegung seit Runde 10: Wird ein Betrag nur abgebucht (Lastschrift, „bitte nicht überweisen“), ist `zahlung` = `lastschrift` und die Briefart `bescheid` (bei einer Festsetzung) oder `benachrichtigung`. Die Soll-Werte der Briefe 15, 17 und 57 (vorher `ja` / `zahlungsaufforderung`) wurden darauf umgestellt. Festgelegt vom Nutzer: Ein Gebühren- oder Rückforderungsbescheid mit Zahlungsfrist ist `zahlungsaufforderung`. Die Soll-Werte von 172 und 191 (vorher `bescheid`) wurden darauf umgestellt. Ausnahme, ebenfalls vom Nutzer festgelegt: Wird ein Antrag abgelehnt und die Zahlung trotzdem verlangt („Ratenantrag abgelehnt, einmalig … bis … überweisen“), bleibt die Briefart `ablehnung`. Die Zahlung steht in `zahlung: ja` und in der Frist.
+
+⁶ Offener Widerspruch: Die Soll-Werte von Teil 5 werten die Kfz- und Grundsteuerbescheide mit SEPA-Lastschrift (8 Briefe) als `zahlung: ja` / `zahlungsaufforderung`. Nach der Festlegung aus Runde 10 (⁴) ist das `lastschrift` / `bescheid`. Die Engine folgt der Festlegung aus Runde 10, bis der Nutzer anders entscheidet.
+
+⁷ OCR wie in der Kleinkram-App: tesseract.js 5.1.1, tesseract.js-core 5.1.1, Sprachdaten `deu` 4.0.0 best_int (@tesseract.js-data/deu 1.0.0), Seitensegmentierung Standard, Vorverarbeitung wie `prepCanvas` (höchstens 2400 px, Graustufen, Kontrastspreizung). Das Zuschneiden und Entzerren der App (`prepDoc`) ist nicht nachgebaut. Die Bilder sind 1042 px breit (etwa 125 dpi bei A4); 95,5 % der Datumsangaben und alle Soll-Beträge kommen wörtlich durch, 7,4 % der Soll-Daten, die im Text stehen, sind verlesen. Nach Scan-Art (Felder richtig, Stand nach den OCR-Regeln): sauber 90,1 %, Scanner 84,0 %, Fax 87,5 %, Foto 82,2 %, schiefes Foto 81,6 %; 94 von 200 Briefen ganz richtig (auf Klartext 192). Die OCR-Regeln sind allgemein: Datum am Ende einer Anschriftzeile mit verlesenem Etikett („Darum:“), Anrede mit beschädigtem Anfang, Betreff ohne Etikett am Ende des Anschriftenblocks, Leerzeile mitten im Satz, Unterstrich-Reste.
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
@@ -138,4 +149,5 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 
 - Die Engine ist **regelbasiert**: Was weder im Lexikon steht noch geraten werden kann, wird als `offen` markiert (`verb_unbekannt`, `bedeutung_mehrdeutig`, `partikel_fehlt`).
 - Die `sicherheit` sinkt in diesen Fällen. Solche Sätze sollen in einer App markiert werden, statt frei übersetzt zu werden.
+- **OCR**: Was Tesseract verliest (Ziffern in Datumsangaben, fehlende Wörter, zerrissene Zeilen im zweispaltigen Kopf), kann die Engine nicht zurückholen. Auf Teil 5 sinkt die Quote vom Klartext (99,0 %) zum Bild (85,9 %) um 13 Punkte; am stärksten betroffen sind Frist (75 %), weitere Fristen (78 %) und Briefart (80 %).
 - Die Übersetzung ist der nächste Schritt: Jeder Rahmen (Handlung, Modalität, Rollen, Frist) wird mit Satzmustern der Zielsprache erzeugt.

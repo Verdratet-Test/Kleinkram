@@ -154,7 +154,18 @@ function abschnitte(tokens) {
   }
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i], vor = tokens[i - 1], nach = tokens[i + 1];
-    if (tok.art === 'ABSATZ') { schliesse('absatz'); absatzDavor = true; zeile = []; klammer = 0; continue; }
+    /* Unterstriche („___“, Schreiblinien, OCR-Reste von Linien) tragen keine Bedeutung */
+    if (tok.art === 'SZ' && /^_+$/.test(tok.t)) continue;
+    /* OCR setzt Leerzeilen mitten in einen Satz („… Ich fordere Sie hiermit auf, den offenen“ / Leerzeile / „Gesamtbetrag von …“):
+       endet ein langer Fließtextsatz offen (kleines Wort oder Komma), läuft er über die Leerzeile weiter */
+    if (tok.art === 'ABSATZ') {
+      const lz = zeile[zeile.length - 1];
+      const fliess = zeile.length >= 8 && zeile.filter(t => istWort(t) && !t.gross).length >= 4 && !zeile.some(t => t.t === '|' || t.t === '@');
+      const offenEnde = lz && (lz.art === 'WORT' && !lz.gross && /^[a-zäöüß]+$/.test(lz.t) || lz.t === ',');
+      const weiter = nach && (nach.art === 'WORT' || nach.art === 'ZAHL' || nach.art === 'DATUM') && !(nach.art === 'ZAHL' && tokens[i + 2] && tokens[i + 2].t === '.');
+      if (fliess && offenEnde && weiter && klammer === 0) { zeile = []; continue; }
+      schliesse('absatz'); absatzDavor = true; zeile = []; klammer = 0; continue;
+    }
     if (tok.t === '(') klammer++; else if (tok.t === ')' && klammer > 0) klammer--;
     if (tok.art === 'UMBRUCH') {
       /* Zeilenende = Abschnittsende, wenn die Zeile wie eine Kopfzeile aussieht oder die nächste Zeile ein Aufzählungspunkt ist */
@@ -169,7 +180,15 @@ function abschnitte(tokens) {
       const tabelle = zeile.some(t => t.t === '|') || (zeile.length >= 3 && zeile.every(t => /^[-=_–—+|]+$/.test(t.t)));
       let n2 = i + 1, naechsteTabelle = false;
       while (n2 < tokens.length && tokens[n2].art !== 'UMBRUCH' && tokens[n2].art !== 'ABSATZ') { if (tokens[n2].t === '|') { naechsteTabelle = true; break; } n2++; }
-      if (tabelle || naechsteTabelle || naechsteListe || kleineWoerter === 0 || (laenge < 45 && !offen)) schliesse('zeile');
+      /* OCR-Text ohne Leerzeilen: die Anrede steht für sich („Sehr geehrter Herr Jung,“), und eine Kopfzeile, die auf ein Datum endet
+         („Herrn Max Muster   Datum: 13.08.2027“), schließt ab, damit Betreff und Anrede nicht in den Anschriftenblock rutschen */
+      const zeilenText = ts => ts.map(t => t.t).join(' ');
+      let n3 = i + 1; const naechsteZeile = [];
+      while (n3 < tokens.length && tokens[n3].art !== 'UMBRUCH' && tokens[n3].art !== 'ABSATZ') naechsteZeile.push(tokens[n3++]);
+      const ANR = /^(?:Sehr geehrte|(?:\S{1,5} )?geehrte[rn]? (?:Herr|Frau|Damen|Eheleute|Familie)|Guten Tag\b)/;
+      const anrede = ANR.test(zeilenText(zeile)) || ANR.test(zeilenText(naechsteZeile));
+      const datumEnde = letztes && letztes.art === 'DATUM' && zeile.length <= 12;
+      if (tabelle || naechsteTabelle || naechsteListe || anrede || datumEnde || kleineWoerter === 0 || (laenge < 45 && !offen)) schliesse('zeile');
       zeile = [];
       continue;
     }

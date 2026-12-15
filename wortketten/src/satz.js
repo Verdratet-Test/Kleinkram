@@ -774,6 +774,9 @@ function rahmenTeilsatz(t, lex, ctx) {
   const benutzt = new Set(Object.values(z.belegt));
   /* Passiv mit „von“, wo das Verb auch eine Quelle mit „von“ hat („wurde von der Stadtkasse erhoben“ / „wird von Ihnen zurückgefordert“):
      eine Behörde/Organisation ist der Handelnde, der Leser die Quelle */
+  /* „Bei alleinigem Bezug von Pflegegeld ist … nachzuweisen“: ein „von“ mit einer Sache (Geld, Leistung, Dokument) ist kein Handelnder des Passivs */
+  if (vk.passiv && rollen.agens && /^von\b/i.test(String(rollen.agens.text || '')) && !['leser', 'absender'].includes(rollen.agens.ref)
+      && (rollen.agens.typ || []).length && !(rollen.agens.typ || []).some(t => ['behoerde', 'organisation', 'person'].includes(t))) { rollen.quelle = rollen.agens; delete rollen.agens; }
   if (vk.passiv && rollen.quelle && !rollen.agens) {
     const k = z.belegt[Object.keys(z.rollen).find(s => z.rollen[s] === 'quelle' && z.belegt[s])];
     if (k && k.praep === 'von' && k.ref !== 'leser' && (k.typ || []).some(t => ['behoerde', 'organisation', 'person'].includes(t))) { rollen.agens = rollen.quelle; delete rollen.quelle; }
