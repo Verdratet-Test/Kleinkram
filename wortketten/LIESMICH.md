@@ -99,7 +99,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | **Blindtest 61–90 gesamt (erster Lauf, 30 neue Brieftypen)** | **206/240 (85,8 %), 10 von 30 Briefen ganz richtig** |
 | 90 Briefe gegen die Soll-Werte nach den Regeln der 9. Runde (dazu v2 01–10: 80/80) | 717/720 |
 | 50 Briefe (10. Runde, 151–200), ohne Lösung durchgelaufen, gegen die Soll-Werte des Nutzers | 373/400 (93,3 %) |
-| 50 Briefe 151–200 nach den Regeln der 10. Runde | **398/400** ⁴ |
+| 50 Briefe 151–200 nach den Regeln der 10. Runde | **400/400** ⁴ |
 | 90 Briefe 01–90 nach den Regeln der 10. Runde (dazu v2 01–10: 80/80) | **717/720** ⁴ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
@@ -110,7 +110,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 
 ³ Bis Runde 9: 148/159. Der Rückgang betrifft nur `briefart` (6 Briefe; 2 Felder kamen danach durch Zeitspanne und Aufzählung zurück): Seit Runde 10 gilt eine Zeile direkt vor der Anrede als Betreff, auch ohne „Betreff:“. Damit vergibt die Engine dort Briefarten des neuen Schemas (`bussgeldbescheid`, `mahnung`, `bescheid`), die das alte Schema nicht kannte. Ohne diese Regel: 147/159, dafür 5 Fehler mehr in 151–200.
 
-⁴ Neue Festlegung seit Runde 10: Wird ein Betrag nur abgebucht (Lastschrift, „bitte nicht überweisen“), ist `zahlung` = `lastschrift` und die Briefart `bescheid` (bei einer Festsetzung) oder `benachrichtigung`. Die Soll-Werte der Briefe 15, 17 und 57 (vorher `ja` / `zahlungsaufforderung`) wurden darauf umgestellt. Offen in 151–200: 172 und 191 (Gebührenbescheid mit Zahlungsfrist). Das Soll sagt dort `bescheid`, frühere Soll-Werte (61, 70, 75, 81, v2-01) sagen bei gleichem Aufbau `zahlungsaufforderung`.
+⁴ Neue Festlegung seit Runde 10: Wird ein Betrag nur abgebucht (Lastschrift, „bitte nicht überweisen“), ist `zahlung` = `lastschrift` und die Briefart `bescheid` (bei einer Festsetzung) oder `benachrichtigung`. Die Soll-Werte der Briefe 15, 17 und 57 (vorher `ja` / `zahlungsaufforderung`) wurden darauf umgestellt. Festgelegt vom Nutzer: Ein Gebühren- oder Rückforderungsbescheid mit Zahlungsfrist ist `zahlungsaufforderung`. Die Soll-Werte von 172 und 191 (vorher `bescheid`) wurden darauf umgestellt.
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
