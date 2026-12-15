@@ -65,6 +65,9 @@ const IC={
 };
 const ic=(n,s,cls)=>`<svg class="ic${cls?' '+cls:''}" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||IC.grid}</svg>`;
 
+/* Leisten-Vorschau beim Anpassen: Beschriftung bleibt einzeilig und wird nur so weit kleiner, bis sie ganz passt */
+function seDockFit(){const L=[...document.querySelectorAll('.se-l')];if(!L.length)return;L.forEach(l=>l.style.fontSize='');let f=parseFloat(getComputedStyle(L[0]).fontSize)||11;
+ while(L.some(l=>l.scrollWidth>l.clientWidth+.5)&&f>7.5){f-=.5;L.forEach(l=>l.style.fontSize=f+'px')}}   /* alle gleich groß, damit die Leiste ruhig aussieht */
 /* ---------- Alle Funktionen: eine Liste für App-Symbole, Katalog, Suche und die Leiste ----------
    t Name · k kurzer Name (Symbol, Leiste) · th Thema · ic Symbol · mod Funktion muss eingeschaltet sein · n Nutzen in einem Satz · b Beispiel
    s Suchwörter aus dem Alltag · tab öffnet einen Bereich (pre stellt ihn vorher ein) · open öffnet ein Fenster · lab Datei-Eingabe (Kamera) · st Stand, wenn schon benutzt */
@@ -259,8 +262,8 @@ function vStart(){const P=stPages(),pg=stPage(),ed=UI.edit||null,d=new Date(),hr
  if(ed){const D=stDock();
   h+=`<button class="btn block pri" data-act="seAdd" style="margin-top:16px">${ic('plus',18)} Hinzufügen</button>
   <section class="se-sec"><h3>Leiste</h3><p class="small muted">„Start“ und „Alles“ bleiben. Dazwischen passen bis zu drei Favoriten.</p>
-  <div class="se-dock"><span class="se-fix">${ic('dash',20)}Start</span>${[0,1,2].map(i=>{const f=FNI[D[i]];return`<button class="se-slot${f?'':' leer'}" data-act="seDock" data-i="${i}">${f?ic(f.ic,20)+esc(f.k||f.t):ic('plus',20)+'frei'}</button>`}).join('')}<span class="se-fix">${ic('grid',20)}Alles</span></div></section>
-  <button class="btn block ghost" data-act="seReset" style="margin-top:18px">Zurück zur Vorlage</button><p class="small muted" style="text-align:center;margin-top:8px">Entfernen löscht nie Daten. Alles bleibt unter „Alle Funktionen“.</p>${stTools(pg,ed)}`}
+  <div class="se-dock"><span class="se-fix">${ic('dash',20)}<span class="se-l">Start</span></span>${[0,1,2].map(i=>{const f=FNI[D[i]];return`<button class="se-slot${f?'':' leer'}" data-act="seDock" data-i="${i}">${f?ic(f.ic,20)+`<span class="se-l">${esc(f.k||f.t)}</span>`:ic('plus',20)+'<span class="se-l">frei</span>'}</button>`}).join('')}<span class="se-fix">${ic('grid',20)}<span class="se-l">Alles</span></span></div></section>
+  <button class="btn block ghost" data-act="seReset" style="margin-top:18px">Zurück zur Vorlage</button><p class="small muted" style="text-align:center;margin-top:8px">Entfernen löscht nie Daten. Alles bleibt unter „Alles“ in der Leiste.</p>${stTools(pg,ed)}`}
  else h+=`<button class="btn block ghost se-open" data-act="seEdit">${ic('sliders',18)} Startseite anpassen</button>`;
  if(mod('papier'))h+=`<input type="file" id="scanInput" accept="image/*" capture="environment" hidden><input type="file" id="scanInputG" accept="image/*" multiple hidden>`;
  return h}
@@ -350,7 +353,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  case'seMove':if(ed){const I=pg().items,i=ed.sel,n=+el.dataset.n<0?-1:1;let j=i+n;while(I[j]&&!stSichtbar(I[j]))j+=n;   /* was hier nicht zu sehen ist, wird übersprungen */
   if(I[i]&&I[j]){const it=I.splice(i,1)[0];I.splice(j,0,it);ed.sel=j;save();render();const q=document.querySelector(`#stGrid [data-i="${j}"]`);q&&q.scrollIntoView({block:'nearest',behavior:'smooth'})}}break;
  case'seSize':if(ed){const it=pg().items[ed.sel];if(it&&it.k==='w'&&WG[it.id].sz.includes(el.dataset.z)){it.sz=el.dataset.z;save();render()}}break;
- case'seDel':if(ed){const I=pg().items;if(I[ed.sel]){I.splice(ed.sel,1);ed.sel=-1;save();render();toast('Entfernt. Du findest es weiter unter „Alle Funktionen“.')}}break;
+ case'seDel':if(ed){const I=pg().items;if(I[ed.sel]){I.splice(ed.sel,1);ed.sel=-1;save();render();toast(UI.seDelTipp?'Entfernt.':'Entfernt. Du findest es weiter unter „Alles“ in der Leiste.');UI.seDelTipp=1}}break;
  case'seAdd':stAddSheet();break;
  case'seReset':confirmSheet('Zurück zur Vorlage?','Alle Seiten der Startseite werden neu aufgebaut. Deine Daten bleiben, wie sie sind.','Zurücksetzen',()=>{S.start=startVorlage(S.set.einfach?'einfach':'voll');UI.pg=0;if(UI.edit)UI.edit.sel=-1;save();render();toast('Startseite ist wieder wie am Anfang')});break;
  case'sePgAdd':stNameSheet('Neue Seite','',v=>{stPages().push({id:uid(),name:v,items:[]});UI.pg=stPages().length-1;if(UI.edit)UI.edit.sel=-1;save();render()});break;

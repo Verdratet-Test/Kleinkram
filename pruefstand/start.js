@@ -168,4 +168,13 @@ const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung')
   T(z.length>0&&z.every(x=>x.module),'Beim Start wird erst gezeichnet, wenn alle Module da sind (kein Aufblitzen der alten Ansicht)',z.slice(0,5));
   await ctx.close()}
 
+ // ---------- Schmale Handys (v1.52, aus dem Handy-Test) ----------
+ {const ctx=await b.newContext({viewport:{width:360,height:780},serviceWorkers:'block'});const q=await ctx.newPage();await q.goto(B+'/');await q.waitForTimeout(500);await q.evaluate(OHNE);
+  let z=await q.evaluate(()=>{UI.edit={sel:-1};render();return[...document.querySelectorAll('.se-l')].map(l=>({t:l.textContent,ganz:l.scrollWidth<=l.clientWidth+1,zeilen:Math.round(l.getBoundingClientRect().height/parseFloat(getComputedStyle(l).lineHeight||12)),fs:parseFloat(getComputedStyle(l).fontSize)}))});
+  T(z.length===5&&z.every(x=>x.ganz&&x.zeilen<=1&&x.fs>=9)&&new Set(z.map(x=>x.fs)).size===1,'Leisten-Vorschau beim Anpassen (360 px): jede Beschriftung ganz und einzeilig, alle gleich groß („Kalender“ statt „Kalende r“)',z);
+  z=await q.evaluate(()=>{UI.edit=null;S.pdfs=[{id:'p1',name:'Scan 15.12.2026 (unterschrieben)',pages:1,size:120000,created:'2026-12-15T10:00:00',updated:'2026-12-15T10:00:00',signed:true}];save();go('ablage');UI.abl='pdf';render();
+   const n=document.querySelector('[data-act="pdfItem"] .grow p');if(!n)return null;const lh=parseFloat(getComputedStyle(n).lineHeight)||18;return{h:n.getBoundingClientRect().height,lh,w:n.getBoundingClientRect().width,chip:!!document.querySelector('[data-act="pdfItem"] .li-chips .chip')}});
+  T(z&&z.chip&&z.w>150&&z.h<=z.lh*2.2,'PDF-Liste (360 px): Der Name „Scan … (unterschrieben)“ hat Platz, die Marke steht darunter',z);
+  await ctx.close()}
+
  console.log(`\n${ok} ok, ${bad} Fehler`);await b.close();process.exitCode=bad?1:0})().catch(e=>{console.log('ABBRUCH',e.message);process.exit(1)});

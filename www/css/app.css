@@ -87,6 +87,7 @@ p{margin:0}
 .li{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);min-height:52px}
 .li:first-child{border-top:0}
 .li .grow p{overflow-wrap:anywhere}
+.li-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .cat-chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--c);letter-spacing:.02em}
 .cat-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -243,7 +244,8 @@ details[open] summary::before{content:"▾ "}
   transform:rotate(-11deg);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both}
 #stamp .st small{display:block;font-family:var(--f-mono);font-size:.26em;letter-spacing:.08em;margin-top:.3em}
 @keyframes stamp{0%{transform:rotate(-11deg) scale(1.9);opacity:0}60%{opacity:1}100%{transform:rotate(-11deg) scale(1)}}
-.toast{position:fixed;z-index:70;left:50%;bottom:calc(144px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.92rem;max-width:calc(100% - 32px);box-shadow:var(--shadow);animation:up .2s}
+.toast{position:fixed;z-index:70;left:50%;bottom:calc(144px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.92rem;max-width:calc(100% - 32px);box-shadow:var(--shadow);animation:toastUp .2s}
+@keyframes toastUp{from{transform:translate(-50%,40px);opacity:.4}}   /* „up“ allein würde das Zentrieren (translateX) kurz aufheben – die Meldung sprang von rechts in die Mitte */
 .banner{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--r);background:var(--stamp-soft);border:1px solid color-mix(in srgb,var(--stamp) 30%,var(--line))}
 .empty{padding:18px 14px;text-align:center;color:var(--muted);font-size:.92rem}
 @media (max-width:380px){.grid2{grid-template-columns:1fr}.scan-row{grid-template-columns:1fr}}
@@ -668,7 +670,9 @@ body.pd-open{overflow:hidden}
 .se-sec{margin-top:26px}
 .se-sec h3{margin-bottom:2px}
 .se-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-.se-fix,.se-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 2px;border-radius:14px;font-size:.72rem;font-weight:700;text-align:center;overflow:hidden;overflow-wrap:anywhere;line-height:1.1}
+.se-fix,.se-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 1px;border-radius:14px;font-size:.72rem;font-weight:700;text-align:center;overflow:hidden;line-height:1.1;min-width:0}
+/* Beschriftung nie mitten im Wort umbrechen („Kalende r“): eine Zeile, notfalls kleiner (setzt stDockFit) */
+.se-l{display:block;max-width:100%;white-space:nowrap;letter-spacing:-.01em}
 .se-fix{color:var(--muted);background:var(--paper-2);border:1px solid var(--line)}
 .se-slot{color:var(--ink);background:var(--paper);border:1.5px solid var(--stamp)}
 .se-slot.leer{border-style:dashed;border-color:var(--line);color:var(--muted)}

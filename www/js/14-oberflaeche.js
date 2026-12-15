@@ -9,6 +9,7 @@ function render(){if(!window.KK_BEREIT)return;S.contracts=S.contracts||[];syncRe
  const start=()=>{if(typeof vStart!=='function')return vHeute();try{return vStart()}catch(e){try{console.error(e)}catch(x){}return vHeute()}};
  v.innerHTML=({heute:start,kalender:vKalender,aufgaben:vAufgaben,ablage:vAblage,ich:()=>typeof vAlle==='function'?vAlle():'',aufraeumen:vAufraeumen,gewerbe:()=>typeof vGewerbe==='function'?vGewerbe():''}[UI.tab]||start)();
  if(typeof stNav==='function')stNav();
+ if(typeof seDockFit==='function'&&v.querySelector('.se-l'))seDockFit();
  v.querySelectorAll('img[data-img]').forEach(im=>IDB.get(im.dataset.img).then(src=>{if(src)im.src=src}));
 onPic(document,'scanInput',scanFile);if(typeof kopfBind==='function')kopfBind(document);}
 function go(tab){UI.tab=tab;try{history.replaceState(null,'','#'+tab)}catch(e){}render();window.scrollTo(0,0)}
