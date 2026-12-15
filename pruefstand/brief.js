@@ -519,6 +519,34 @@ const SEITE2='Rechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhal
    const f=FN.find(x=>/Allgemein/.test(x.t));f.open();o.schalter=!!document.querySelector('[data-set="bvZweit"]');o.wahl=[...document.querySelectorAll('#setBvE option')].map(x=>x.value+(x.selected?'*':'')).join();closeSheet();delete S.set.bvEngine;save();return o},ZOLL);
  T(r.ok&&r.engine==='a'&&r.pruefen&&/Engine A 0\.10\.0/.test(r.zeile)&&!r.g&&!r.schalter&&r.wahl==='kombi,a*','Unter Alles → Allgemein lässt sich auf Engine A allein umstellen: derselbe Bildschirm, keine Prüfstellen, kein Schalter „Zweiter Leser“',r);
  await p.context().close()}
+ // ---------- P) Falscher Knopf: „Rechnung scannen“ mit Amtsbrief oder Dienstplan (v1.52, aus dem Handy-Test) ----------
+ {const GRUND=fs.readFileSync(path.join(__dirname,'../brief-engine/engine/regression/runde3/15_gemeinde_grundsteuer_abgabenbescheid.txt'),'utf8');
+ const DENK=['Stadt Eichenthal – Untere Denkmalschutzbehörde','Amt für Stadtentwicklung und Denkmalpflege','Rathausplatz 1, 79999 Eichenthal','','Herrn Teoman Beispiel','Lindenweg 4','79999 Eichenthal','','Datum: 02.12.2026','Aktenzeichen: DS-2026-118','',
+  'Bescheid über die denkmalschutzrechtliche Genehmigung','','Sehr geehrter Herr Beispiel,','die beantragte Erneuerung der Fenster im Kulturdenkmal Lindenweg 4 wird genehmigt. Die Arbeiten dienen der Denkmalerhaltung.',
+  'Der Antrag wurde elektronisch eingereicht. Für diesen Bescheid wird eine Verwaltungsgebühr festgesetzt.','Gebühr: 85,00 EUR','Bitte überweisen Sie den Betrag innerhalb eines Monats nach Bekanntgabe.','IBAN: DE02 1203 0000 0000 2020 51','Verwendungszweck: DS-2026-118','',
+  'Rechtsbehelfsbelehrung','Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.','Mit freundlichen Grüßen','Im Auftrag'].join('\n');
+ const PLAN=['Rufbereitschaftsplan ET-3 2027','KW Datum Mitarbeiter','1 04.01.27 - 11.01.27 Zeren','2 11.01.27 - 18.01.27 Hatipoglu','3 18.01.27 - 25.01.27 Görkem','4 25.01.27 - 01.02.27 Banica','5 01.02.27 - 08.02.27 Drnja','6 08.02.27 - 15.02.27 Eberhart','7 15.02.27 - 22.02.27 Löbch'].join('\n');
+ const SPEISE=['Gasthaus zur Linde','Tagesessen','Schnitzel mit Pommes 12,50','Käsespätzle 10,90','Salatteller 8,50','Wir wünschen guten Appetit'].join('\n');
+ const scan=async(p,text)=>{await p.evaluate(async t=>{closeSheet();window.__zeilen(t);scanFile(await window.__datei())},text);await p.waitForSelector('#iS',{timeout:15000});await p.waitForTimeout(100);
+  return p.evaluate(()=>({h2:document.querySelector('#sheetHost h2').textContent,bv:!!document.querySelector('#iBv'),plan:!!document.querySelector('#iPlan'),steuer:document.querySelector('#iX').value,due:document.querySelector('#iD').value,fee:document.querySelector('#iF').value,t:document.querySelector('#sheetHost').textContent.replace(/\s+/g,' ')}))};
+ p=await seite({name:'P'});
+ r=await scan(p,DENK);
+ T(r.bv&&/Das ist ein Brief vom Amt/.test(r.t)&&!r.plan,'Rechnung scannen mit einem Bescheid vom Amt: Das Prüf-Fenster bietet „Brief verstehen“ an',r.t.slice(0,300));
+ T(r.steuer==='none','… und rät keine Handwerkerleistung (§ 35a) – „Denkmalerhaltung“ ist kein Maler, „elektronisch“ kein Elektriker',r.steuer);
+ await p.click('#iBv');await p.waitForSelector('.bv-ein');r=await p.evaluate(()=>document.querySelector('#sheetHost').textContent.replace(/\s+/g,' '));
+ T(/Als Rechnung|Rechnung/.test(r),'„Brief verstehen“ öffnet das Angebot der Erklärung, mit dem Weg zurück zur Rechnung',r.slice(0,200));
+ r=await scan(p,GRUND);T(r.bv&&r.steuer==='none','Grundsteuerbescheid im Rechnungs-Weg: ebenfalls „Brief verstehen“, keine Steuerart geraten',{bv:r.bv,st:r.steuer});
+ r=await p.evaluate(()=>{const o=parseInvoiceText('Elektro Brenner GmbH\nRechnung Nr. 4711\nElektroinstallation Küche, Arbeitslohn 240,00\nGesamt 380,00 EUR\nIBAN DE02120300000000202051');const m=parseInvoiceText('Malerbetrieb Kunz\nRechnung 12\nMalerarbeiten Flur\nBetrag 500,00 EUR');return[o.taxType,m.taxType]});
+ T(r[0]==='handwerker'&&r[1]==='handwerker','Echte Handwerker-Rechnungen werden weiter als § 35a erkannt',r);
+ r=await scan(p,PLAN);
+ T(r.plan&&!r.bv&&/Dienst- oder Schichtplan/.test(r.t)&&r.due===''&&r.fee==='','Rechnung scannen mit einem Dienstplan: „Als Plan übernehmen“ wird angeboten, Frist und Mahngebühr bleiben leer',r);
+ await p.click('#iPlan');await p.waitForFunction(()=>/Lese den Plan/.test((document.querySelector('#sheetHost h2')||{}).textContent||''),null,{timeout:15000});
+ T(true,'… und „Als Plan übernehmen“ startet das Plan-Lesen');
+ await p.waitForFunction(()=>!/Lese den Plan/.test((document.querySelector('#sheetHost h2')||{}).textContent||''),null,{timeout:60000});   /* das Testbild hat keine echten Zeilen – abwarten, bis das Lesen fertig ist */
+ await p.evaluate(()=>closeSheet());await p.waitForTimeout(200);
+ r=await scan(p,SPEISE);
+ T(/nicht nach einer Rechnung/.test(r.t)&&r.due===''&&r.fee===''&&!r.bv&&!r.plan,'Keine Rechnung erkannt: „nichts ausgefüllt“ stimmt jetzt – keine vorgeschlagene Frist, keine Mahngebühr',r);
+ await p.context().close()}
  }catch(e){bad++;console.log('✗ ABBRUCH: '+e.message.split('\n')[0]);try{console.log('   Fenster:',await txt(p,'#sheetHost h2'),'| Bildschirm:',await p.evaluate(()=>!!document.querySelector('#bvScr')))}catch(x){}}
  T(fehler.length===0,'Keine Seitenfehler',fehler.slice(0,5));T(fremd.length===0,'Keine Abrufe bei fremden Servern',[...new Set(fremd)].slice(0,5));
  console.log(`\n${ok} bestanden, ${bad} fehlgeschlagen`);await b.close();process.exit(bad?1:0)})();

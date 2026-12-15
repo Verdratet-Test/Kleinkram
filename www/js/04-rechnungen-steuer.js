@@ -241,8 +241,10 @@ function parseInvoice(inp){if(typeof inp==='string')inp={text:inp};const rows=in
  /* Fundstelle des Namens: der Ausschnitt wird im Prüf-Fenster gezeigt (am besten lesbar ist die größte Schrift) */
  if(out.payee&&inp.lines){let bq=null,bi=-1;rows.forEach(r=>r.cells.forEach(q=>{const i=q.text.indexOf(out.payee);if(i>=0&&(!bq||q.lh>bq.lh)){bq=q;bi=i}}));if(bq){const L=Math.max(1,bq.text.length);out.src.payee=[{x:bq.x+bq.w*Math.max(0,bi-1)/L,y:bq.y,w:Math.max(bq.h,bq.w*Math.min(L,out.payee.length+2)/L),h:bq.h}]}}
  /* --- Steuer --- */
- if(/(handwerk|elektro|sanitär|heizung|maler|montage|reparatur|schornstein|dachdecker|installation|fliesen|tischler|schreiner)/i.test(txt))out.taxType='handwerker';
- else if(/(reinigung|gartenpflege|hausmeister|winterdienst|treppenhaus)/i.test(txt))out.taxType='haushalt';
+ /* Nur bei Rechnungen von Betrieben raten. Bescheide vom Amt sind nie § 35a. Ganze Wortanfänge: „Denkmalerhaltung“ ist kein Maler, „elektronisch“ kein Elektriker. */
+ const amtlich=/(bescheid|behörde|verwaltungsamt|finanzamt|zollamt|landratsamt|rechtsbehelfsbelehrung|bundesamt|landesamt)/i.test(txt);
+ if(!amtlich){if(/\b(handwerk|elektro(?!nisch)|sanitär|heizung|maler|montage|reparatur|schornstein|dachdecker|installation|fliesen|tischler|schreiner)|(elektro|heizungs|sanitär|bad|dach|rohr)(installation|montage|reparatur)/i.test(txt))out.taxType='handwerker';
+  else if(/\b(reinigung|gartenpflege|hausmeister|winterdienst|treppenhaus)|(gebäude|fenster|glas|unterhalts)reinigung/i.test(txt))out.taxType='haushalt'}
  let labor=0;const LAB=/(lohn|arbeits(?:kosten|lohn|zeit|stunde|leistung)|montage|fahrt|anfahrt)/i;const expl=rows.find(r=>LAB.test(r.text)&&/(enthalten|anteil|§\s?35\s?a|davon)/i.test(r.text)&&invAmounts(r.text).length);
  if(expl)labor=invAmounts(expl.text)[0].v;else rows.forEach(r=>{if(LAB.test(r.text)){const a=invAmounts(r.text);if(a.length)labor+=a[a.length-1].v}});if(labor)out.labor=Math.round(labor*100)/100;
  /* Ist das überhaupt eine Rechnung? Ohne IBAN, Rechnungs-Wort oder Zahl-Hinweis wird nichts ausgefüllt – auch kein Betrag aus einer Preisliste. */
