@@ -192,7 +192,7 @@ function abschnitte(tokens) {
       const datumEnde = letztes && letztes.art === 'DATUM' && zeile.length <= 12;
       /* beginnt die nächste Zeile klein („… von 86,40 EUR“ / „innerhalb von zehn Kalendertagen …“), läuft der Satz weiter (schmale OCR-Zeilen) */
       const naechsteKlein = nach && istWort(nach) && /^[a-zäöüß]/.test(nach.t) && zeile.length >= 2 && !datumEnde;
-      /* kurzer Zeilenrest eines laufenden Satzes („… Einspruch beim“ / „Hauptzollamt“ / „Eichenthal schriftlich …“) */
+      /* kurzer Zeilenrest eines laufenden Satzes („… Einspruch beim“ / „Hauptzollamt“ / „Musterhausen schriftlich …“) */
       const rest = laufend && zeile.length <= 3 && akt.length > zeile.length;
       const zu = tabelle || naechsteTabelle || naechsteListe || anrede || datumEnde || (!naechsteKlein && !rest && (kleineWoerter === 0 || (laenge < 45 && !offen)));
       if (zu) schliesse('zeile');
