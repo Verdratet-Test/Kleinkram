@@ -13,11 +13,18 @@ const faelle = [
     text: 'Finanzamt Musterhausen\nDatum: 02.05.2028\nBetreff: Mahnung\nSehr geehrte Frau Beispiel,\ndie unten genannten Steuern sind bislang nicht eingegangen. Ich fordere Sie hiermit auf, den offenen\n\nGesamtbetrag von 250,00 EUR spätestens bis zum 12.05.2028 zu begleichen.\nMit freundlichen Grüßen' },
   { name: 'Unterstriche vor dem Satz', feld: 'frist', soll: '26.01.2028',
     text: 'Jobcenter Musterhausen\nDatum: 05.01.2028\nBetreff: Aufforderung zur Mitwirkung\nSehr geehrter Herr Beispiel,\nfür die Prüfung fehlen noch Unterlagen.\n___ Bitte reichen Sie die Kontoauszüge bis spätestens zum 26.01.2028 ein.\nMit freundlichen Grüßen' },
+  /* Handy-OCR mit schmalen Zeilen und vertauschten Spalten: „Datum:“ steht allein, das Datum weiter unten und zerrissen („29.09. 2027“) */
+  ...(() => { const t = 'Stadtkasse Musterhausen\nFrau Eva Beispiel\n12345 Musterhausen\nSehr geehrte Frau Beispiel,\nfür Ihre Anmeldung werden die\nGebühren wie folgt festgesetzt:\nMit freundlichen Grüßen\nDatum:\n(Maschinell erstellt)\n29.09. 2027\nBitte überweisen Sie\nden fälligen Betrag von 40,00 EUR\ninnerhalb von zehn Kalendertagen nach\nBekanntgabe dieses Bescheides an die\nStadtkasse.\nGegen diesen Bescheid kann innerhalb eines\nMonats nach Bekanntgabe Widerspruch bei der\nStadt\nMusterhausen schriftlich eingelegt werden.';
+    return [
+      { name: 'zerrissenes Datum, Etikett allein', feld: 'briefdatum', soll: '29.09.2027', text: t },
+      { name: 'Frist über schmale Zeilen', feld: 'frist', soll: '13.10.2027', text: t },
+      { name: 'Widerspruchsfrist mit kurzer Restzeile', feld: 'weitere_fristen', soll: ['03.11.2027'], text: t },
+    ]; })(),
 ];
 let ok = 0;
 for (const f of faelle) {
   const ist = e.brief(f.text)[f.feld];
-  const gut = ist === f.soll; if (gut) ok++;
+  const gut = JSON.stringify(ist) === JSON.stringify(f.soll); if (gut) ok++;
   console.log(`${gut ? '✓' : '✗'} ${f.name}: ${f.feld} = ${JSON.stringify(ist)}${gut ? '' : ' (soll ' + JSON.stringify(f.soll) + ')'}`);
 }
 console.log(`OCR-Fälle richtig: ${ok}/${faelle.length}`);

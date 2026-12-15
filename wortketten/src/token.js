@@ -143,8 +143,10 @@ function abschnitte(tokens) {
     if (akt.length) { segs.push({ tokens: akt, grund, nachAbsatz: absatzDavor }); absatzDavor = false; }
     akt = [];
     klammer = 0;
+    laufend = false;
   };
   let klammer = 0;                                 // offene runde Klammern im aktuellen Abschnitt
+  let laufend = false;                             // endete die vorige Zeile mitten im Satz?
   /* Zeilen mit „|“ sind Tabellenzeilen: ein Punkt darin („I. Hauptforderung | …“) beendet keinen Satz */
   const inTabZeile = new Array(tokens.length).fill(false);
   for (let a = 0; a < tokens.length;) {
@@ -188,7 +190,13 @@ function abschnitte(tokens) {
       const ANR = /^(?:Sehr geehrte|(?:\S{1,5} )?geehrte[rn]? (?:Herr|Frau|Damen|Eheleute|Familie)|Guten Tag\b)/;
       const anrede = ANR.test(zeilenText(zeile)) || ANR.test(zeilenText(naechsteZeile));
       const datumEnde = letztes && letztes.art === 'DATUM' && zeile.length <= 12;
-      if (tabelle || naechsteTabelle || naechsteListe || anrede || datumEnde || kleineWoerter === 0 || (laenge < 45 && !offen)) schliesse('zeile');
+      /* beginnt die nächste Zeile klein („… von 86,40 EUR“ / „innerhalb von zehn Kalendertagen …“), läuft der Satz weiter (schmale OCR-Zeilen) */
+      const naechsteKlein = nach && istWort(nach) && /^[a-zäöüß]/.test(nach.t) && zeile.length >= 2 && !datumEnde;
+      /* kurzer Zeilenrest eines laufenden Satzes („… Einspruch beim“ / „Hauptzollamt“ / „Eichenthal schriftlich …“) */
+      const rest = laufend && zeile.length <= 3 && akt.length > zeile.length;
+      const zu = tabelle || naechsteTabelle || naechsteListe || anrede || datumEnde || (!naechsteKlein && !rest && (kleineWoerter === 0 || (laenge < 45 && !offen)));
+      if (zu) schliesse('zeile');
+      laufend = !zu && (offen || naechsteKlein);
       zeile = [];
       continue;
     }

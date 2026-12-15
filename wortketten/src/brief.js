@@ -88,7 +88,9 @@ function abstand(a, b) {
 }
 
 /** Briefdatum: Zeile „Ort, TT.MM.JJJJ“ oder „Datum: TT.MM.JJJJ“ oder eine Zeile nur mit einem Datum */
-function briefdatumAus(analyse, abschnitte) {
+function briefdatumAus(analyse, abschnitte0) {
+  /* OCR trennt Datumsteile („29.09. 2027“): für die Suche zusammenziehen */
+  const abschnitte = abschnitte0.map(a => (/\d\.\s\d/.test(String(a.text)) ? Object.assign(Object.create(Object.getPrototypeOf(a)), a, { text: String(a.text).replace(/\b(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})\b/g, '$1.$2.$3') }) : a));
   /* Ausdrückliche Angabe („Datum: …“) vor „Ort, Datum“ vor einer Zeile nur mit einem Datum */
   const MUSTER = [/^(?:Datum|Briefdatum|Ausstellungsdatum|Bescheiddatum)\s*:?\s*(\d{1,2}\.\d{1,2}\.\d{4})$/i,
     /^[A-ZÄÖÜ][\wäöüß .\-/]*,\s*(?:den\s+)?(\d{1,2}\.\d{1,2}\.\d{4})$/, /^(\d{1,2}\.\d{1,2}\.\d{4})$/];

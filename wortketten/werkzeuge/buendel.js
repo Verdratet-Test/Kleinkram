@@ -21,7 +21,7 @@ for (const m of module_) {
 }
 out += `const DATEN = ${JSON.stringify(daten)};\n`;
 out += 'const E = require("./engine.js");\n';
-out += 'const api = { erstelle: (opt) => E.erstelle(Object.assign({ daten: DATEN }, opt || {})), version: "0.1.0" };\n';
+out += 'const api = { erstelle: (opt) => E.erstelle(Object.assign({ daten: DATEN }, opt || {})), version: "0.12.1" };\n';
 out += 'if (typeof module === "object" && module.exports) module.exports = api; else global.Wortketten = api;\n';
 out += '})(typeof globalThis !== "undefined" ? globalThis : this);\n';
 fs.mkdirSync(path.join(wurzel, 'dist'), { recursive: true });

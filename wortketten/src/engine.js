@@ -22,7 +22,7 @@ function erstelle(opt = {}) {
 
   return {
     lex, regeln,
-    version: '0.1.0',
+    version: '0.12.1',
     /** Prüft, ob ein Text als Ganzes von der Kette id erkannt wird (für Beispiele in den Daten) */
     findeKette(text, id) {
       let tokens = T.zerlege(text).filter(t => t.art !== 'UMBRUCH' && t.art !== 'ABSATZ');

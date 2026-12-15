@@ -58,7 +58,7 @@ Werkzeuge:
 | `node test/blindtest.js` | Blindtest auf 24 fremden Briefen (`--zeige`) |
 | `node test/voraussetzung.js` | Voraussetzungen über Satzgrenzen (39 erfundene Fälle) |
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
-| `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz (5 erfundene Fälle) |
+| `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz, schmale Handy-Zeilen (8 erfundene Fälle) |
 | `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
 | `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps |
 
@@ -112,7 +112,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Teil 5 durch die **ganze Bildkette der App** (`prepDoc`: Blatt finden, entzerren, bis 2× hochrechnen, Licht ausgleichen, schärfen, gerade richten → `ocrEigen`), Engine im Stand des ersten Laufs | 1362/1600 (85,1 %) ⁸ |
 | dasselbe mit der Engine jetzt | **1454/1600 (90,9 %)**, 132 von 200 ganz richtig ⁸ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
-| OCR-Test, 5 erfundene Fälle | **5/5** |
+| OCR-Test, 8 erfundene Fälle | **8/8** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.
