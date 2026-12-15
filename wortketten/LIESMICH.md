@@ -58,7 +58,7 @@ Werkzeuge:
 | `node test/blindtest.js` | Blindtest auf 24 fremden Briefen (`--zeige`) |
 | `node test/voraussetzung.js` | Voraussetzungen über Satzgrenzen (39 erfundene Fälle) |
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
-| `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz, schmale Handy-Zeilen, Fristdatum am Zeilenende (12 erfundene Fälle) |
+| `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz, schmale Handy-Zeilen, Fristdatum am Zeilenende, schmale Spalten (18 erfundene Fälle) |
 | `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
 | `node test/uebersetzung.js` | Übersetzungs-Modul: 26 erfundene Sätze × 3 Sprachen, dazu „brief() bleibt unverändert“ (79 Prüfungen) |
 | `node werkzeuge/uebersetzung.js ordner … [--sprache tr] [--zeige 20] [--grund x]` | Abdeckung der Übersetzung über viele Briefe, nicht übersetzte Handlungen nach Häufigkeit |
@@ -131,7 +131,9 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Teil 5 durch die **ganze Bildkette der App** (`prepDoc`: Blatt finden, entzerren, bis 2× hochrechnen, Licht ausgleichen, schärfen, gerade richten → `ocrEigen`), Engine im Stand des ersten Laufs | 1369/1600 (85,6 %) ⁶ ⁸ |
 | dasselbe mit der Engine jetzt | **1466/1600 (91,6 %)** ⁶ ⁸ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
-| OCR-Test, 12 erfundene Fälle (inkl. Fristdatum am Zeilenende) | **12/12** |
+| OCR-Test, 18 erfundene Fälle (inkl. Fristdatum am Zeilenende, schmale Spalten) | **18/18** |
+| Schmale Spalten: Teil 5 künstlich auf 35 / 45 / 60 Zeichen umbrochen (wie Handy-OCR) | 0.12.3: 90,5 % / 88,9 % / 99,0 % → 0.12.4: **99,2 % / 99,4 % / 99,5 %** |
+| Gegenprobe schmale Spalten auf Briefen, an denen nicht entwickelt wurde (1–60 / 81–90 / 151–200, je 35 Zeichen) | 0.12.3: 88,5 % / 93,8 % / 98,5 % → 0.12.4: **98,1 % / 100 % / 100 %** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.

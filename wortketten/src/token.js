@@ -132,6 +132,10 @@ function zerlege(text) {
 
 const LISTENZEICHEN = new Set(['-', '•', '–', '*', '·', '▪', '◦']);
 const istWort = t => t.art === 'WORT';
+/* Mit diesen Wörtern endet weder ein Satz noch eine Kopfzeile („Rechtsbehelfsbelehrung: Gegen“ / „… erhalten Sie“): die Zeile läuft weiter */
+const OFFENE_WOERTER = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
+  'gegen', 'für', 'mit', 'von', 'vom', 'zu', 'zum', 'zur', 'bei', 'beim', 'nach', 'aus', 'an', 'auf', 'in', 'im', 'am', 'über', 'unter', 'durch', 'ohne', 'um', 'bis', 'seit', 'ab',
+  'und', 'oder', 'sowie', 'bzw', 'sie', 'wir', 'ihr', 'ihre', 'ihren', 'ihrem', 'ihrer', 'ihres', 'ihnen', 'dieser', 'diese', 'diesen', 'dieses', 'diesem', 'dass', 'wenn', 'falls', 'sofern']);
 
 /** Token → Abschnitte. art: 'satz' (endet mit . ! ?), 'zeile' (Kopfzeile, Anschrift …), 'punkt' (Aufzählungspunkt) */
 function abschnitte(tokens) {
@@ -154,6 +158,27 @@ function abschnitte(tokens) {
     if (tokens.slice(a, b).some(t => t.t === '|')) for (let k = a; k < b; k++) inTabZeile[k] = true;
     a = b + 1;
   }
+  /* Zeilenbreite je Absatz: Bei schmalen Spalten (Handy-OCR) ist jede Zeile kurz. „Kurz“ heißt daher: kurz im Vergleich
+     zu den anderen Zeilen desselben Absatzes. breiteMax[i] gilt für das Zeilenende-Token i. */
+  const breiteMax = new Array(tokens.length).fill(0), zeilenImAbsatz = new Array(tokens.length).fill(0);
+  for (let a = 0; a < tokens.length;) {
+    const zeilen = [];                               // je Zeile: [Ende-Index, Breite]
+    let e = a;
+    for (let z = a; ; ) {
+      let b = z; while (b < tokens.length && tokens[b].art !== 'UMBRUCH' && tokens[b].art !== 'ABSATZ') b++;
+      const zl = tokens.slice(z, b);
+      zeilen.push([b, zl.length ? zl[zl.length - 1].bis - zl[0].von : 0]); e = b;
+      if (b >= tokens.length || tokens[b].art === 'ABSATZ') break;
+      z = b + 1;
+    }
+    /* Vergleichsbreite: längste Zeile in der Nachbarschaft (±3 Zeilen) – OCR ohne Leerzeilen macht den ganzen Brief zu einem Block */
+    zeilen.forEach(([b], k) => {
+      if (b >= tokens.length) return;
+      breiteMax[b] = Math.max(...zeilen.slice(Math.max(0, k - 3), k + 4).map(x => x[1]));
+      zeilenImAbsatz[b] = zeilen.length;
+    });
+    a = e + 1;
+  }
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i], vor = tokens[i - 1], nach = tokens[i + 1];
     /* Unterstriche („___“, Schreiblinien, OCR-Reste von Linien) tragen keine Bedeutung */
@@ -172,12 +197,15 @@ function abschnitte(tokens) {
     if (tok.art === 'UMBRUCH') {
       /* Zeilenende = Abschnittsende, wenn die Zeile wie eine Kopfzeile aussieht oder die nächste Zeile ein Aufzählungspunkt ist */
       const kleineWoerter = zeile.filter(t => istWort(t) && !t.gross).length;
-      const naechsteListe = nach && nach.art === 'SZ' && LISTENZEICHEN.has(nach.t)
+      /* offener Einschub („… vorher – spätestens am 04.06.2027“ / „– aufzustellen“): der Strich am Zeilenanfang schließt ihn, er ist kein Listenpunkt */
+      const einschubOffen = akt.filter(t => t.t === '–' || t.t === '—').length % 2 === 1;
+      const naechsteListe = nach && nach.art === 'SZ' && LISTENZEICHEN.has(nach.t) && !(einschubOffen && (nach.t === '–' || nach.t === '—'))
         || nach && nach.art === 'ZAHL' && tokens[i + 2] && tokens[i + 2].t === '.' && nach.t.length <= 2
         || nach && /^[a-z]$/.test(nach.t) && tokens[i + 2] && tokens[i + 2].t === ')';
       const laenge = zeile.length ? zeile[zeile.length - 1].bis - zeile[0].von : 0;
       const letztes = zeile[zeile.length - 1];
-      const offen = letztes && (letztes.art === 'WORT' && !letztes.gross || letztes.t === ',');
+      const offen = letztes && (letztes.art === 'WORT' && !letztes.gross || letztes.t === ',' || letztes.art === 'ABK' || klammer > 0 || letztes.art === 'WORT' && zeile.length >= 2 && OFFENE_WOERTER.has(letztes.t.toLowerCase())
+        || letztes.t === ':' && nach && nach.art === 'DATUM');
       /* Tabellenzeile („… | … | …“) und Trennlinie („-----“) sind immer eigene Zeilen; ebenso die Zeile davor */
       const tabelle = zeile.some(t => t.t === '|') || (zeile.length >= 3 && zeile.every(t => /^[-=_–—+|]+$/.test(t.t)));
       let n2 = i + 1, naechsteTabelle = false;
@@ -189,22 +217,26 @@ function abschnitte(tokens) {
       while (n3 < tokens.length && tokens[n3].art !== 'UMBRUCH' && tokens[n3].art !== 'ABSATZ') naechsteZeile.push(tokens[n3++]);
       const ANR = /^(?:Sehr geehrte|(?:\S{1,5} )?geehrte[rn]? (?:Herr|Frau|Damen|Eheleute|Familie)|Guten Tag\b)/;
       const anrede = ANR.test(zeilenText(zeile)) || ANR.test(zeilenText(naechsteZeile));
-      /* … aber nicht, wenn das Datum zu einem Satz gehört („… bis zum 13.10.2027“ / „zu überweisen.“): davor steht dann ein kleines Wort (außer „den“ wie in „Musterhausen, den …“) */
-      const vorDatum = zeile[zeile.length - 2];
+      /* … aber nur, wenn die Zeile außer „den“ („Musterhausen, den …“) keine kleinen Wörter hat; sonst gehört das Datum
+         zu einem Satz („… bis zum 13.10.2027“ / „zu überweisen.“, „… am Montag, den 22.11.2027“ / „um 15:45 Uhr …“) */
       const datumEnde = letztes && letztes.art === 'DATUM' && zeile.length <= 12
-        && !(vorDatum && istWort(vorDatum) && /^[a-zäöüß]/.test(vorDatum.t) && vorDatum.t !== 'den');
+        && ((zeile[zeile.length - 2] && zeile[zeile.length - 2].t === ':')          // Etikett („… Datum: 11.05.2027“)
+          || !zeile.some(t => istWort(t) && /^[a-zäöüß]/.test(t.t) && t.t !== 'den'));
       /* beginnt die nächste Zeile klein („… von 86,40 EUR“ / „innerhalb von zehn Kalendertagen …“), läuft der Satz weiter (schmale OCR-Zeilen) */
       const naechsteKlein = nach && istWort(nach) && /^[a-zäöüß]/.test(nach.t) && zeile.length >= 2 && !datumEnde;
       /* kurzer Zeilenrest eines laufenden Satzes („… Einspruch beim“ / „Hauptzollamt“ / „Musterhausen schriftlich …“) */
       const rest = laufend && zeile.length <= 3 && akt.length > zeile.length;
-      const zu = tabelle || naechsteTabelle || naechsteListe || anrede || datumEnde || (!naechsteKlein && !rest && (kleineWoerter === 0 || (laenge < 45 && !offen)));
+      /* volle Zeile eines schmal umbrochenen Absatzes („… innerhalb eines Monats nach Bekanntgabe“ / „Einspruch beim …“): kein Kopfzeilen-Ende */
+      const voll = zeilenImAbsatz[i] >= 3 && breiteMax[i] < 60 && laenge >= 0.75 * breiteMax[i] 
+        && (akt.length > zeile.length ? kleineWoerter >= 1 : kleineWoerter >= 2 && istWort(zeile[0]) && /^[a-zäöüß]/.test(zeile[0].t));
+      const zu = tabelle || naechsteTabelle || naechsteListe || anrede || datumEnde || (!naechsteKlein && !rest && !(klammer > 0 || letztes && letztes.art === 'ABK' || letztes && letztes.art === 'WORT' && zeile.length >= 2 && OFFENE_WOERTER.has(letztes.t.toLowerCase())) && (kleineWoerter === 0 || (laenge < 45 && !offen && !voll)));
       if (zu) schliesse('zeile');
-      laufend = !zu && (offen || naechsteKlein);
+      laufend = !zu && (offen || naechsteKlein || voll);
       zeile = [];
       continue;
     }
     /* Aufzählungszeichen am Zeilenanfang */
-    if (tok.zeilenanfang && tok.art === 'SZ' && LISTENZEICHEN.has(tok.t)) { schliesse('zeile'); akt.listenpunkt = true; zeile.push(tok); continue; }
+    if (tok.zeilenanfang && tok.art === 'SZ' && LISTENZEICHEN.has(tok.t) && !((tok.t === '–' || tok.t === '—') && akt.filter(t => t.t === '–' || t.t === '—').length % 2 === 1)) { schliesse('zeile'); akt.listenpunkt = true; zeile.push(tok); continue; }
     if (tok.zeilenanfang && tok.art === 'ZAHL' && tok.t.length <= 2 && nach && nach.t === '.' && tokens[i + 2] && tokens[i + 2].von > nach.bis) {
       schliesse('zeile'); akt.listenpunkt = true; i++; zeile.push(tok); continue;
     }
@@ -223,7 +255,9 @@ function abschnitte(tokens) {
       /* Punkt mitten in einer Nummer („1234.5678.9“) ist kein Satzende */
       if (nach && nach.von === tok.bis && /^\d/.test(nach.t) && i > 0 && /\d$/.test(tokens[i - 1].t) && tokens[i - 1].bis === tok.von) continue;
       schliesse('satz');
-    } else if (tok.art === 'SZ' && tok.t === ':' && nach && (nach.art === 'UMBRUCH' || nach.art === 'ABSATZ')) {
+    } else if (tok.art === 'SZ' && tok.t === ':' && nach && (nach.art === 'UMBRUCH' || nach.art === 'ABSATZ')
+      /* „Termin zur Vorsprache:“ / „04.11.2027 um 10:15 Uhr“: Etikett und Datum gehören zusammen */
+      && !(nach.art === 'UMBRUCH' && tokens[i + 2] && tokens[i + 2].art === 'DATUM')) {
       schliesse('doppelpunkt');
     }
   }

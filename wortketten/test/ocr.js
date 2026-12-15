@@ -29,6 +29,22 @@ const faelle = [
     text: 'Stadt Musterhausen\nDatum: 29.09.2027\nBetreff: Gebührenbescheid\nSehr geehrte Frau Beispiel,\n' + satz + '\nMit freundlichen Grüßen' })),
   { name: 'Steuerverb im selben Satz („bitten wir … zu überweisen“)', feld: 'zahlung', soll: 'ja',
     text: 'Stadt Musterhausen\nDatum: 29.09.2027\nBetreff: Gebührenbescheid\nSehr geehrte Frau Beispiel,\nDen Betrag von 40,00 EUR bitten wir bis spätestens 13.10.2027 zu überweisen.\nMit freundlichen Grüßen' },
+  /* schmale Spalten (Handy-OCR, 30–45 Zeichen): jede Zeile ist kurz, der Satz läuft trotzdem weiter */
+  ...(() => { const k = 'Stadt Musterhausen\nDatum: 01.11.2027\nBetreff: Vorladung\nSehr geehrter Herr Beispiel,\n';
+    return [
+      { name: 'Wochentag mit „den“ am Zeilenende', feld: 'termin', soll: '22.11.2027 15:45',
+        text: k + 'Sie werden gebeten, am Montag, den 22.11.2027\num 15:45 Uhr im Rathaus, Zimmer 4,\nvorzusprechen.\nMit freundlichen Grüßen' },
+      { name: 'Etikett mit Doppelpunkt, Datum in der nächsten Zeile', feld: 'termin', soll: '04.11.2027 10:15',
+        text: k + 'Termin zur Vorsprache und Abholung:\n04.11.2027 um 10:15 Uhr, Zimmer 201.\nMit freundlichen Grüßen' },
+      { name: 'Klammer mit Abkürzung am Zeilenende', feld: 'frist', soll: '15.11.2027',
+        text: 'Agentur für Arbeit Musterhausen\nDatum: 01.11.2027\nBetreff: Anhörung zum Eintritt einer Sperrzeit\nSehr geehrter Herr Beispiel,\nzu Ihrem Meldetermin am 25.10.2027 sind Sie nicht erschienen.\nBevor über eine Sperrzeit entschieden wird,\nerhalten Sie Gelegenheit, sich bis\nspätestens zum 15.11.2027 schriftlich zu\näußern und wichtige Gründe (z. B.\nArbeitsunfähigkeit) nachzuweisen.\nMit freundlichen Grüßen' },
+      { name: 'Einschub mit Gedankenstrichen über zwei Zeilen', feld: 'weitere_fristen', soll: ['14.11.2027'],
+        text: k.replace('Vorladung', 'Genehmigung einer Halteverbotszone') + 'Auflagen: Die Verkehrszeichen sind mindestens\n72 Stunden vorher – spätestens am 14.11.2027\n– aufzustellen; ein Protokoll ist zu führen.\nBitte überweisen Sie die Gebühr von 50,00 EUR\nbis zum 20.11.2027 an die Stadtkasse.\nMit freundlichen Grüßen' },
+      { name: 'Zeile endet auf Funktionswort („Gegen“)', feld: 'frist', soll: '06.12.2027',
+        text: k.replace('Vorladung', 'Bescheid') + 'Die Gebühr wird auf 20,00 EUR\nfestgesetzt.\nRechtsbehelfsbelehrung: Gegen\ndiesen Bescheid kann innerhalb\neines Monats nach Bekanntgabe\nWiderspruch beim Bürgeramt\nMusterhausen erhoben werden.\nMit freundlichen Grüßen' },
+      { name: 'volle Zeile endet groß, nächste Zeile groß', feld: 'frist', soll: '12.11.2027',
+        text: k + 'Nach § 55 OWiG erhalten Sie\nGelegenheit, sich innerhalb einer\nWoche nach Zugang dieses Schreibens\nzu äußern.\nMit freundlichen Grüßen' },
+    ]; })(),
 ];
 let ok = 0;
 for (const f of faelle) {
