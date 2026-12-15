@@ -41,6 +41,7 @@ const MODAL_TAB = {
 /* Diese Modalitäten nehmen die Verneinung in sich auf (müssen nicht = keine Pflicht). Bei den anderen bleibt „negiert“. */
 const SCHLUCKT_NEG = new Set(['muessen', 'haben_zu', 'sein_zu', 'brauchen', 'duerfen', 'koennen', 'sollen', 'imperativ', 'aufforderung', 'pflicht', 'erlaubnis', 'moeglichkeit', 'empfehlung']);
 
+const STEUER_BITTE = new Set(['bitten', 'auffordern', 'ersuchen']);
 /* Handlungen, die eine Behörde mit dem Brief ankündigt / vornimmt */
 const BEHOERDEN_HANDLUNG = new Set(['ablehnen', 'bewilligen', 'aufheben_ungueltig', 'festsetzen', 'zahlen', 'erstatten', 'einstellen_beenden', 'kürzen',
   'zurückfordern', 'vollstrecken', 'mahnen', 'prüfen', 'senden', 'überweisen', 'entscheiden', 'anrechnen', 'verlängern', 'mitteilen', 'gewähren', 'auszahlen', 'nachzahlen', 'berechnen', 'erheben']);
@@ -438,6 +439,8 @@ function verbkomplex(t, lex) {
       if (m === 'brauchen' && nach.vf !== 'zuinf') continue;
       vk.op = vk.op || m; continue;
     }
+    /* „Den Betrag bitten wir (Sie) bis … zu überweisen“: Steuerverb und zu-Infinitiv im selben Satz – gebeten wird der Leser */
+    if (i === 0 && STEUER_BITTE.has(String(v.lemma).toLowerCase()) && nach && nach.vf === 'zuinf') { vk.op = vk.op || 'aufforderung'; vk.bitteZu = true; continue; }
     if (v.lemma === 'haben' && nach && nach.vf === 'zuinf') { vk.op = vk.op || 'haben_zu'; continue; }
     if (v.lemma === 'sein' && nach && nach.vf === 'zuinf') { vk.op = vk.op || 'sein_zu'; vk.passiv = true; continue; }
     if (v.lemma === 'werden' && nach && nach.vf === 'inf') { vk.op = vk.op || (vk.konj2 ? null : 'futur'); vk.zeit = vk.konj2 ? vk.zeit : 'zukunft'; continue; }
@@ -785,6 +788,10 @@ function rahmenTeilsatz(t, lex, ctx) {
   if (r.kern && r.wendung && !rollen.thema && !Object.values(z.rollen).includes('thema') && r.kern.art === 'NP') rollen.thema = rollenWert(r.kern);
   /* Imperativ: Leser ist der Handelnde */
   if (vk.imperativ && !rollen.agens) rollen.agens = { ref: 'leser', kurz: 'leser', text: 'Sie' };
+  if (vk.bitteZu) {
+    for (const [k, v] of Object.entries(rollen)) if (k !== 'thema' && v && v.ref === 'leser') delete rollen[k];
+    rollen.agens = { ref: 'leser', kurz: 'leser', text: 'Sie' };
+  }
 
   /* Modalität */
   let op = vk.op;

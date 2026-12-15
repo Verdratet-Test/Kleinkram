@@ -189,7 +189,10 @@ function abschnitte(tokens) {
       while (n3 < tokens.length && tokens[n3].art !== 'UMBRUCH' && tokens[n3].art !== 'ABSATZ') naechsteZeile.push(tokens[n3++]);
       const ANR = /^(?:Sehr geehrte|(?:\S{1,5} )?geehrte[rn]? (?:Herr|Frau|Damen|Eheleute|Familie)|Guten Tag\b)/;
       const anrede = ANR.test(zeilenText(zeile)) || ANR.test(zeilenText(naechsteZeile));
-      const datumEnde = letztes && letztes.art === 'DATUM' && zeile.length <= 12;
+      /* … aber nicht, wenn das Datum zu einem Satz gehört („… bis zum 13.10.2027“ / „zu überweisen.“): davor steht dann ein kleines Wort (außer „den“ wie in „Musterhausen, den …“) */
+      const vorDatum = zeile[zeile.length - 2];
+      const datumEnde = letztes && letztes.art === 'DATUM' && zeile.length <= 12
+        && !(vorDatum && istWort(vorDatum) && /^[a-zäöüß]/.test(vorDatum.t) && vorDatum.t !== 'den');
       /* beginnt die nächste Zeile klein („… von 86,40 EUR“ / „innerhalb von zehn Kalendertagen …“), läuft der Satz weiter (schmale OCR-Zeilen) */
       const naechsteKlein = nach && istWort(nach) && /^[a-zäöüß]/.test(nach.t) && zeile.length >= 2 && !datumEnde;
       /* kurzer Zeilenrest eines laufenden Satzes („… Einspruch beim“ / „Hauptzollamt“ / „Musterhausen schriftlich …“) */

@@ -20,6 +20,15 @@ const faelle = [
       { name: 'Frist über schmale Zeilen', feld: 'frist', soll: '13.10.2027', text: t },
       { name: 'Widerspruchsfrist mit kurzer Restzeile', feld: 'weitere_fristen', soll: ['03.11.2027'], text: t },
     ]; })(),
+  /* Fristdatum am Zeilenende, Verb in der nächsten Zeile: das Datum gehört zum Satz und schließt die Zeile nicht ab */
+  ...[
+    'Der Betrag von 40,00 EUR ist bis zum 13.10.2027\nan die Stadtkasse zu überweisen.',
+    'Sie werden gebeten, den Betrag von 40,00 EUR bis zum 13.10.2027\nzu überweisen.',
+    'Den Betrag von 40,00 EUR bitten wir bis spätestens 13.10.2027\nzu überweisen.',
+  ].map((satz, i) => ({ name: 'Fristdatum am Zeilenende ' + (i + 1), feld: 'frist', soll: '13.10.2027',
+    text: 'Stadt Musterhausen\nDatum: 29.09.2027\nBetreff: Gebührenbescheid\nSehr geehrte Frau Beispiel,\n' + satz + '\nMit freundlichen Grüßen' })),
+  { name: 'Steuerverb im selben Satz („bitten wir … zu überweisen“)', feld: 'zahlung', soll: 'ja',
+    text: 'Stadt Musterhausen\nDatum: 29.09.2027\nBetreff: Gebührenbescheid\nSehr geehrte Frau Beispiel,\nDen Betrag von 40,00 EUR bitten wir bis spätestens 13.10.2027 zu überweisen.\nMit freundlichen Grüßen' },
 ];
 let ok = 0;
 for (const f of faelle) {
