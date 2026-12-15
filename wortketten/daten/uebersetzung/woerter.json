@@ -22,7 +22,10 @@
     "Gesamtbetrag",
     "Vollmacht",
     "Kontoauszüge",
-    "Angaben"
+    "Angaben",
+    "Vordruck",
+    "Bogen",
+    "Maßnahme"
   ],
   "_beschreibung": "Häufige Nomen in Aufgaben. pl = Mehrzahl, dok = Name eines Dokuments (wird in EN/TR auf Deutsch in Klammern dazugeschrieben, damit man ihn beim Amt nennen kann). tr: nom = Grundform, akk = bestimmter Akkusativ, poss = „Ihr …“, poss_akk = „Ihren …“ im Akkusativ.",
   "nomen": {
@@ -514,6 +517,139 @@
         "akk": "vergi numarasını",
         "poss": "vergi numaranız",
         "poss_akk": "vergi numaranızı"
+      }
+    },
+    "Rechtsbehelfsbelehrung": {
+      "pl": false,
+      "en": "information on how to appeal",
+      "dok": true,
+      "tr": {
+        "nom": "itiraz yolları bilgisi",
+        "akk": "itiraz yolları bilgisini",
+        "poss": "itiraz yolları bilginiz",
+        "poss_akk": "itiraz yolları bilginizi"
+      }
+    },
+    "Hinweise": {
+      "pl": true,
+      "en": "notes",
+      "tr": {
+        "nom": "bilgiler",
+        "akk": "bilgileri",
+        "poss": "bilgileriniz",
+        "poss_akk": "bilgilerinizi"
+      }
+    },
+    "Maßnahme": {
+      "pl": false,
+      "en": "programme",
+      "dok": true,
+      "tr": {
+        "nom": "program",
+        "akk": "programı",
+        "poss": "programınız",
+        "poss_akk": "programınızı",
+        "dat": "programa",
+        "poss_dat": "programınıza"
+      }
+    },
+    "Weiterbildung": {
+      "pl": false,
+      "en": "further training",
+      "dok": true,
+      "tr": {
+        "nom": "mesleki eğitim",
+        "akk": "mesleki eğitimi",
+        "poss": "mesleki eğitiminiz",
+        "poss_akk": "mesleki eğitiminizi",
+        "dat": "mesleki eğitime",
+        "poss_dat": "mesleki eğitiminize"
+      }
+    },
+    "Fahrzeug": {
+      "pl": false,
+      "en": "vehicle",
+      "tr": {
+        "nom": "araç",
+        "akk": "aracı",
+        "poss": "aracınız",
+        "poss_akk": "aracınızı",
+        "gen": "aracın",
+        "poss_gen": "aracınızın"
+      }
+    },
+    "Hund": {
+      "pl": false,
+      "en": "dog",
+      "tr": {
+        "nom": "köpek",
+        "akk": "köpeği",
+        "poss": "köpeğiniz",
+        "poss_akk": "köpeğinizi",
+        "gen": "köpeğin",
+        "poss_gen": "köpeğinizin"
+      }
+    },
+    "Vordruck": {
+      "pl": false,
+      "en": "form",
+      "dok": true,
+      "tr": {
+        "nom": "form",
+        "akk": "formu",
+        "poss": "formunuz",
+        "poss_akk": "formunuzu"
+      }
+    },
+    "Bogen": {
+      "pl": false,
+      "en": "form",
+      "dok": true,
+      "tr": {
+        "nom": "form",
+        "akk": "formu",
+        "poss": "formunuz",
+        "poss_akk": "formunuzu"
+      }
+    },
+    "Anschrift": {
+      "pl": false,
+      "en": "address",
+      "tr": {
+        "nom": "adres",
+        "akk": "adresi",
+        "poss": "adresiniz",
+        "poss_akk": "adresinizi"
+      }
+    },
+    "Adresse": {
+      "pl": false,
+      "en": "address",
+      "tr": {
+        "nom": "adres",
+        "akk": "adresi",
+        "poss": "adresiniz",
+        "poss_akk": "adresinizi"
+      }
+    },
+    "Schlüssel": {
+      "pl": false,
+      "en": "key",
+      "tr": {
+        "nom": "anahtar",
+        "akk": "anahtarı",
+        "poss": "anahtarınız",
+        "poss_akk": "anahtarınızı"
+      }
+    },
+    "Bankverbindung": {
+      "pl": false,
+      "en": "bank details",
+      "tr": {
+        "nom": "banka bilgileri",
+        "akk": "banka bilgilerini",
+        "poss": "banka bilgileriniz",
+        "poss_akk": "banka bilgilerinizi"
       }
     }
   },

@@ -60,7 +60,7 @@ Werkzeuge:
 | `node test/tabellen.js` | erfundene Briefe mit Tabellen (Strich-, Markdown-, Tabulator-Form) |
 | `node test/ocr.js` | OCR-Robustheit: verlesene Kopfangaben, fehlende Leerzeilen, Leerzeilen mitten im Satz, schmale Handy-Zeilen, Fristdatum am Zeilenende (12 erfundene Fälle) |
 | `node werkzeuge/stapel.js ordner [--soll soll.json] [--aus bericht]` | viele Briefe auf einmal: Trefferquote je Feld, unbekannte Wörter nach Häufigkeit, unsichere Rahmen, Bericht als JSON/CSV |
-| `node test/uebersetzung.js` | Übersetzungs-Modul: 14 erfundene Sätze × 3 Sprachen, dazu „brief() bleibt unverändert“ (43 Prüfungen) |
+| `node test/uebersetzung.js` | Übersetzungs-Modul: 26 erfundene Sätze × 3 Sprachen, dazu „brief() bleibt unverändert“ (79 Prüfungen) |
 | `node werkzeuge/uebersetzung.js ordner … [--sprache tr] [--zeige 20] [--grund x]` | Abdeckung der Übersetzung über viele Briefe, nicht übersetzte Handlungen nach Häufigkeit |
 | `node werkzeuge/buendel.js` | `dist/wortketten.js` bauen: eine Datei mit Code und Daten für Apps; dazu getrennt `dist/wortketten-uebersetzung.js` |
 
@@ -74,10 +74,10 @@ const ue = U.erstelle();
 ue.uebersetze(eng.brief(text), 'tr');           // { saetze: [{ text, zeilen, sicher, teilweise, grund, original }], abdeckung }
 ```
 
-- Übersetzt wird nur, was sicher verstanden ist: bekannte Handlung (26 Stück, z. B. überweisen, einreichen, mitbringen, erscheinen, mitteilen), nicht verneint, Sicherheit ≥ 0,75. Sonst `sicher: false` mit `grund`, und die App zeigt den deutschen Satz.
+- Übersetzt wird nur, was sicher verstanden ist: bekannte Handlung (36 Stück, z. B. überweisen, einreichen, mitbringen, erscheinen, mitteilen, abmelden, ausreisen, entnehmen), nicht verneint, Sicherheit ≥ 0,75. Sonst `sicher: false` mit `grund`, und die App zeigt den deutschen Satz.
 - Datum, Uhrzeit und Betrag bleiben unverändert. Dokumentnamen stehen in EN/TR zusätzlich auf Deutsch in Klammern; unbekannte Wörter werden nicht geraten, sondern auf Deutsch in „…“ gezeigt.
 - Bedingungen („Wenn Sie schon bezahlt haben: …“) werden über Muster übersetzt; passt keines, steht die Bedingung auf Deutsch dabei (`teilweise: true`).
-- Abdeckung auf den 540 Briefen (Klartext): 438 von 585 Aufgaben (74,9 %), davon 35 mit deutscher Bedingung oder Liste. Nicht übersetzt: unbekannte Handlung 105, unsicher 41, Empfänger nicht das Amt 1. Auf den App-OCR-Texten von Teil 5: 174 von 209 (83,3 %).
+- Abdeckung auf den 540 Briefen (Klartext): 498 von 590 Aufgaben (84,4 %), davon 12 mit deutscher Bedingung oder Liste (19 Bedingungsmuster). Nicht übersetzt: unbekannte Handlung 67 (darunter viele, die gar keine Aufgabe des Lesers sind: abschleppen, auferlegen, ermahnen …), unsicher 24, Empfänger nicht das Amt 1. Auf den App-OCR-Texten von Teil 5: 182 von 209 (87,1 %). (Version 0.1.0: 74,9 % / 83,3 %.)
 - Die türkischen und englischen Muster sind von Hand geschrieben und sollten von Muttersprachlern geprüft werden.
 - **Entfernen**: `src/uebersetzung.js`, `daten/uebersetzung/`, `test/uebersetzung.js`, `werkzeuge/uebersetzung.js` löschen und `dist/wortketten-uebersetzung.js` nicht mehr einbinden. Die Engine und alle anderen Tests laufen unverändert weiter.
 

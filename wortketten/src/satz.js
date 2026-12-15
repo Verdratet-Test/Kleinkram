@@ -413,7 +413,10 @@ function verbkomplex(t, lex) {
     /* nach „werden“ ist ein geratenes „-ten“ meist Infinitiv (werden … bearbeiten), ein echtes Partizip hieße „bearbeitet“ */
     /* „-ei-en“ ist Infinitiv (überweisen, entscheiden); das Partizip hat den Ablaut (überwiesen, entschieden) */
     const passtStark = x => hilfsDavor && !(String(regiert).toLowerCase() === 'werden' && /ten$/.test(wort(klammer[k].st))) && !/ei[^aeiouäöü]*en$/.test(wort(klammer[k].st));
-    const l = ls.find(x => x.art === 'ZUINF') || ls.find(x => x.l.vf === 'part2' && (!x.l.starkGeraten || passtStark(x))) || ls.find(x => x.l.vf !== 'part2') || ls[0];
+    /* nach einem Modalverb steht der Infinitiv („müssen … verlassen“), auch wenn das Wort wie ein Partizip aussieht */
+    const modalDavor = regiert && (lex.nachLemma.get(String(regiert).toLowerCase()) || []).some(x => x.modalverb);
+    const l = ls.find(x => x.art === 'ZUINF') || (modalDavor && ls.find(x => x.l.vf === 'inf'))
+      || ls.find(x => x.l.vf === 'part2' && (!x.l.starkGeraten || passtStark(x))) || ls.find(x => x.l.vf !== 'part2') || ls[0];
     kette.push({ lemma: l.lemma, vf: l.art === 'ZUINF' ? 'zuinf' : l.l.vf, l: l.l });
   }
   /* finites Verb mit Partikel-Lesart, aber ohne Partikel im Satz: Grundverb suchen (reichen statt einreichen) */

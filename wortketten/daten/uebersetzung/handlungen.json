@@ -507,9 +507,259 @@
       "tr": {
         "ohne": "Hesabınızda yeterli para olmasını sağlayın."
       }
+    },
+    "entnehmen": {
+      "objekt": "thema",
+      "de": {
+        "obj": "Lesen Sie {obj} im Brief oder in der Anlage nach.",
+        "zitat": "Lesen Sie im Brief oder in der Anlage nach: {zitat}.",
+        "ohne": "Lesen Sie die Anlage zum Brief."
+      },
+      "en": {
+        "obj": "Read {obj} in the letter or its attachment.",
+        "zitat": "Read this in the letter or its attachment: {zitat}.",
+        "ohne": "Read the attachment to the letter."
+      },
+      "tr": {
+        "obj": "{obj} mektupta veya ekinde okuyun.",
+        "zitat": "Mektupta veya ekinde okuyun: {zitat}.",
+        "ohne": "Mektubun ekini okuyun."
+      }
+    },
+    "antreten": {
+      "objekt": "thema",
+      "tr_kasus": "dat",
+      "de": {
+        "obj": "Beginnen Sie {obj}.",
+        "zitat": "Beginnen Sie damit: {zitat}.",
+        "ohne": "Fangen Sie damit an."
+      },
+      "en": {
+        "obj": "Start {obj}.",
+        "zitat": "Start the following: {zitat}.",
+        "ohne": "Start it."
+      },
+      "tr": {
+        "obj": "{obj} başlayın.",
+        "zitat": "Şuna başlayın: {zitat}.",
+        "ohne": "Başlayın."
+      }
+    },
+    "abmelden": {
+      "objekt": "thema",
+      "tr_kasus": "gen",
+      "de": {
+        "obj": "Melden Sie {obj} ab.",
+        "zitat": "Melden Sie das ab: {zitat}.",
+        "ohne": "Melden Sie es ab."
+      },
+      "en": {
+        "obj": "Deregister {obj}.",
+        "zitat": "Deregister the following: {zitat}.",
+        "ohne": "Deregister it."
+      },
+      "tr": {
+        "obj": "{obj} kaydını sildirin.",
+        "zitat": "Şunun kaydını sildirin: {zitat}.",
+        "ohne": "Kaydı sildirin."
+      }
+    },
+    "ausreisen": {
+      "objekt": "keins",
+      "nur_wenn": "Bundesgebiet|Deutschland|ausreis|Ausreise",
+      "de": {
+        "ohne": "Verlassen Sie Deutschland."
+      },
+      "en": {
+        "ohne": "Leave Germany."
+      },
+      "tr": {
+        "ohne": "Almanya'yı terk edin."
+      }
+    },
+    "fragen": {
+      "objekt": "keins",
+      "alias": [
+        "nachfragen",
+        "erkundigen"
+      ],
+      "an_amt": true,
+      "de": {
+        "ohne": "Fragen Sie beim Amt nach."
+      },
+      "en": {
+        "ohne": "Ask the office."
+      },
+      "tr": {
+        "ohne": "Kuruma sorun."
+      }
+    },
+    "vereinbaren": {
+      "objekt": "thema",
+      "tr_kasus": "nom",
+      "de": {
+        "obj": "Vereinbaren Sie {obj}.",
+        "zitat": "Vereinbaren Sie das: {zitat}.",
+        "ohne": "Vereinbaren Sie es mit dem Amt."
+      },
+      "en": {
+        "obj": "Arrange {obj}.",
+        "zitat": "Arrange the following: {zitat}.",
+        "ohne": "Arrange it with the office."
+      },
+      "tr": {
+        "obj": "{obj} alın.",
+        "zitat": "Şunu ayarlayın: {zitat}.",
+        "ohne": "Kurumla ayarlayın."
+      }
+    },
+    "verwenden": {
+      "objekt": "thema",
+      "alias": [
+        "benutzen",
+        "nutzen"
+      ],
+      "de": {
+        "obj": "Verwenden Sie {obj}.",
+        "zitat": "Verwenden Sie das: {zitat}.",
+        "ohne": "Verwenden Sie das, was im Brief genannt ist."
+      },
+      "en": {
+        "obj": "Use {obj}.",
+        "zitat": "Use the following: {zitat}.",
+        "ohne": "Use what the letter names."
+      },
+      "tr": {
+        "obj": "{obj} kullanın.",
+        "zitat": "Şunu kullanın: {zitat}.",
+        "ohne": "Mektupta belirtileni kullanın."
+      }
+    },
+    "vorzeigen": {
+      "objekt": "thema",
+      "alias": [
+        "vorweisen"
+      ],
+      "de": {
+        "obj": "Zeigen Sie {obj} vor.",
+        "zitat": "Zeigen Sie das vor: {zitat}.",
+        "ohne": "Zeigen Sie es vor."
+      },
+      "en": {
+        "obj": "Show {obj}.",
+        "zitat": "Show the following: {zitat}.",
+        "ohne": "Show it."
+      },
+      "tr": {
+        "obj": "{obj} gösterin.",
+        "zitat": "Şunu gösterin: {zitat}.",
+        "ohne": "Gösterin."
+      }
+    },
+    "stellen": {
+      "objekt": "thema",
+      "nur_wenn": "Antrag",
+      "de": {
+        "obj": "Stellen Sie {obj}.",
+        "zitat": "Stellen Sie einen Antrag: {zitat}.",
+        "ohne": "Stellen Sie einen Antrag."
+      },
+      "en": {
+        "obj": "Submit {obj}.",
+        "zitat": "Submit an application: {zitat}.",
+        "ohne": "Submit an application."
+      },
+      "tr": {
+        "obj": "{obj} yapın.",
+        "zitat": "Başvuru yapın: {zitat}.",
+        "ohne": "Başvuru yapın."
+      }
+    },
+    "betrachten": {
+      "objekt": "keins",
+      "nur_wenn": "gegenstandslos|erledigt",
+      "de": {
+        "ohne": "Dann können Sie dieses Schreiben ignorieren."
+      },
+      "en": {
+        "ohne": "You can then ignore this letter."
+      },
+      "tr": {
+        "ohne": "Bu durumda bu mektubu dikkate almanıza gerek yok."
+      }
     }
   },
   "bedingungen": [
+    {
+      "id": "arbeit_aufnehmen",
+      "muster": "(Neben)?[Bb]eschäftigung aufnehm|Arbeit aufnehm|Tätigkeit aufnehm|Arbeit beginn",
+      "de": "Wenn Sie eine Arbeit anfangen:",
+      "en": "If you start a job:",
+      "tr": "Bir işe başlarsanız:"
+    },
+    {
+      "id": "auszug",
+      "muster": "Haushalt verl[äa]ss|auszieh|ausgezogen",
+      "de": "Wenn jemand aus Ihrem Haushalt auszieht:",
+      "en": "If someone moves out of your household:",
+      "tr": "Hanenizden biri taşınırsa:"
+    },
+    {
+      "id": "umzug",
+      "muster": "\\bumzieh|\\bUmzug\\b|umgezogen",
+      "de": "Wenn Sie umziehen:",
+      "en": "If you move house:",
+      "tr": "Taşınırsanız:"
+    },
+    {
+      "id": "nicht_verfuegbar",
+      "muster": "nicht (mehr )?zur Verfügung",
+      "de": "Wenn Sie nicht mehr verfügbar sind:",
+      "en": "If you are no longer available:",
+      "tr": "Artık müsait değilseniz:"
+    },
+    {
+      "id": "schriftlich",
+      "muster": "lieber schriftlich|schriftlich (antworten|äußern|Stellung)",
+      "de": "Wenn Sie lieber schriftlich antworten:",
+      "en": "If you prefer to reply in writing:",
+      "tr": "Yazılı cevap vermeyi tercih ederseniz:"
+    },
+    {
+      "id": "nicht_teilnehmen",
+      "muster": "Angebot nicht (an)?nehmen|Angebot nicht nutzen|nicht teilnehmen|kein Interesse",
+      "de": "Wenn Sie nicht teilnehmen möchten:",
+      "en": "If you do not want to take part:",
+      "tr": "Katılmak istemiyorsanız:"
+    },
+    {
+      "id": "freigabe",
+      "muster": "(Freigabe|Genehmigung|Zusage|Bewilligung)\\b.*\\b(vorliegt|vorliegen|erteilt)",
+      "de": "Wenn die Freigabe vorliegt:",
+      "en": "Once approval has been given:",
+      "tr": "Onay verildiyse:"
+    },
+    {
+      "id": "steuerberater",
+      "muster": "steuerlich beraten|Steuerberater",
+      "de": "Wenn Sie einen Steuerberater haben:",
+      "en": "If you have a tax advisor:",
+      "tr": "Bir vergi danışmanınız varsa:"
+    },
+    {
+      "id": "gericht",
+      "muster": "gerichtliche[sn]? Verfahren|Klage erhoben|vor Gericht",
+      "de": "Wenn es zu einem Gerichtsverfahren kommt:",
+      "en": "If it goes to court:",
+      "tr": "Dava açılırsa:"
+    },
+    {
+      "id": "unvollstaendig",
+      "muster": "unvollständig|lückenhaft|fehlerhaft|unrichtig",
+      "de": "Wenn Angaben fehlen oder falsch sind:",
+      "en": "If information is missing or wrong:",
+      "tr": "Bilgiler eksik veya yanlışsa:"
+    },
     {
       "id": "schon_bezahlt",
       "muster": "\\b(bereits|schon)\\b.*\\b(überwiesen|bezahlt|gezahlt|beglichen|erfolgt|geleistet)\\b",

@@ -14,7 +14,7 @@
      damit man sie beim Amt nennen kann. Unbekannte Nomen werden nicht geraten, sondern auf Deutsch in „…“ gezeigt.
    - Bedingungen werden übersetzt, wenn ein Muster passt; sonst steht die Bedingung auf Deutsch dabei (teilweise: true). */
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const SPRACHEN = ['de', 'tr', 'en'];
 const ZAHLEN = new Set(['zahlen', 'überweisen', 'erstatten']);
 const DET = { den: 'def', die: 'def', das: 'def', der: 'def', dem: 'def', des: 'def',
@@ -34,7 +34,9 @@ function ladeDatenNode() {
 
 function erstelle(opt = {}) {
   const daten = opt.daten || ladeDatenNode();
-  const H = daten.handlungen.handlungen, BED = daten.handlungen.bedingungen.map(b => Object.assign({}, b, { re: new RegExp(b.muster, 'i') }));
+  /* \b kennt in JavaScript nur ASCII – vor „überwiesen“ oder nach „Änderung“ griffe es nie; daher Wortgrenze über Unicode-Buchstaben */
+  const muster = m => new RegExp(String(m).replace(/\\b/g, '(?:(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}])|(?<=[\\p{L}\\p{N}])(?![\\p{L}\\p{N}]))'), 'iu');
+  const H = daten.handlungen.handlungen, BED = daten.handlungen.bedingungen.map(b => Object.assign({}, b, { re: muster(b.muster) }));
   const TX = daten.handlungen.texte, NOMEN = daten.woerter.nomen, ADJ = daten.woerter.adjektive;
   const ALIAS = {};
   for (const [k, v] of Object.entries(H)) { ALIAS[k] = k; for (const a of v.alias || []) ALIAS[a] = k; }
@@ -80,12 +82,17 @@ function erstelle(opt = {}) {
   }
   function objektTr(o, kasus) {
     const adj = o.adj.map(a => ADJ[a].tr).join(' ');
-    const mit = s => (adj ? adj + ' ' : '') + s;
-    const f = o.e.tr, akk = kasus !== 'nom';
+    const mit = s => s == null ? null : (adj ? adj + ' ' : '') + s;
+    const f = o.e.tr, k = kasus || 'akk';
+    /* Kasus: akk (Standard), nom, dat, gen; fehlt die Form im Glossar, wird zitiert statt geraten */
+    const form = k === 'nom' ? f.nom : f[k], formPoss = k === 'nom' ? f.poss : f['poss_' + k];
+    if (form == null) return null;
     const t = {
-      def: mit(akk ? f.akk : f.nom), poss: mit(akk ? f.poss_akk : f.poss), dem: 'bu ' + mit(akk ? f.akk : f.nom),
-      indef: mit(f.nom), none: mit(f.nom), jede: 'her ' + mit(akk ? f.akk : f.nom), alle: 'tüm ' + mit(akk ? f.akk : f.nom),
-      etwaige: 'olası ' + mit(akk ? f.akk : f.nom) }[o.det];
+      def: mit(form), poss: mit(formPoss), dem: 'bu ' + mit(form),
+      /* unbestimmt: Einzahl „bir kopya“ ohne Akkusativ; Mehrzahl als Objekt mit Akkusativ („bilgileri“), „bilgiler okuyun“ wäre falsch */
+      indef: k === 'akk' && !o.e.pl ? 'bir ' + mit(f.nom) : mit(form), none: k === 'akk' && !o.e.pl ? mit(f.nom) : mit(form),
+      jede: 'her ' + mit(form), alle: 'tüm ' + mit(form), etwaige: 'olası ' + mit(form) }[o.det];
+    if (t == null || /null/.test(t)) return null;
     return t + (o.e.dok ? ' (' + o.nomen + ')' : '');
   }
   function objektDe(text) {
@@ -115,7 +122,7 @@ function erstelle(opt = {}) {
     const key = ALIAS[a.handlung];
     if (!key) return raus('handlung_unbekannt');
     const h = H[key];
-    if (h.nur_wenn && !new RegExp(h.nur_wenn, 'i').test(a.text || '')) return raus('handlung_unbekannt');
+    if (h.nur_wenn && !muster(h.nur_wenn).test(a.text || '')) return raus('handlung_unbekannt');
     if (k.negiert) return raus('verneint');
     if (k.sicherheit != null && k.sicherheit < 0.75) return raus('unsicher');
     const M = h[spr];
@@ -161,7 +168,8 @@ function erstelle(opt = {}) {
       if (betrag) satz = fuelle(M.betrag, { betrag });
       else if (themaGut && themaVoll) {
         const o = zerlegeObjekt(thema.text);
-        if (o) satz = fuelle(M.obj, { obj: spr === 'de' ? objektDe(thema.text) : spr === 'en' ? objektEn(o) : objektTr(o, h.tr_kasus) });
+        const ob = o && (spr === 'de' ? objektDe(thema.text) : spr === 'en' ? objektEn(o) : objektTr(o, h.tr_kasus));
+        if (ob) satz = fuelle(M.obj, { obj: ob });
       }
       if (!satz) satz = M.ohne;
     } else if (h.objekt === 'thema' && themaGut && themaVoll) {
@@ -171,7 +179,8 @@ function erstelle(opt = {}) {
           ? fuelle(M.obj, { obj: objektDe(thema.text) }) : fuelle(M.zitat, { zitat: zitat(thema.text) });
       } else {
         const o = zerlegeObjekt(thema.text);
-        satz = o && M.obj ? fuelle(M.obj, { obj: spr === 'en' ? objektEn(o) : objektTr(o, h.tr_kasus) }) : fuelle(M.zitat, { zitat: zitatFremd(thema.text) });
+        const ob = o && M.obj ? (spr === 'en' ? objektEn(o) : objektTr(o, h.tr_kasus)) : null;
+        satz = ob ? fuelle(M.obj, { obj: ob }) : fuelle(M.zitat, { zitat: zitatFremd(thema.text) });
       }
     } else satz = M.ohne;
     satz = gross(satz, spr);

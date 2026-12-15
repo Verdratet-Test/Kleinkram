@@ -219,6 +219,7 @@
     {"g": "allerdings", "wa": "ADV", "logik": "gegensatz", "beschreibung": "aber"},
     {"g": "dennoch", "wa": "ADV", "logik": "gegensatz", "beschreibung": "trotzdem"},
     {"g": "trotzdem", "wa": "ADV", "logik": "gegensatz", "beschreibung": "trotzdem"},
+    {"g": "stattdessen", "wa": "ADV", "beschreibung": "an Stelle dessen"},
     {"g": "außerdem", "wa": "ADV", "logik": "zusatz", "beschreibung": "zusätzlich"},
     {"g": "zudem", "wa": "ADV", "logik": "zusatz", "beschreibung": "zusätzlich"},
     {"g": "ferner", "wa": "ADV", "logik": "zusatz", "beschreibung": "zusätzlich"},
