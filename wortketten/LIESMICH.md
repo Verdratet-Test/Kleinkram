@@ -71,7 +71,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Goldstandard, 160 Sätze, Satz ganz richtig | **151/160 (94,4 %)** |
 | Goldstandard, einzelne Felder | **764/781 (97,8 %)** |
 | Blindtest, 24 fremde Briefe, Felder (erster Lauf) | 140/159 (88,1 %) |
-| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **148/159 (93,1 %)** ¹ |
+| Blindtest, 24 fremde Briefe, Felder (jetzt, in das neue Schema umgerechnet) | **142/159 (89,3 %)** ¹ ³ |
 | 10 weitere fremde Briefe (2. Runde), erster Lauf vor jeder Anpassung | 40/49 (81,6 %) |
 | 20 Briefe gegen die Soll-Werte des Nutzers (Schema unten), nach Anpassung des Schemas | 159/160 |
 | 10 weitere Briefe (3. Runde, 21–30) gegen die Soll-Werte, erster Lauf vor jeder Anpassung | 59/80 (73,8 %) |
@@ -89,12 +89,19 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 80 Briefe gegen die Soll-Werte nach den Regeln der 8. Runde (dazu v2 01–10: 80/80) | 637/640 |
 | 10 Briefe neuer Brieftypen (9. Runde, 81–90), ohne Lösung durchgelaufen, vom Nutzer bewertet | 71/80 (88,8 %) |
 | **Blindtest 61–90 gesamt (erster Lauf, 30 neue Brieftypen)** | **206/240 (85,8 %), 10 von 30 Briefen ganz richtig** |
-| 90 Briefe gegen die Soll-Werte nach den Regeln der 9. Runde (dazu v2 01–10: 80/80) | **717/720** |
+| 90 Briefe gegen die Soll-Werte nach den Regeln der 9. Runde (dazu v2 01–10: 80/80) | 717/720 |
+| 50 Briefe (10. Runde, 151–200), ohne Lösung durchgelaufen, gegen die Soll-Werte des Nutzers | 373/400 (93,3 %) |
+| 50 Briefe 151–200 nach den Regeln der 10. Runde | **398/400** ⁴ |
+| 90 Briefe 01–90 nach den Regeln der 10. Runde (dazu v2 01–10: 80/80) | **717/720** ⁴ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 
 ¹ Seit Runde 5 zählt beim alten Schema `antrag: null` auch „unterlagen_erforderlich“ und „in_bearbeitung“ als richtig (das alte Schema kannte nur ja/nein/null). Ohne diese Umrechnung: 146/159.
 
 ² Kein Blindtest im strengen Sinn: Die Vorlagen der Briefe 01–10 kannte die Engine schon. Der Lauf zeigt, dass die Regeln geänderte Daten und Formulierungen vertragen; für neue Brieftypen gilt der erste Lauf der Runden 3–9 (65–89 %).
+
+³ Bis Runde 9: 148/159. Der Rückgang betrifft nur `briefart` (6 Briefe): Seit Runde 10 gilt eine Zeile direkt vor der Anrede als Betreff, auch ohne „Betreff:“. Damit vergibt die Engine dort Briefarten des neuen Schemas (`bussgeldbescheid`, `mahnung`, `bescheid`), die das alte Schema nicht kannte. Ohne diese Regel: 147/159, dafür 5 Fehler mehr in 151–200.
+
+⁴ Neue Festlegung seit Runde 10: Wird ein Betrag nur abgebucht (Lastschrift, „bitte nicht überweisen“), ist `zahlung` = `lastschrift` und die Briefart `bescheid` (bei einer Festsetzung) oder `benachrichtigung`. Die Soll-Werte der Briefe 15, 17 und 57 (vorher `ja` / `zahlungsaufforderung`) wurden darauf umgestellt. Offen in 151–200: 172 und 191 (Gebührenbescheid mit Zahlungsfrist). Das Soll sagt dort `bescheid`, frühere Soll-Werte (61, 70, 75, 81, v2-01) sagen bei gleichem Aufbau `zahlungsaufforderung`.
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
@@ -110,7 +117,7 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | `handlungsfrist` | nur die Frist einer Handlung des Lesers (ohne Rückfall auf die Widerspruchsfrist) |
 | `termin` | Datum und Uhrzeit eines Termins |
 | `betrag`, `betrag_periode`, `betraege` | Hauptbetrag (Zahlungsaufgabe, sonst Ergebnis der Tabelle, sonst Text), Periode, alle Beträge |
-| `zahlung` | `ja`, wenn der Leser zahlen muss (Aufforderung, Lastschrift, ihm auferlegte Gebühr), sonst `nein`; `abbuchung` nennt Datum und Betrag einer Lastschrift |
+| `zahlung` | `ja`, wenn der Leser selbst zahlen muss (Aufforderung, ihm auferlegte Gebühr); `lastschrift`, wenn der Betrag nur abgebucht wird und der Leser nichts überweisen darf; sonst `nein`. `abbuchung` nennt Datum und Betrag der Lastschrift. Eine App sollte die Handlung aus `zahlung` und `aufgaben` ableiten, nicht aus `briefart`: Auch eine `bewilligung` kann eine Zahlung verlangen (Ratenzahlung). |
 | `antrag` | `bewilligt`, `teilweise_bewilligt`, `abgelehnt`, `unterlagen_erforderlich`, `in_bearbeitung` oder `null` |
 | `aufgaben`, `tabellen`, `betreff`, `analyse` | Einzelheiten |
 

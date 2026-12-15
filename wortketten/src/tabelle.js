@@ -32,7 +32,7 @@ function zellen(toks) {
 /* Spalte, deren Betrag das Ergebnis einer Zeile ist („Differenz“, „Gesamt“, „zu zahlen“) */
 const ERGEBNIS_SPALTE = /(differenz|saldo|gesamt|summe|zu zahlen|erstattung|nachzahlung|rest|\bneu\b|künftig|ab sofort)/i;
 /* Spalte mit Fälligkeitsdaten („Fälligkeit“, „zahlbar bis“, „Zahlungstermin“) */
-const FAELLIG_SPALTE = /(fällig|zahlbar|zahlungstermin|zahlungsfrist|frist)/i;
+const FAELLIG_SPALTE = /(fällig|zahlbar|zahlungstermin|zahlungsfrist|frist|einzug|abbuchung|lastschrift)/i;
 const text = toks => toks.map((t, i, a) => (i && t.von > a[i - 1].bis ? ' ' : '') + t.t).join('');
 
 /* Datum ohne Jahr („15.02.“) bekommt das Jahr aus derselben Zelle („Gesamtbetrag 2026“), sonst bleibt es offen (JJJJ) und der Brief ergänzt es */
