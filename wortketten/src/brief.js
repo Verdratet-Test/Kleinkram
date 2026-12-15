@@ -85,10 +85,19 @@ function briefdatumAus(analyse, abschnitte) {
     const m = re.exec(a.text.trim());
     if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
   }
-  /* „Datum: …“ mitten in einem Abschnitt (die Kopfzeile davor endete klein: „Stammumfang 168 cm“ + „Datum: 22.10.2026“) */
+  /* „Datum: …“ mitten in einem Abschnitt (die Kopfzeile davor endete klein: „Stammumfang 168 cm“ + „Datum: 22.10.2026“);
+     im Briefkopf auch ohne Doppelpunkt („Geschäftszeichen 78-225/26     Datum 11.12.2026“) */
+  const ia = abschnitte.findIndex(a => /^\s*(Sehr geehrte|Guten Tag|Liebe[rs]?\b|Hallo\b)/.test(String(a.text)));
+  const kopf = ia > 0 ? abschnitte.slice(0, ia) : [];
+  const norm = d => d.split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
   for (const a of abschnitte) {
-    const m = /(?:^|\s)(?:Datum|Briefdatum)\s*:\s*(\d{1,2}\.\d{1,2}\.\d{4})\b/.exec(a.text);
-    if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
+    const m = /(?:^|\s)(?:Datum|Briefdatum)\s*:\s*(\d{1,2}\.\d{1,2}\.\d{4})\b/.exec(a.text) || (kopf.includes(a) && /(?:^|\s)(?:Datum|Briefdatum)\s+(\d{1,2}\.\d{1,2}\.\d{4})\s*$/m.exec(a.text));
+    if (m) return norm(m[1]);
+  }
+  /* Bezugszeile im Briefkopf, die mit dem Datum endet: „Az. 97-217/26  /  10.12.2026“, „Aktenzeichen 43-287/26      11.12.2026“ */
+  for (const a of kopf) {
+    const m = /^\s*(?:Az\.?|Aktenzeichen|Geschäftszeichen|Gz\.?|Unser Zeichen|Unsere Zeichen|Kassenzeichen|Vorgangsnummer|Zeichen)\b[^\n]*?\s(?:[\/|·–-]\s+)?(?<!\bvom\s)(\d{1,2}\.\d{1,2}\.\d{4})\s*$/im.exec(String(a.text));
+    if (m) return norm(m[1]);
   }
   return null;
 }
@@ -167,6 +176,8 @@ function pruefeVoraussetzungen(oben, satzText) {
 
 /* wie in tabelle.js: Bezeichnungen eines Endbetrags */
 const ENDBETRAG = /(gesamt|summe|insgesamt|verbleibend|endbetrag|auszahlungsbetrag|zahlbetrag|zahlbar|zu zahlen|restbetrag|offener betrag|noch offen|abschlusszahlung|forderung gesamt|saldo)/i;
+
+const s2c = x => Math.round(Number(String(x).replace(/\./g, '').replace(',', '.')) * 100);
 
 /** Zusammenfassung eines analysierten Briefs */
 function fasseZusammen(analyse, eng) {
@@ -341,7 +352,9 @@ function fasseZusammen(analyse, eng) {
   if (!termin) {
     const bd = dParse(briefdatum);
     const ladung = oben.some(f => ['laden', 'einladen', 'erscheinen', 'stattfinden', 'vorsprechen', 'vorladen'].includes(handlung(f)))
-      || abschnitte.some(a => /^\s*Betr(eff|\.)?\s*:.*(ladung|termin)/i.test(a.text));
+      || abschnitte.some(a => /^\s*Betr(eff|\.)?\s*:.*(ladung|termin)/i.test(a.text))
+      /* „Der dafür maßgebliche Termin ist der 15.01.2027 um 08:15 Uhr“ */
+      || abschnitte.some(a => /\bTermin\s+(?:ist|lautet)\s+(?:der|am)\s+\d{1,2}\.\d{1,2}\.\d{4}\s*,?\s*um\s+\d/i.test(String(a.text)));
     /* ohne Ladung nur ein Zeitpunkt, der kein Fristende ist („bis 06.03.2026, 15:00 Uhr“) – Wahltag, Genehmigungszeitraum */
     for (const a of abschnitte) {
       if (a.art === 'tabelle') continue;
@@ -386,6 +399,12 @@ function fasseZusammen(analyse, eng) {
     betraege.push(betragText(c && c > zahlBetrag.cent ? c : zahlBetrag.cent));
   }
   else if (gebuehrInfo && gebuehrInfo.cent != null) betraege.push(betragText(gebuehrInfo.cent));
+  /* „Den Restbetrag von 160,80 EUR überweisen wir Ihnen bis zum 13.01.2027“: zahlt die Behörde aus, ist das der Betrag des Briefs */
+  else {
+    const aus = alle.find(x => ['überweisen', 'auszahlen', 'erstatten', 'gutschreiben'].includes(handlung(x.f)) && !x.f.negiert && !x.f.bedingung && !x.f.bedingung_neg
+      && rolle(x.f, 'agens') === 'absender' && rolle(x.f, 'empfaenger') === 'leser' && ['tatsache', 'ankuendigung'].includes(x.f.modal));
+    if (aus) betraege.push(betragText(aus.cent));
+  }
   /* Schwellen („ab einem Sachwert von 150,00 EUR“, „über einem Betrag von …“) sind kein Betrag des Briefs */
   const schwellen = new Set();
   for (const a of abschnitte) for (const m of String(a.text).matchAll(/\b(?:ab|über|unter|oberhalb|unterhalb)\s+(?:einem|einer)\s+[\wäöüß-]*(?:wert|betrag|summe|grenze)\s+von\s+([\d.]+,\d\d)\s*(?:EUR|€)/gi))
@@ -396,12 +415,24 @@ function fasseZusammen(analyse, eng) {
   /* „Für eine Ersatzbeschaffung können Kosten von bis zu 85,00 EUR entstehen“: eine mögliche Obergrenze, kein Betrag des Briefs */
   for (const a of abschnitte) if (a.art !== 'tabelle' && /\b(können|kann|könnten|könnte)\b/i.test(String(a.text)))
     for (const m of String(a.text).matchAll(/\b(?:bis zu|maximal|höchstens)\s+([\d.]+,\d\d)\s*(?:EUR|€)/gi)) schwellen.add(Math.round(Number(m[1].replace(/\./g, '').replace(',', '.')) * 100));
+  /* „Es ergibt sich ein Guthaben von 184,10 EUR zu Ihren Gunsten“: das Ergebnis einer Abrechnung, kein Vermögen des Lesers */
+  const ABRECHNUNG_GUTHABEN = /\b(?:ergibt|ergeben|errechnet|entsteht|verbleibt)\b[^.]{0,30}\bGuthaben\b|\bGuthaben\b[^.]{0,40}\bzu Ihren Gunsten\b/i;
   for (const a of abschnitte) if (a.art !== 'tabelle') for (const m of String(a.text).matchAll(VERHAELTNIS))
+    if (!(/guthaben/i.test(m[0]) && ABRECHNUNG_GUTHABEN.test(String(a.text).slice(Math.max(0, m.index - 40), m.index + m[0].length + 40))))
     schwellen.add(Math.round(Number((m[1] || m[2]).replace(/\./g, '').replace(',', '.')) * 100));
+  /* „Von den beantragten 47,90 EUR bewilligen wir 27,90 EUR“: der beantragte Betrag ist nicht der Betrag des Briefs, wenn der Satz einen zweiten nennt */
+  const beantragtErsatz = new Map();
+  for (const a of abschnitte) if (a.art !== 'tabelle') {
+    const t = String(a.text), alleEur = [...t.matchAll(/([\d.]+,\d\d)\s*(?:EUR|€)/g)].map(m => m[1]);
+    const m = /\bbeantragte[nrs]?\s+(?:[\wäöüß]+\s+)?(?:(?:von|in Höhe von)\s+)?([\d.]+,\d\d)\s*(?:EUR|€)/i.exec(t);
+    const anderer = m && alleEur.find(x => x !== m[1]);
+    if (anderer) { const c = s2c(m[1]); schwellen.add(c); beantragtErsatz.set(c, s2c(anderer)); }
+  }
   const textBetraege = [];
   /* „können Sie … auf Antrag eine Aufwandsentschädigung von 425,00 EUR jährlich erhalten“: eine mögliche Leistung auf späteren Antrag, kein Betrag dieses Briefs */
   const aufSpaeterenAntrag = x => ['erhalten', ...AN_LESER].includes(handlung(x.f)) && /\bauf Antrag\b/i.test(satzText.get(x.f) || x.f.text || '') && /\b(können|kann)\b/i.test(satzText.get(x.f) || x.f.text || '');
-  for (const x of alle) { if (schwellen.has(x.cent) || aufSpaeterenAntrag(x)) continue; const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
+  for (const x of alle) { if (beantragtErsatz.has(x.cent) && !alle.some(y => y.cent === beantragtErsatz.get(x.cent))) { const t = betragText(beantragtErsatz.get(x.cent)); if (!textBetraege.includes(t)) textBetraege.push(t); continue; }
+    if (schwellen.has(x.cent) || aufSpaeterenAntrag(x)) continue; const t = betragText(x.cent); if (!textBetraege.includes(t)) textBetraege.push(t); }
 
   /* Tabellen: Ergebnis der Rechnung (Endbetrag) und seine Fälligkeit */
   const tabellen = [];
@@ -435,13 +466,16 @@ function fasseZusammen(analyse, eng) {
   const tabErgebnis = tabellen.map(t => t.ergebnis).filter(e => e && e.betrag && !e.betrag.startsWith('-') && !e.bezahlt);
   let betragPeriode = null;
   /* Reihenfolge: Betrag der Zahlungsaufgabe, dann Ergebnis der Tabellenrechnung, dann übrige Beträge aus dem Text */
-  const betreffA = abschnitte.find(x => x.ueberschrift && /^betr(eff|\.)?$/i.test(x.ueberschrift)) || abschnitte.find(x => /^\s*Betr(eff|\.)?\s*:/i.test(x.text));
-  let betreff = betreffA ? betreffA.text.replace(/^\s*Betr(eff|\.)?\s*:\s*/i, '') : '';
+  const betreffA = abschnitte.find(x => x.ueberschrift && /^betr(eff|\.)?$/i.test(x.ueberschrift)) || abschnitte.find(x => /^\s*Betr(eff|\.)?\s*(?::|[–—-]\s)/i.test(x.text));
+  let betreff = betreffA ? betreffA.text.replace(/^\s*Betr(eff|\.)?\s*(?::|[–—-])\s*/i, '') : '';
   /* Betreff ohne „Betreff:“: die Zeile direkt vor der Anrede („Eingang Ihrer Bewerbung um einen Atelierraum“ / „Sehr geehrter Herr …“),
      wenn sie keine Kopfangabe („Datum: …“), keine Anschrift und kein Satz ist */
   if (!betreff) {
     const ia = abschnitte.findIndex(a => /^\s*(Sehr geehrte|Guten Tag|Liebe[rs]?\b|Hallo\b)/.test(String(a.text)));
-    const v = ia > 0 ? abschnitte[ia - 1] : null;
+    /* Bezugs- und Datumszeilen zwischen Betreff und Anrede überspringen („Anhörung zur …“ / „Az. 62-331/26  /  07.12.2026“) */
+    let iv = ia - 1;
+    while (iv > 0 && /^\s*(?:Az\.?|Aktenzeichen|Geschäftszeichen|Gz\.?|Unser Zeichen|Ihr Zeichen|Kassenzeichen|Datum)\b/i.test(String(abschnitte[iv].text))) iv--;
+    const v = ia > 0 && iv >= 0 ? abschnitte[iv] : null;
     const t = v ? String(v.text).trim() : '';
     if (v && v.art !== 'tabelle' && t.length >= 8 && t.length <= 160 && !/^[\wäöüßÄÖÜ .\/-]{1,30}:/.test(t) && !/[.!?]$/.test(t)
       && !/^\d{5}\s/.test(t) && !/\b\d{1,2}\.\d{1,2}\.\d{4}\s*$/.test(t) && !/^(Herr|Frau|Familie|Eheleute)\b/.test(t)) betreff = t;
@@ -588,9 +622,52 @@ function fasseZusammen(analyse, eng) {
     const v = dParse(z.von), b = dParse(z.bis);
     if (v && b && b > bd0) enden.push(z.bis);   // auch ein künftiger Zeitraum („liegt vom 16.02. bis 20.02.2026 aus“)
   }
+  /* Verlängerte oder ersetzte Frist: „Wir verlängern die Frist bis einschließlich 19.01.2027“,
+     „Der bisherige Rückgabetag 13.01.2027 wird durch den 21.01.2027 ersetzt“, „bis 21.01.2027 statt 13.01.2027“.
+     Die alte Frist gilt nicht mehr; eine Aufgabe „bis zum neuen Termin“ bekommt das neue Datum */
+  {
+    const nd = d => d.split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
+    const DT = '(\\d{1,2}\\.\\d{1,2}\\.\\d{4})';
+    const ersetzt = new Map(); let neu = null;
+    const setze = (alt, n) => { if (alt && n && alt !== n) ersetzt.set(nd(alt), nd(n)); neu = nd(n); };
+    abschnitte.forEach((a, ai) => {
+      if (a.art === 'tabelle') return;
+      const t = String(a.text);
+      for (const m of t.matchAll(new RegExp(DT + '[^.]{0,40}?\\b(?:wird|werden|ist)\\s+durch\\s+(?:den\\s+|das\\s+)?' + DT + '\\s+ersetzt', 'gi'))) setze(m[1], m[2]);
+      for (const m of t.matchAll(new RegExp('\\b(?:bis(?: zum)?|am|auf(?: den)?)\\s+' + DT + '\\s+(?:statt|anstelle|anstatt)\\s+(?:des |dem |bis )?(?:zum )?' + DT, 'gi'))) setze(m[2], m[1]);
+      for (const m of t.matchAll(new RegExp('\\b(?:verlänger|verschieb|verleg)\\w*\\b[^.]{0,60}?\\b(?:bis|auf)\\s+(?:einschließlich\\s+|zum\\s+|den\\s+)*' + DT, 'gi'))) {
+        /* alte Frist: ein früheres Datum im selben Satz vor der Verlängerung oder im Satz davor */
+        const vorher = t.slice(0, m.index) + ' ' + (ai > 0 && abschnitte[ai - 1].art !== 'tabelle' ? String(abschnitte[ai - 1].text) : '');
+        const n = nd(m[1]);
+        for (const d of vorher.match(/\d{1,2}\.\d{1,2}\.\d{4}/g) || []) if ((dParse(nd(d)) || 0) < (dParse(n) || 0) && (!bd0 || dParse(nd(d)) > bd0)) ersetzt.set(nd(d), n);
+        neu = n;
+      }
+    });
+    if (neu) for (const a of aufgaben) {
+      if (a.frist && ersetzt.has(a.frist)) a.frist = ersetzt.get(a.frist);
+      else if (/\bbis (?:zum|zur) neuen (?:Termin|Frist|Rückgabetag|Abgabetermin|Datum|Tag)\b/i.test(a.text || '')) { a.frist = neu; delete a.bis_termin; }
+    }
+    for (let i = 0; i < fristen.length; i++) if (ersetzt.has(fristen[i])) fristen[i] = ersetzt.get(fristen[i]);
+  }
   /* Eine Aufgabe „bis zum Termin“ gehört zum Termin; ihre Frist ist ein weiteres Datum, keine eigene Handlungsfrist */
   /* Eine Rückmeldung („Bitte teilen Sie uns innerhalb von zwei Wochen mit, welche Stelle …“) ist ein Zwischenschritt:
      gibt es eine eigentliche Aufgabe mit Frist (Gutachten vorlegen), ist deren Frist die Hauptfrist */
+  /* Mehrere Zahl- oder Abbuchungstage: „überweisen Sie … in zwei gleichen Raten … am 19.01.2027 und am 19.02.2027“,
+     „Abbuchtage sind der 18.01.2027, der 16.02.2027 und der 16.03.2027“ – der erste ist die Frist, die übrigen sind weitere Daten */
+  {
+    const nd = d => d.split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
+    const kuenftigeDaten = t => [...String(t).matchAll(/\b(\d{1,2}\.\d{1,2}\.\d{4})\b/g)].map(m => nd(m[1])).filter(d => !bd0 || dParse(d) > bd0);
+    if (abbuchung && !abbuchung.datum) {
+      const ds = abschnitte.filter(a => a.art !== 'tabelle' && /\b(Abbuch|Einzug|eingezogen|abgebucht|Lastschrift)\w*/i.test(String(a.text))).flatMap(a => kuenftigeDaten(a.text));
+      if (ds.length) { abbuchung.datum = ds[0]; raten.push(...ds.slice(1)); }
+    }
+    for (const a of aufgaben) {
+      if (a.frist || a.bedingt || a.entfaellt || !ZAHLEN.has(a.handlung)) continue;
+      const st = [...satzText.entries()].find(([f]) => f.text === a.text);
+      const ds = st ? [...String(st[1]).matchAll(/\bam\s+(\d{1,2}\.\d{1,2}\.\d{4})\b/g)].map(m => nd(m[1])).filter(d => !bd0 || dParse(d) > bd0) : [];
+      if (ds.length) { a.frist = ds[0]; raten.push(...ds.slice(1)); }
+    }
+  }
   const RUECKMELDUNG = new Set(['mitteilen', 'melden', 'informieren', 'benachrichtigen']);
   const sachAufgabe = aufgaben.some(a => a.frist && !a.bedingt && !a.bis_termin && !a.gueltig && !a.wiederkehrend && !RUECKMELDUNG.has(a.handlung) && kuenftigD(a.frist));
   for (const a of aufgaben) if (sachAufgabe && RUECKMELDUNG.has(a.handlung) && a.frist) a.zwischenschritt = true;
@@ -657,6 +734,8 @@ function fasseZusammen(analyse, eng) {
     else if (antragGestellt && /Eingangsbestätigung|Eingang Ihres .{0,40}antrags|Bearbeitung .{0,60}noch/i.test(volltext)) antragS = 'in_bearbeitung';
     /* „Wir prüfen derzeit die Stellungnahme …“, „Nach Abschluss der fachlichen Prüfung erhalten Sie einen gesonderten Bescheid“ */
     else if (antragGestellt && /\b(prüfen|bearbeiten)\b[^.]{0,40}\b(derzeit|zurzeit|noch)\b|\b(derzeit|zurzeit|noch)\b[^.]{0,40}\b(geprüft|bearbeitet)\b|nach Abschluss der [\wäöüß ]{0,30}Prüfung/i.test(volltext)) antragS = 'in_bearbeitung';
+    /* „Über Ihren Antrag … ist noch nicht entschieden“, „Die … Ablehnung wird aufgehoben … Wir prüfen Ihren Antrag erneut“ */
+    else if (antragGestellt && /\bnoch nicht (?:abschließend |endgültig )?(?:entschieden|beschieden)\b|\bnoch keine (?:abschließende |endgültige )?Entscheidung\b|\b(?:prüfen|bearbeiten)\b[^.]{0,40}\b(?:erneut|nochmals|neu)\b|\bAblehnung\b[^.]{0,60}\b(?:wird|wurde|ist)\s+aufgehoben\b/i.test(volltext)) antragS = 'in_bearbeitung';
     /* „Nach Prüfung Ihres Anmeldeantrags … wird Ihr Kind … zugewiesen“, „die angemeldete Eheschließung wurde … geprüft“: geprüft und nichts abgelehnt */
     /* „Über die Erteilung … wird im Rahmen des Termins abschließend entschieden“: die Entscheidung steht noch aus */
     else if (antragGestellt && /\b(wird|werden)\b[^.]{0,100}\b(abschließend\s+)?entschieden\b|Entscheidung\b[^.]{0,60}\b(steht|stehen)\b[^.]{0,20}\baus\b/i.test(volltext)) antragS = 'in_bearbeitung';

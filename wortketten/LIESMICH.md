@@ -101,6 +101,8 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 50 Briefe (10. Runde, 151–200), ohne Lösung durchgelaufen, gegen die Soll-Werte des Nutzers | 373/400 (93,3 %) |
 | 50 Briefe 151–200 nach den Regeln der 10. Runde | **400/400** ⁴ |
 | 90 Briefe 01–90 nach den Regeln der 10. Runde (dazu v2 01–10: 80/80) | **717/720** ⁴ |
+| 200 Briefe (11. Runde, 217–416, 50 Themen × 4 Fallen), ohne Lösung durchgelaufen, gegen Prüfpunkte aus den Kernaussagen | 407/611 (66,6 %), ohne Briefdatum 353/411 (85,9 %); 42 von 200 Briefen ganz richtig ⁵ |
+| 200 Briefe 217–416 nach den Regeln der 11. Runde (alle älteren Werte unverändert) | **611/611**, Betreff 200/200 ⁵ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
 
@@ -109,6 +111,8 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 ² Kein Blindtest im strengen Sinn: Die Vorlagen der Briefe 01–10 kannte die Engine schon. Der Lauf zeigt, dass die Regeln geänderte Daten und Formulierungen vertragen; für neue Brieftypen gilt der erste Lauf der Runden 3–9 (65–89 %).
 
 ³ Bis Runde 9: 148/159. Der Rückgang betrifft nur `briefart` (6 Briefe; 2 Felder kamen danach durch Zeitspanne und Aufzählung zurück): Seit Runde 10 gilt eine Zeile direkt vor der Anrede als Betreff, auch ohne „Betreff:“. Damit vergibt die Engine dort Briefarten des neuen Schemas (`bussgeldbescheid`, `mahnung`, `bescheid`), die das alte Schema nicht kannte. Ohne diese Regel: 147/159, dafür 5 Fehler mehr in 151–200.
+
+⁵ Für 217–416 gab es statt der 8 Felder eine Kernaussage je Brief („Neue Frist 19.01.2027 ersetzt 11.01.2027“, „Derzeit keine Pflicht (zahlen). Freigabe fehlt.“). Daraus wurden nur eindeutige Prüfpunkte abgeleitet (Briefdatum, Frist, Termin, Betrag, Zahlung, Antrag, Handlungsfrist, Voraussetzung). Die Briefart wurde nicht bewertet. Die Briefe folgen 50 Vorlagen mit je 4 Varianten; die Zahl nach den Regeln ist deshalb optimistisch, für neue Briefe gilt der erste Lauf. Größter Fehler im ersten Lauf war das Briefdatum in einer Bezugszeile („Az. 97-217/26  /  10.12.2026“, „Geschäftszeichen … Datum 11.12.2026“).
 
 ⁴ Neue Festlegung seit Runde 10: Wird ein Betrag nur abgebucht (Lastschrift, „bitte nicht überweisen“), ist `zahlung` = `lastschrift` und die Briefart `bescheid` (bei einer Festsetzung) oder `benachrichtigung`. Die Soll-Werte der Briefe 15, 17 und 57 (vorher `ja` / `zahlungsaufforderung`) wurden darauf umgestellt. Festgelegt vom Nutzer: Ein Gebühren- oder Rückforderungsbescheid mit Zahlungsfrist ist `zahlungsaufforderung`. Die Soll-Werte von 172 und 191 (vorher `bescheid`) wurden darauf umgestellt.
 
