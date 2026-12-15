@@ -1,10 +1,11 @@
 /* Kleinkram · Rendern, Fenster (Sheets), 5-Minuten-Fokus */
 "use strict";
 /* ---------- Rendern ---------- */
-function render(){S.contracts=S.contracts||[];syncRecurring();syncContracts();syncHaus();syncWarranties();if(typeof syncAblauf==='function')syncAblauf();if(typeof syncGewerbe==='function')syncGewerbe();const v=$('#view');
+function render(){if(!window.KK_BEREIT)return;S.contracts=S.contracts||[];syncRecurring();syncContracts();syncHaus();syncWarranties();if(typeof syncAblauf==='function')syncAblauf();if(typeof syncGewerbe==='function')syncGewerbe();const v=$('#view');
  if(!navOk(UI.tab))UI.tab='heute';
  /* Start = frei einrichtbare Startseite (31), Alles = Katalog (32). Wirft die Startseite einen Fehler, zeigt Kleinkram die alte Ansicht „Heute“ als Rückfall.
-    Die typeof-Abfragen sind nötig: render() läuft schon beim Laden von 26, bevor 28/31/32 geladen sind; gezeichnet wird danach noch einmal. */
+    Gezeichnet wird erst, wenn index.html nach dem letzten Modul KK_BEREIT setzt – vorher bleibt render() still, sonst blitzt beim Start eine halbfertige Ansicht auf.
+    Die typeof-Abfragen bleiben als Netz, falls ein Modul nicht lädt. */
  const start=()=>{if(typeof vStart!=='function')return vHeute();try{return vStart()}catch(e){try{console.error(e)}catch(x){}return vHeute()}};
  v.innerHTML=({heute:start,kalender:vKalender,aufgaben:vAufgaben,ablage:vAblage,ich:()=>typeof vAlle==='function'?vAlle():'',aufraeumen:vAufraeumen,gewerbe:()=>typeof vGewerbe==='function'?vGewerbe():''}[UI.tab]||start)();
  if(typeof stNav==='function')stNav();

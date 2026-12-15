@@ -158,4 +158,14 @@ const {SEED}=require('./start-daten');const {OHNE}=require('./ohne-einfuehrung')
   await p.evaluate(()=>{UI.edit={sel:1};render()});await shot(p,`11-anpassen-${dunkel?'dunkel':'hell'}`);
   T(probleme.length===0&&!p.errs.length,`Sechs Designs ${dunkel?'dunkel':'hell'}: lesbar, keine Fehler`,probleme.concat(p.errs));await p.context().close()}
 
+ // ---------- Kein Aufblitzen beim Start (v1.52) ----------
+ // Jede Änderung an #view während des Ladens wird mitgeschrieben. Erlaubt ist nur die fertige Startseite – keine halbfertige Ansicht „Heute“.
+ {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const q=await ctx.newPage();
+  await q.addInitScript(()=>{window.__zuege=[];
+   new MutationObserver(()=>{const v=document.getElementById('view');if(v&&v.innerHTML)window.__zuege.push({module:typeof vStart==='function'&&typeof stNav==='function'})}).observe(document,{childList:true,subtree:true})});
+  await q.goto(B+'/');await q.waitForTimeout(600);
+  const z=await q.evaluate(()=>window.__zuege);
+  T(z.length>0&&z.every(x=>x.module),'Beim Start wird erst gezeichnet, wenn alle Module da sind (kein Aufblitzen der alten Ansicht)',z.slice(0,5));
+  await ctx.close()}
+
  console.log(`\n${ok} ok, ${bad} Fehler`);await b.close();process.exitCode=bad?1:0})().catch(e=>{console.log('ABBRUCH',e.message);process.exit(1)});

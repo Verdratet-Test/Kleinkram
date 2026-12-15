@@ -110,5 +110,6 @@ if(CAP){try{CapP('App').addListener('backButton',()=>{if(!onBack()){try{CapP('Ap
  const sb=()=>skinBars();
  sb();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sb)}catch(e){}}
 
-/* ---------- Start ---------- */
-(function(){const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h))UI.tab=h;IDB.open().then(render);render();setTimeout(scheduleAll,2000);try{if(sessionStorage.getItem('kk-reset')){sessionStorage.removeItem('kk-reset');setTimeout(()=>toast('Kleinkram ist zurückgesetzt.'),400)}}catch(e){}})();
+/* ---------- Start ----------
+   Das erste Zeichnen macht index.html nach dem letzten Modul (KK_BEREIT). Kommt die Datenbank früher, wartet render() darauf. */
+(function(){const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h))UI.tab=h;IDB.open().then(render);setTimeout(scheduleAll,2000);try{if(sessionStorage.getItem('kk-reset')){sessionStorage.removeItem('kk-reset');setTimeout(()=>toast('Kleinkram ist zurückgesetzt.'),400)}}catch(e){}})();

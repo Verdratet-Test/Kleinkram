@@ -49,7 +49,8 @@ async function smartPhoto(file){let im;try{im=await prepDoc(file,file._stapel?{a
 document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='spCam'||t.id==='spGal')){const f=t.files[0];t.value='';if(f){closeSheet();smartPhoto(f)}}});
 
 /* ---------- Start: Design anwenden, ggf. Einrichtung ---------- */
-applySkin();render();
+/* Gezeichnet wird erst am Ende von index.html, wenn alle Module geladen sind – sonst blitzt beim Start kurz eine halbfertige Ansicht auf. */
+applySkin();
 /* Erster Start: Die Einführung in zwei Tempos (33) startet am Ende von index.html, wenn alle Module geladen sind.
    Das hier ist nur das Netz darunter, falls das nicht passiert ist. */
 if(!S.set.setupDone)window.addEventListener('load',()=>setTimeout(()=>{if(S.set.setupDone||document.getElementById('setupScr'))return;if(typeof introBeginn==='function')introBeginn()},400));   /* erst wenn wirklich alles geladen ist */
