@@ -109,6 +109,8 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Teil 5 als **Bild → Tesseract (wie in der App) → Engine**, Engine im Stand des ersten Laufs | 1267/1600 (79,2 %) ⁷ |
 | dasselbe mit der Engine nach den Regeln der 12. Runde, vor den OCR-Regeln | 1310/1600 (81,9 %) ⁷ |
 | dasselbe nach den OCR-Regeln (Kopf, Anrede, Absätze) | **1375/1600 (85,9 %)** ⁷ |
+| Teil 5 durch die **ganze Bildkette der App** (`prepDoc`: Blatt finden, entzerren, bis 2× hochrechnen, Licht ausgleichen, schärfen, gerade richten → `ocrEigen`), Engine im Stand des ersten Laufs | 1362/1600 (85,1 %) ⁸ |
+| dasselbe mit der Engine jetzt | **1454/1600 (90,9 %)**, 132 von 200 ganz richtig ⁸ |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 | OCR-Test, 5 erfundene Fälle | **5/5** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
@@ -126,6 +128,8 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 ⁶ Offener Widerspruch: Die Soll-Werte von Teil 5 werten die Kfz- und Grundsteuerbescheide mit SEPA-Lastschrift (8 Briefe) als `zahlung: ja` / `zahlungsaufforderung`. Nach der Festlegung aus Runde 10 (⁴) ist das `lastschrift` / `bescheid`. Die Engine folgt der Festlegung aus Runde 10, bis der Nutzer anders entscheidet.
 
 ⁷ OCR wie in der Kleinkram-App: tesseract.js 5.1.1, tesseract.js-core 5.1.1, Sprachdaten `deu` 4.0.0 best_int (@tesseract.js-data/deu 1.0.0), Seitensegmentierung Standard, Vorverarbeitung wie `prepCanvas` (höchstens 2400 px, Graustufen, Kontrastspreizung). Das Zuschneiden und Entzerren der App (`prepDoc`) ist nicht nachgebaut. Die Bilder sind 1042 px breit (etwa 125 dpi bei A4); 95,5 % der Datumsangaben und alle Soll-Beträge kommen wörtlich durch, 7,4 % der Soll-Daten, die im Text stehen, sind verlesen. Nach Scan-Art (Felder richtig, Stand nach den OCR-Regeln): sauber 90,1 %, Scanner 84,0 %, Fax 87,5 %, Foto 82,2 %, schiefes Foto 81,6 %; 94 von 200 Briefen ganz richtig (auf Klartext 192). Die OCR-Regeln sind allgemein: Datum am Ende einer Anschriftzeile mit verlesenem Etikett („Darum:“), Anrede mit beschädigtem Anfang, Betreff ohne Etikett am Ende des Anschriftenblocks, Leerzeile mitten im Satz, Unterstrich-Reste.
+
+⁸ Die App-Kette lief mit dem Code aus `www/js` in Chromium (Playwright), Tesseract wie in ⁷. Das Blatt wurde in 197 von 200 Bildern sicher gefunden, alle Bilder wurden auf 1697×2400 px gebracht. Durch die OCR kamen 96,3 % der Soll-Daten, die im Text stehen (ohne Aufbereitung 92,6 %), und 96,9 % der Wörter (94,6 %). Nach Scan-Art: sauber 90,5 %, Scanner 92,6 %, Fax 91,9 %, Foto 91,4 %, schiefes Foto 85,3 %. Je Feld: briefdatum 181, briefart 175, frist 168, weitere_fristen 172, termin 193, betrag 185, zahlung 185, antrag 195 (von 200). In der installierten App liest standardmäßig Googles Texterkennung im Gerät; die ist hier nicht messbar.
 
 - Die Goldsätze sind ein Entwicklungs-Satz: Die Lexikon-Agenten durften daran testen, deshalb ist ihre Quote optimistisch.
 - Ehrlich ist der Blindtest. Die Brieftexte wurden beim Bau nie gelesen und die Regeln nicht an ihnen nachgestellt; Verbesserungen dort kommen nur aus allgemeinen Regeln und neuem Wortschatz.
