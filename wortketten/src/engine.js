@@ -23,7 +23,7 @@ function erstelle(opt = {}) {
 
   return {
     lex, regeln,
-    version: '0.12.8',
+    version: '0.12.9',
     /** Prüft, ob ein Text als Ganzes von der Kette id erkannt wird (für Beispiele in den Daten) */
     findeKette(text, id) {
       let tokens = T.zerlege(text).filter(t => t.art !== 'UMBRUCH' && t.art !== 'ABSATZ');
@@ -77,6 +77,10 @@ function erstelle(opt = {}) {
 function eingang(text, lex, o = {}) {
   text = String(text).normalize('NFC').replace(/[\u00a0\u2007\u2009\u202f]/g, ' ').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl')
     .replace(/\u0131/g, 'i').replace(/\u0142/g, 'l');
+  /* Datum auf eigener (oft zentrierter) Zeile mitten im Satz: „… die Beseitigung der Mängel bis zum“ / „10.06.2024“ / „wie folgt nachzuweisen …“ → eine Zeile */
+  text = text.replace(/(\b(?:bis zum|bis|spätestens|zum|am|vom)[ \t]*)\r?\n(?:[ \t]*\r?\n)*[ \t]*(\d{1,2}\.\d{1,2}\.\d{2,4})[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*(?=[a-zäöüß])/g, '$1 $2 ');
+  /* fehlendes Komma vor dem zu-Infinitiv: „Hiermit fordere ich Sie auf diese Forderung bis … zu begleichen“ – „auf“ ist die Verbpartikel, nicht die Präposition */
+  text = text.replace(/\b((?:fordere|fordern|forderte|forderten)\s+(?:ich|wir)\s+(?:Sie|Dich|dich|Euch|euch)\s+(?:(?:hiermit|hierdurch|nochmals|erneut|letztmalig|daher|deshalb)\s+)*auf)[ \t]+(?=(?:[^,;:!?.]|\d\.){3,200}?\bzu\s+[a-zäöüß]+(?:en|ern|eln)\b)/g, '$1, ');
   if (o.randmuell === false) return text;
   const bekannt = w => (lex.lesarten(w) || []).length > 0;
   return text.replace(/^([ \t]*)([^\s\d]{1,3})[ \t]+(?=([A-ZÄÖÜ][a-zäöüß]{2,})(?![\p{L}]))/gmu, (m0, ws, t, w) => {

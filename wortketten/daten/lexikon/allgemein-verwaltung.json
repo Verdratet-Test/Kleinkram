@@ -328,6 +328,8 @@
      "rahmen": [{"bed": "versäumen", "beschreibung": "etwas Wichtiges nicht oder zu spät machen", "rollen": {"nom": "agens", "akk": "thema", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
     {"g": "verpassen", "wa": "V", "beschreibung": "etwas nicht rechtzeitig tun, versäumen",
      "rahmen": [{"bed": "versäumen", "beschreibung": "etwas Wichtiges nicht oder zu spät machen", "rollen": {"nom": "agens", "akk": "thema", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
+    {"g": "fahren", "wa": "V", "stark": {"praes3": "fährt", "praet": "fuhr", "part2": "gefahren"}, "beschreibung": "sich mit einem Fahrzeug fortbewegen, ein Fahrzeug lenken",
+     "rahmen": [{"bed": "fahren", "beschreibung": "mit einem Fahrzeug fahren oder es lenken", "rollen": {"nom": "agens", "akk": "thema", "mit+dat": "mittel"}, "steuerung": "nom", "modal": "tatsache"}]},
     {"g": "denken", "wa": "V", "stark": {"praes3": "denkt", "praet": "dachte", "part2": "gedacht"}, "beschreibung": "überlegen; an etwas denken = sich erinnern",
      "rahmen": [{"bed": "denken", "beschreibung": "an etwas denken, sich an etwas erinnern", "rollen": {"nom": "agens", "an+akk": "thema", "dass": "inhalt", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
     {"g": "unterlassen", "wa": "V", "stark": {"praes3": "unterlässt", "praet": "unterließ", "part2": "unterlassen"}, "beschreibung": "etwas nicht tun, mit etwas aufhören",

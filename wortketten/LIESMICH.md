@@ -41,6 +41,25 @@ Eine eigene, regelbasierte Sprach-Engine für deutsche Behördenbriefe, von Grun
    - **Briefkopf:** Das Briefdatum steht auch in einer Spaltenzeile („Sachbearbeiter  Telefon  Kunden-Nr.  Datum  Seite“, Werte in der Zeile darunter) oder als „Musterhausen, den 13.11.2026“ am Ende einer Zeile neben Ankreuzfeldern. Ein einzelnes Wort auf „-ung“ über dieser Kopfzeile („Mahnung“) ist der Betreff.
    - **Bezeichnung über Wert:** „Ihr aktueller Kontostand   Überfälliger Betrag“ / „99,77 EUR   107,27“: der letzte Wert gehört zur letzten Bezeichnung. Ein überfälliger, offener oder zu zahlender Gesamtbetrag geht der Tabellensumme vor (dort fehlt oft die Mahngebühr). Eine Mahnung mit Betrag und Frist fordert Zahlung, auch wenn der Zahlungssatz unlesbar ist.
    - **Verbundene Aufträge:** „Bitte füllen Sie … bis zum … aus und senden Sie es zurück“: die Frist gilt für beide. „Bitte denken Sie in den nächsten 10 Tagen daran und begleichen Sie …“: „denken … daran“ ist nur die Erinnerung, die Aufgabe ist das Begleichen. „Bitte denken Sie daran, … vorzulegen“ ist eine Aufforderung. Fehlende Antragsunterlagen (`unterlagen_erforderlich`) gehen an den Absender; ein Nachweis an Dritte („der Schulleitung … vorzulegen“) zählt nicht dazu.
+   - **Rechnungen und Schreiben ohne Behördenform:**
+     - **Beträge:** „€ 500,-“ und „300,-- €“ sind Beträge.
+     - **Rechenblock ohne Tabellenstriche:** Gemeint sind Zeilen aus Bezeichnung und genau einem Betrag, zum Beispiel „€ 500,-“ / „Mahnkosten € 10,-“ / „Summe € 510,-“ oder „Berechnung (EUR):“ … „Gesamtbetrag Brutto: 8,00“. Dort ist die letzte Endbetrag-Zeile das Ergebnis.
+     - **Einzelne Betragszeile:** Bei einer Zahlungsaufforderung gilt eine einzelne Betragszeile im Brieftext als Betrag.
+     - **„bitten um“ + Nomen:** „Ich bitte um Überweisung“ und „Wir bitten um … Überweisung … bis …“ sind Zahlungsaufträge, auch ohne Frist. Ebenso gilt: Mitteilung = mitteilen, Rücksendung = zurücksenden, Vorlage/Zusendung = einreichen.
+     - **Datum mit ausgeschriebenem Monat:** „Musterhausen, 28. Dezember 2006“ ist das Briefdatum. „(3) Datum / Ende der HU : 02.04.2026“ und „Datum:     08.04.2026   Kundennummer: …“ werden ebenfalls als Datum erkannt.
+     - **Nächste Prüfung:** „Nächste HU : März 2028“ ergibt das Monatsende als weiteres Datum.
+     - **Kopfwort:** Eine Kopfzeile, die mit der Art des Schreibens beginnt, bestimmt die Briefart. Beispiele: „Mahnung zu …“, „Zahlungserinnerung“, verlesen „Bahlungserinnerung“, „S t r a f b e f e h l“. Eine Bezugsangabe wie „Anhörung vom: …“ zählt nicht. Ein Strafbefehl ist ein Bescheid.
+     - **Betreff:**
+       - Ein zweizeiliger Betreff wird zusammengesetzt („Mahnung zu“ / „Rechnungnr. …“; „Rechnungnr. …“ / „(Juni 2021)“).
+       - Ohne Betreff gilt die Zeile vor der Anrede, wenn sie keine Anschrift und kein Satz ist.
+       - Ein Störzeichen vor Betreff und Anrede wird ignoriert.
+     - **Satzfolge:**
+       - „fordere ich Sie auf diese Forderung bis … zu begleichen“ bekommt das fehlende Komma. „auf“ ist hier die Verbpartikel.
+       - Ein Datum auf eigener Zeile mitten im Satz („… bis zum“ / „10.06.2024“ / „wie folgt nachzuweisen“) wird in den Satz zurückgeholt.
+     - **Sachverhalt statt Auftrag:**
+       - „Sie fuhren am … um … Uhr“ ist Sachverhalt, kein Termin.
+       - „muss ein Verwaltungsverfahren durchgeführt werden“ ist keine Aufgabe des Lesers.
+       - „In diesen Fällen müssen Sie …“ ist bedingt.
    - **`pruefen`** („Bitte prüfen“): Liste von Widersprüchen im Ergebnis, die auf einen Lesefehler deuten (`regel`, `feld`, `text`): kein Briefdatum, Frist vor dem Briefdatum oder mehr als ein Jahr danach, Termin vor dem Briefdatum, Zahlung ohne Betrag oder ohne Frist, Zahlungs-Briefart ohne Zahlung, Aufforderung ohne Frist und Termin, Lastschrift zusammen mit einer Zahlungsaufforderung, Antrag passt nicht zur Briefart. Leer heißt: nichts aufgefallen. Es heißt nicht, dass alles stimmt.
   - **Voraussetzungen über Satzgrenzen:** Hängt eine Aufgabe an einer Bedingung („Sie müssen nur dann zahlen, wenn eine Freigabe vorliegt“) und stellt ein anderer Satz den Sachverhalt fest („In Ihrem Fall liegt keine Freigabe vor“), wird beides verknüpft. Verglichen werden Rahmen, nicht Wortlaut: ein Sachverhaltsverb (vorliegen, bestehen, zugrunde liegen, erteilen, eingehen …) und der Kopf des Gegenstands („staatsanwaltschaftlicher Auftrag“ = „Auftrag der Staatsanwaltschaft“).
      - `fehlt`: Die Voraussetzung fehlt. Aus dieser Regel folgt keine Pflicht. Die Aufgabe trägt `entfaellt: true` und setzt weder `zahlung` noch `termin`.
@@ -150,11 +169,14 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Gegenprobe schmale Spalten auf Briefen, an denen nicht entwickelt wurde (1–60 / 81–90 / 151–200, je 35 Zeichen) | 0.12.3: 88,5 % / 93,8 % / 98,5 % → 0.12.4: **98,1 % / 100 % / 100 %** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
 | Eingang, Unicode-Varianten, „Datum;“, Randmüll, „Bitte prüfen“: 21 erfundene Fälle | **21/21** |
-| Metamorphe Tests (`werkzeuge/robust/metamorph.js`, 350 Briefe mit Soll × 23 Umformungen, ohne Soll-Werte): Verstöße | 0.12.6: 645 → 0.12.7: **150** (zerlegte Umlaute 161 → 0, „Datum;“ 334 → 0); Rest: Tabellen ohne „\|“ 81, Umbruch auf 40 Zeichen 28, Betreff ohne Etikett/zweizeilig/Versalien 27, +28 Jahre 11 (bewegliche Feiertage, erwartet) |
+| Metamorphe Tests (`werkzeuge/robust/metamorph.js`, 350 Briefe mit Soll × 23 Umformungen, ohne Soll-Werte): Verstöße | 0.12.6: 645 → 0.12.7: 150 → 0.12.9: **148** (zerlegte Umlaute 161 → 0, „Datum;“ 334 → 0); Rest: Tabellen ohne „\|“ 81, Umbruch auf 40 Zeichen 28, Betreff ohne Etikett/zweizeilig/Versalien 27, +28 Jahre 11 (bewegliche Feiertage, erwartet) |
 | „Bitte prüfen“ (`pruefen`): Fehlalarme auf 350 sauberen Briefen | **0** |
 | 2 echte Briefe einer Steuerkanzlei (Kurzmitteilung, Mahnung), Foto → App-Kette → Engine, erster Lauf | 11/16 (68,8 %); abgetippt 12/16 (75 %) |
 | dieselben nach den Regeln von 0.12.8 (Kopfzeile, „Ort, den …“, „in den nächsten 10 Tagen“, Überfälliger Betrag, Mahnung) | **16/16** (App-Kette und abgetippt); alle anderen Messwerte unverändert, 0 von 750 Briefen ändern ein Briefebenen-Feld |
 | Kopfzeile, Mahnung, verbundene Aufträge: 12 erfundene Fälle | **12/12** |
+| 8 echte private und gewerbliche Briefe (Arztrechnung, Mahnung, TÜV-Bericht, Werkstatt, Landratsamt, Strafbefehl S. 1, Privatbrief), Foto → App-Kette → Engine, erster Lauf | 43/64 (67,2 %); abgetippt 45/64 (70,3 %). 3 Fotos lagen quer und wurden von der App nicht gedreht |
+| dieselben nach den Regeln von 0.12.9 | abgetippt **64/64**; App-Kette mit automatischer Drehung (Vorschlag für die App) **63/64**; ohne Drehung 57/64. Alle älteren Messwerte gleich oder besser (Tesseract Teil 5 1398 → 1399) |
+| Rechnung, Mahnung, Prüfbericht, Strafbefehl: 23 erfundene Fälle | **23/23** |
 | „Bitte prüfen“ auf OCR-Briefen (Teil 5): markierte Briefe, die wirklich falsch sind / Anteil der falschen, die markiert werden | App-Kette 16 von 16 / 27 %; Tesseract 35 von 35 / 36 % |
 | Teil 5 App-Kette / Tesseract mit 0.12.7 | **1482/1600 (92,6 %)** / **1398/1600 (87,4 %)** (0.12.6: 91,8 % / 87,3 %) |
 | Verneinung, Floskeln, Fälligkeit, Folgen, Feiertage: 46 erfundene Fälle (12 Testsätze aus dem Verneinungs-Konzept des Nutzers + Gegenproben) | 0.12.5: 20/46 → 0.12.6: **46/46** |

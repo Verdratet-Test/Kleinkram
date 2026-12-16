@@ -96,7 +96,7 @@ const verb = f => String(f.verb || '').toLowerCase();
 const istZahlen = f => ZAHLEN.has(handlung(f)) || ZAHLEN.has(verb(f));
 
 /* Anrede, auch nach OCR mit beschädigtem Anfang („r geehrter Herr Jung,“, „Sehr geehrte Frau …“) */
-const ANREDE = /^\s*(?:Sehr geehrte|(?:\S{1,5}\s+)?geehrte[rn]?\s+(?:Herr|Frau|Damen|Eheleute|Familie)|Guten Tag|Liebe[rs]?\b|Hallo\b)/;
+const ANREDE = /^\s*(?:(?:[^\s\p{Ll}]\s+)?Sehr geehrte|(?:\S{1,5}\s+)?geehrte[rn]?\s+(?:Herr|Frau|Damen|Eheleute|Familie)|Guten Tag|Liebe[rs]?\b|Hallo\b)/u;
 
 /** Levenshtein-Abstand (kurze Wörter; für OCR-Fehler in Kopfangaben) */
 function abstand(a, b) {
@@ -116,7 +116,7 @@ function briefdatumAus(analyse, abschnitte0) {
     /^[A-ZÄÖÜ][\wäöüß .\-/]*,\s*(?:den\s+)?(\d{1,2}\.\d{1,2}\.\d{4})$/, /^(\d{1,2}\.\d{1,2}\.\d{4})$/];
   for (const re of MUSTER) for (const a of abschnitte) {
     if (a.art !== 'zeile' && a.art !== 'satz') continue;
-    const m = re.exec(a.text.trim());
+    const m = re.exec(a.text.trim().replace(/^[|>»•]+\s*/, ''));
     if (m) return m[1].split('.').map((x, i) => i < 2 ? x.padStart(2, '0') : x).join('.');
   }
   /* eigene Zeile „Datun: 22.02.2029“ (Etikett bis auf ein Zeichen „Datum“, verlesen) – auch ohne Anrede im Brief */
@@ -165,8 +165,23 @@ function briefdatumAus(analyse, abschnitte0) {
     const m = /(?:^|\s)([A-ZÄÖÜ][\wäöüß.-]+(?:[ -][A-ZÄÖÜ][\wäöüß.-]+)?),\s*den\s+(\d{1,2}\.\d{1,2}\.\d{4})\s*$/.exec(z);
     if (m && !WOCHENTAG.test(m[1])) return norm(m[2]);
   }
+  /* „Musterhausen, 28. Dezember 2006“, „Beispielstadt, den 3. März 2027“: Ort und Datum mit ausgeschriebenem Monat am Zeilenende */
+  for (const z of zeilen) {
+    const m = /(?:^|\s)([A-ZÄÖÜ][\wäöüß.-]+(?:[ -][A-ZÄÖÜ][\wäöüß.-]+)?),\s*(?:den\s+)?(\d{1,2})\.\s*([A-ZÄÖÜ][a-zä]+)\s+(\d{4})\s*$/.exec(z);
+    const mo = m && MONATE.indexOf(m[3].toLowerCase().replace(/^jänner$/, 'januar')) + 1;
+    if (m && mo > 0 && !WOCHENTAG.test(m[1])) return `${m[2].padStart(2, '0')}.${String(mo).padStart(2, '0')}.${m[4]}`;
+  }
+  /* „(3) Datum / Ende der HU : 02.04.2026, 08:46 Uhr“, „Datum:     08.04.2026   Kundennummer: …“: Etikett „Datum“ am Zeilenanfang, das erste Datum danach */
+  for (const z0 of zeilen) {
+    const z = z0.replace(/\|/g, ' ');
+    const m = /^\s*(?:\(\d{1,2}\)\s*)?Datum\b[^:;\n\d]{0,30}[:;]\s*(\d{1,2}\.\d{1,2}\.\d{4})\b/.exec(z)
+      /* zweispaltig zusammengelesen: „(3) Prüfort: … (3) Datum / Ende der HU 02.04.2026, 08:46 Uhr“ */
+      || /\(\d{1,2}\)\s*Datum\b[^:;\n\d]{0,30}[:;]?\s*(\d{1,2}\.\d{1,2}\.\d{4})\b/.exec(z);
+    if (m) return norm(m[1]);
+  }
   return null;
 }
+const MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
 
 /* Dauer „nach“ einem Ereignis, das nicht der Zugang des Briefs ist („binnen 14 Tagen nach Fristablauf“): kein Datum berechenbar */
 const ANKER_BRIEF = /^(dem |der |des )?(Kenntnis|Bekanntgabe|Zugang|Zustellung|Erhalt|Eingang|Empfang|Eröffnung|Rechtskraft|Bestandskraft|Erlass|Datum|Ausstellung|Zugehen|diese[sm]? )/i;
@@ -204,6 +219,19 @@ function kernVon(g, f) {
   };
 }
 
+/* „bitten um Überweisung / Zahlung / Mitteilung / Rücksendung …“: Handlung aus dem Nomen hinter „um“ (bis zum Satzende oder Komma) */
+const UM_NOMEN = [[/^(überweisung|zahlung|bezahlung|begleichung|ausgleich|entrichtung|einzahlung|nachzahlung)$/, 'zahlen'],
+  [/^(mitteilung|nachricht|rückmeldung|stellungnahme|auskunft)$/, 'mitteilen'], [/^(rücksendung|rückgabe)$/, 'zurücksenden'],
+  [/^(vorlage|einreichung|zusendung|übersendung|übermittlung|nachreichung)$/, 'einreichen'], [/^(rückruf|anruf)$/, 'anrufen']];
+function bitteUmHandlung(text) {
+  const m = /\b(?:bitten?|bitte|ersuchen?|ersuche)\b[^.,;]*?\bum\s+((?:(?:die|eine|Ihre|baldige|umgehende|kurze|schriftliche)\s+)*[A-ZÄÖÜ][\wäöüß]*(?:\s+(?:und|sowie)\s+[A-ZÄÖÜ][\wäöüß]*)*)/.exec(String(text || ''));
+  if (!m) return null;
+  const nomen = m[1].split(/\s+/).filter(w => /^[A-ZÄÖÜ]/.test(w)).map(w => w.toLowerCase());
+  /* mehrere Nomen („Überprüfung und Überweisung“): eine Zahlung geht vor */
+  let erst = null;
+  for (const n of nomen) for (const [re, hd] of UM_NOMEN) if (re.test(n)) { if (hd === 'zahlen') return hd; erst = erst || hd; }
+  return erst;
+}
 function zuHandlung(h, f) {
   if (!['verpflichten', 'anhalten', 'gehalten'].includes(h) || f.inhalt) return h;
   const m = /\bzu ([a-zäöüß]+(?:en|ern|eln))\s*$|\b(ab|an|auf|aus|bei|ein|mit|nach|vor|zurück|weiter|teil|fest|dar|her|hin)zu([a-zäöüß]+(?:en|ern|eln))\s*$/.exec(String(f.text || ''));
@@ -339,17 +367,23 @@ function fasseZusammen(analyse, eng) {
     }
     /* „bitten wir um Mitteilung bis spätestens 23.07.2027“: die Bitte des Absenders mit Frist ist ein Auftrag an den Leser */
     const bitteMitFrist = ['bitten', 'ersuchen'].includes(h) && agens === 'absender' && !f.negiert && !!fd;
+    /* „Ich bitte um Überweisung auf oben angegebenes Konto“, „Wir bitten um Überprüfung und Überweisung des fälligen Betrages bis …“:
+       die erbetene Handlung steht als Nomen hinter „um“ – auch ohne Frist ein Auftrag an den Leser */
+    const umNomen = ['bitten', 'ersuchen'].includes(h) && (agens === 'absender' || !agens) && !f.negiert ? bitteUmHandlung(satzText.get(f) || f.text) : null;
     /* „ordne ich hiermit an, bis spätestens zum 29.10.2027 ein … Gutachten … vorzulegen“: der Inhalt der Anordnung ist ein Auftrag an den Leser */
     const anordnung = ['anordnen', 'verlangen', 'auffordern', 'verpflichten'].includes(h) && agens === 'absender' && f.inhalt && !f.negiert && !f.bedingung && !f.bedingung_neg
       && ['tatsache', 'ankuendigung'].includes(f.modal) && rolle(f.inhalt, 'agens') !== 'leser' ? true : false;
-    const auftragAnLeser = anordnung || bitteMitFrist || (AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht')));
+    /* „Für die Neuerteilung muss ein gesondertes Verwaltungsverfahren durchgeführt werden“: ein Verfahren führt die Behörde durch, nicht der Leser */
+    const behoerdenVerfahren = f.passiv && /verfahren$/i.test(String(rolle(f, 'thema') || ''));
+    const auftragAnLeser = anordnung || bitteMitFrist || !!umNomen || (AUFTRAG.has(f.modal) && (agens === 'leser' || f.modal === 'aufforderung' || (!agens && f.passiv && f.modal === 'pflicht' && !behoerdenVerfahren)));
     /* Widerspruch/Einspruch/Klage ist ein Recht, kein Auftrag („Der Widerspruch ist … einzulegen“) */
     if (auftragAnLeser && !RECHTSBEHELF.has(h) && !RECHTSBEHELF.has(verb(f))) {
       const fr0 = f.frist || (f.inhalt && f.inhalt.frist);
       /* „Bei Verlust …“, „Im Falle …“ am Satzanfang ist eine Bedingung; Auflagen einer Genehmigung ebenso */
-      const beiFall = /^(Bei|Im Falle?|Für den Fall|Sofern|Soweit|Falls)\b/.test(String(f.text || '').trim()) || auflage.has(f);
+      /* „In diesen Fällen müssen Sie …“, „In diesem Fall …“: Rückverweis auf eine vorher genannte Bedingung */
+      const beiFall = /^(Bei|Im Falle?|Für den Fall|Sofern|Soweit|Falls|In (?:diesen|solchen) Fällen|In (?:diesem|einem solchen|solchem) Fall?e?)\b/.test(String(f.text || '').trim()) || auflage.has(f);
       const vs = voraus.get(f);
-      const auf = Object.assign({ handlung: anordnung ? handlung(f.inhalt) : zuHandlung(h, f), modal: anordnung ? 'aufforderung' : f.modal, frist: fd, text: f.text },
+      const auf = Object.assign({ handlung: anordnung ? handlung(f.inhalt) : umNomen || zuHandlung(h, f), modal: anordnung || umNomen ? 'aufforderung' : f.modal, frist: fd, text: f.text },
         (f.bedingung || f.bedingung_neg || beiFall) && !(vs && vs.ergebnis === 'erfuellt') ? { bedingt: true } : {},
         fr0 && fr0.bezug === 'termin' && !fr0.vor ? { bis_termin: true } : {},
         vs ? { voraussetzung: vs } : {}, vs && vs.ergebnis === 'fehlt' ? { entfaellt: true } : {});
@@ -368,7 +402,7 @@ function fasseZusammen(analyse, eng) {
       if (/\b(halbjährlich|vierteljährlich|jährlich|monatlich|wöchentlich|regelmäßig)\b/i.test(f.text || '')) auf.wiederkehrend = true;
       aufgaben.push(auf);
       if (fd) fristen.push(fd);
-      if (istZahlen(f) && !f.negiert && !entfaellt) zahlung = 'ja';
+      if ((istZahlen(f) || ZAHLEN.has(umNomen)) && !f.negiert && !entfaellt) zahlung = 'ja';
       /* „bringen Sie … eine EC-Karte zur Begleichung der Bearbeitungsgebühr … mit“: gezahlt wird vor Ort */
       if (!f.negiert && /\bzur (Begleichung|Bezahlung|Zahlung|Entrichtung) (der|des|einer|eines|Ihrer|Ihres) [\wäöüß-]*(gebühr|gebühren|kosten|entgelt|entgelts|beitrag|beitrags|betrag|betrags)\b/i.test(satzText.get(f) || f.text || '')) zahlung = 'ja';
       if (kuenftig(f.termin) && !entfaellt) termin = termin || f.termin;
@@ -431,7 +465,8 @@ function fasseZusammen(analyse, eng) {
   /* Termin, der nur als Tatsache genannt ist („Für Sie wurde folgender Termin reserviert: …“): Datum mit Uhrzeit nach dem Briefdatum */
   if (!termin) {
     const bd = dParse(briefdatum);
-    const t = oben.map(f => f.termin).find(x => x && x.datum && x.uhrzeit && (!bd || (dParse(x.datum) || 0) > bd));
+    /* „Sie fuhren am 29.05.2010 gegen 05:45 Uhr …“: ein Zeitpunkt in einem Satz der Vergangenheit ist der Sachverhalt, kein Termin */
+    const t = oben.filter(f => !(f.zeit === 'vergangenheit' && rolle(f, 'agens') === 'leser')).map(f => f.termin).find(x => x && x.datum && x.uhrzeit && (!bd || (dParse(x.datum) || 0) > bd));
     if (t) termin = t;
   }
   /* Ladung/Einladung, deren Termin in einer eigenen Zeile steht („… die stattfindet am:“ / „Donnerstag, den 17.12.2026 um 09:30 Uhr …“)
@@ -552,6 +587,28 @@ function fasseZusammen(analyse, eng) {
     if (ende && posten.length >= 2 && !BEZAHLT.test(ende.bezeichnung)) tabellen.push({ kopf: null, liste: true, ergebnis: { bezeichnung: ende.bezeichnung, betrag: betragText(ende.cent) },
       zeilen: posten.map(z => ({ bezeichnung: z.bezeichnung, betrag: (z.cent < 0 ? '-' : '') + betragText(Math.abs(z.cent)) })) });
   }
+  /* Rechenblock ohne Tabellenstriche, Zeile für Zeile Bezeichnung + Betrag („€ 500,-“ / „Mahnkosten  € 10,-“ / „Summe  € 510,-“;
+     „Berechnung (EUR):“ / „Gesamtbetrag Brutto: 8,00“): die letzte Zeile mit Endbetrag-Bezeichnung ist das Ergebnis.
+     Beträge ohne Währung zählen nur, wenn eine Zeile des Blocks oder die Zeile davor „EUR“ oder „€“ nennt. */
+  { const roh = String(analyse.quelltext || '').split(/\r?\n/).map(z => z.replace(/\|/g, ' ').trim());
+    const BZ = /^(?:([^€|]{0,60}?[^\d\s.,€|][^\d€|]{0,4})\s*:?\s*)?(?:(€|EUR)\s*)?(-?\d{1,3}(?:\.\d{3})*|-?\d+),(\d\d|--?)(?:\s*(€|EUR|Euro))?\s*$/;
+    for (let i = 0; i < roh.length; i++) {
+      const block = [];
+      for (; i < roh.length; i++) {
+        const m = BZ.exec(roh[i]);
+        /* genau ein Betrag je Zeile; Zeilen mit mehreren Beträgen oder Daten sind Tabellenzeilen („10.06.2028 1.450,00 1.760,00 +310,00“) */
+        if (!m || (m[1] || '').split(/\s+/).length > 7 || /\d,\d|\d{1,2}\.\d{1,2}\.\d{2,4}/.test(m[1] || '')) break;
+        block.push({ bezeichnung: (m[1] || '').replace(/[:\s]+$/, '').trim(), cent: s2c(m[3] + ',' + (/^\d\d$/.test(m[4]) ? m[4] : '00')), waehrung: !!(m[2] || m[5]) });
+      }
+      if (block.length < 2) continue;
+      const kopfEur = /(\(EUR\)|\bin EUR\b|€|\bEUR\b)/.test(roh[i - block.length - 1] || '');
+      if (!kopfEur && !block.some(z => z.waehrung)) continue;
+      const ende = block.filter(z => ENDBETRAG.test(z.bezeichnung) && z.cent > 0).pop();
+      if (!ende || BEZAHLT.test(ende.bezeichnung) || tabellen.some(t => t.ergebnis && t.ergebnis.betrag === betragText(ende.cent))) continue;
+      tabellen.push({ kopf: null, liste: true, ergebnis: { bezeichnung: ende.bezeichnung, betrag: betragText(ende.cent) },
+        zeilen: block.map(z => ({ bezeichnung: z.bezeichnung, betrag: (z.cent < 0 ? '-' : '') + betragText(Math.abs(z.cent)) })) });
+    }
+  }
   const tabErgebnis = tabellen.map(t => t.ergebnis).filter(e => e && e.betrag && !e.betrag.startsWith('-') && !e.bezahlt);
   let betragPeriode = null;
   /* Reihenfolge: Betrag der Zahlungsaufgabe, dann Ergebnis der Tabellenrechnung, dann übrige Beträge aus dem Text */
@@ -569,8 +626,14 @@ function fasseZusammen(analyse, eng) {
     const v = ia > 0 && iv >= 0 ? abschnitte[iv] : null;
     /* ohne Leerzeilen (OCR) hängt der Betreff unten am Anschriftenblock: dessen letzte Zeile(n) */
     const zeilen = v ? String(v.text).trim().split('\n').map(z => z.trim()).filter(Boolean) : [];
-    let t = zeilen.length ? zeilen[zeilen.length - 1] : '';
-    if (zeilen.length > 1 && /^(?:[a-zäöüß(§]|Abs\.|Satz\b|Nr\.)/.test(t) && zeilen[zeilen.length - 2].length >= 20 && !/:\s*\S/.test(zeilen[zeilen.length - 2].slice(0, 30))) t = zeilen[zeilen.length - 2] + ' ' + t;
+    let t = zeilen.length ? zeilen[zeilen.length - 1].replace(/^[|>»•*~_]+\s*/, '') : '';
+    /* zweizeiliger Betreff: „Mahnung zu“ / „Rechnungnr. 26221 …“, „Rechnungnr. 34921“ / „(Juni 2021)“ */
+    /* Klammerzeile als eigener Abschnitt („Rechnungnr. 2001“ / „(Juni 2026)“): die Zeile davor gehört dazu */
+    const qz = String(analyse.quelltext || '').split(/\r?\n/).map(z => z.trim()), qi = qz.indexOf(t);
+    const vorher = qi > 0 ? qz[qi - 1] : '';
+    if (zeilen.length === 1 && /^\(.*\)$/.test(t) && vorher && vorher.length <= 80 && !ANREDE.test(vorher) && !/\|/.test(vorher)) t = vorher + ' ' + t;
+    else if (zeilen.length > 1 && (/^\(/.test(t) || /\b(zu|zum|zur|für|über|vom|von|wegen|betreffend|bzgl\.)$/i.test(zeilen[zeilen.length - 2])) && zeilen[zeilen.length - 2].length <= 80) t = zeilen[zeilen.length - 2] + ' ' + t;
+    else if (zeilen.length > 1 && /^(?:[a-zäöüß(§]|Abs\.|Satz\b|Nr\.)/.test(t) && zeilen[zeilen.length - 2].length >= 20 && !/:\s*\S/.test(zeilen[zeilen.length - 2].slice(0, 30))) t = zeilen[zeilen.length - 2] + ' ' + t;
     if (v && v.art !== 'tabelle' && (t.length >= 8 || /^[A-ZÄÖÜ][a-zäöüß]{2,}ung$/.test(t)) && t.length <= 160 && !/^[\wäöüßÄÖÜ .\/-]{1,30}:/.test(t) && !/[.!?]$/.test(t)
       && !/^\d{5}\s/.test(t) && !/\b\d{1,2}\.\d{1,2}\.\d{4}\s*$/.test(t) && !/^(Herr|Frau|Familie|Eheleute)\b/.test(t)) betreff = t;
   }
@@ -842,6 +905,13 @@ function fasseZusammen(analyse, eng) {
   let frist = sortiert(primaer)[0] || sortiert(sekundaer)[0] || null;
   /* Ablaufdaten zur Information (Tilgungsfrist im Register): nur unter den weiteren Daten, nie als Frist */
   const infoDaten = abschnitte.filter(a => a.art === 'tabelle' && a.tabelle).flatMap(a => a.tabelle.zeilen.flatMap(z => [z.ablauf, ...(z.ablaeufe || []).map(jahrDazu)])).filter(kuenftigD);
+  /* „Nächste HU / Plakette : März 2028 / ja“, „nächste Prüfung: 05/2029“: fällig bis zum Ende des Monats – ein weiteres Datum, keine Handlungsfrist */
+  for (const z of String(analyse.quelltext || '').split(/\r?\n/)) {
+    const m = /\bnächste[rns]?\s+(?:HU|AU|Hauptuntersuchung|Abgasuntersuchung|Prüfung|Untersuchung|Inspektion|Wartung|Überprüfung)\b[^:\n]{0,30}:?\s*(?:(\p{L}+)\s+(\d{4})|(\d{1,2})\s*[\/.]\s*(\d{4}))\b/iu.exec(z);
+    if (!m) continue;
+    const mo = m[1] ? MONATE.indexOf(m[1].toLowerCase()) + 1 : Number(m[3]), j = Number(m[2] || m[4]);
+    if (mo >= 1 && mo <= 12) { const d = dText(new Date(Date.UTC(j, mo, 0))); if (kuenftigD(d)) infoDaten.push(d); }
+  }
   let weitereFristen = sortiert([...primaer, ...sekundaer, ...infoDaten]).filter(d => d !== frist);
 
   let monatsFaellig = false;
@@ -921,7 +991,37 @@ function fasseZusammen(analyse, eng) {
   /* briefart: zuerst nach dem Betreff (die Behörde sagt selbst, was der Brief ist), dann nach dem Inhalt */
   const hs = new Set(oben.map(handlung));
   const hat = (...xs) => xs.some(x => hs.has(x));
-  const B = re => re.test(betreff);
+  /* Kopfwort: eine kurze Zeile im Kopf, die mit der Art des Schreibens beginnt („Mahnung zu …“, „Zahlungserinnerung“, „S t r a f b e f e h l“),
+     auch wenn der Betreff anders erkannt wurde oder fehlt; die Texterkennung darf einen Buchstaben verlesen („Bahlungserinnerung“) */
+  const KOPFWORT = ['Mahnung', 'Zahlungserinnerung', 'Zahlungsaufforderung', 'Strafbefehl', 'Bußgeldbescheid', 'Anhörung', 'Einladung'];
+  let kopfwort = '';
+  { const roh = String(analyse.quelltext || '').split(/\r?\n/);
+    const ia = roh.findIndex(z => ANREDE.test(z));
+    for (const z0 of (ia > 0 ? roh.slice(0, ia) : roh.slice(0, Math.ceil(roh.length * 0.6)))) {
+      let z = z0.replace(/^[\s|>»•*~_.:;,]+/, '').trim();
+      if (/^(?:\p{L} ){3,}\p{L}$/u.test(z)) z = z.replace(/ /g, '');
+      const w = (/^\p{L}+/u.exec(z) || [''])[0];
+      /* „Anhörung vom: 02.10.2026“ ist eine Bezugsangabe, keine Art des Schreibens */
+      if (!w || z.split(/\s+/).length > 12 || /^\p{L}+\s*(?:vom|am)?\s*:?\s*\d/u.test(z)) continue;
+      const k = KOPFWORT.find(x => x.toLowerCase() === w.toLowerCase() || (x.length >= 10 && w.length >= 10 && abstand(x.toLowerCase(), w.toLowerCase()) <= 1));
+      if (k && (ia > 0 || z.split(/\s+/).length <= 3)) { kopfwort = k; break; }
+    }
+  }
+  /* ohne Betreff: die Zeile direkt vor der Anrede im Quelltext („Prüfbescheinigung nach Richtlinie …“), wenn sie kein Satz, keine Anschrift und keine Kopfangabe ist */
+  if (!betreff && !kopfwort) {
+    const roh = String(analyse.quelltext || '').split(/\r?\n/).map(z => z.trim());
+    let ia = roh.findIndex(z => ANREDE.test(z)), j = ia - 1;
+    while (j > 0 && !roh[j]) j--;
+    /* ein einzelnes Störzeichen der Texterkennung vorn („D Prüfbescheinigung …“) gehört nicht zum Betreff */
+    const t = ia > 0 && j >= 0 ? roh[j].replace(/^[^\s\p{Ll}\d]\s+(?=\p{Lu}\p{Ll}{3,})/u, '') : '';
+    if (t.length >= 8 && t.length <= 160 && !/[.!?,]$/.test(t) && !/^[\wäöüßÄÖÜ .\/()-]{1,30}:/.test(t) && !/^\d{5}\s/.test(t) && !/\d{1,2}\.\d{1,2}\.\d{4}/.test(t)
+      && !/^(Herr|Frau|Familie|Eheleute|Firma)\b/.test(t) && /^[A-ZÄÖÜ]/.test(t) && !/\|/.test(t) && t.split(/\s+/).length >= 3 && !/\b\d{5}\b/.test(t)) betreff = t;
+  }
+  if (!betreff && kopfwort) betreff = kopfwort;
+  else if (/^[|>»•*~_]/.test(betreff)) betreff = betreff.replace(/^[|>»•*~_]+\s*/, '');
+  /* verlesenes Stichwort im Betreff selbst („Bahlungserinnerung“) */
+  if (kopfwort && !new RegExp(kopfwort, 'i').test(betreff) && betreff.split(/\s+/).some(w => w.length >= 10 && abstand(w.toLowerCase(), kopfwort.toLowerCase()) <= 1)) betreff = kopfwort;
+  const B = re => re.test(betreff) || (!!kopfwort && re.test(kopfwort));
   let briefart;
   /* Mahnung: laut Betreff oder weil gemahnt/vollstreckt wird – eine angedrohte Vollstreckung („Sollte … keine Zahlung eingehen, …“) allein macht keine Mahnung */
   /* nennt der Betreff die Genehmigung selbst („Ausnahmegenehmigung …“, „Erteilung eines …“, „Gestattung …“), bleibt es eine Bewilligung mit Gebühr;
@@ -966,8 +1066,15 @@ function fasseZusammen(analyse, eng) {
   else if (zahlung === 'ja' && (aufgaben.some(a => ZAHLEN.has(a.handlung) && a.frist) || tabFristen.length || raten.length || monatsFaellig || (abbuchung && abbuchung.datum) || !B(/bescheid/i))) briefart = 'zahlungsaufforderung';
   else if (termin && aufgaben.length) briefart = 'einladung';
   else if (aufgaben.some(a => a.frist && !a.bedingt && !ZAHLEN.has(a.handlung)) || aufgaben.some(a => EINREICHEN.has(a.handlung) && !a.bedingt && !['mitteilen', 'melden'].includes(a.handlung))) briefart = 'aufforderung';
-  else if (B(/bescheid|feststellung|entscheidung|abrechnung|festsetzung/i) || teilweise) briefart = 'bescheid';
+  else if (B(/bescheid|feststellung|entscheidung|abrechnung|festsetzung|strafbefehl|urteil|beschluss/i) || teilweise) briefart = 'bescheid';
   else briefart = 'information';
+  /* Rechnung mit Zahlungsbitte, deren Betrag allein auf einer Zeile steht („€ 125,-“): genau eine solche Zeile im Brieftext ist der Betrag */
+  if (!betraege.length && zahlung === 'ja') {
+    const roh = String(analyse.quelltext || '').split(/\r?\n/).map(z => z.replace(/^[|>»•\s]+/, '').trim());
+    const ia = roh.findIndex(z => ANREDE.test(z));
+    const nur = roh.slice(Math.max(0, ia)).map(z => /^(?:(?:€|EUR)\s*(\d{1,3}(?:\.\d{3})*|\d+),(\d\d|--?)|(\d{1,3}(?:\.\d{3})*|\d+),(\d\d|--?)\s*(?:€|EUR|Euro))$/.exec(z)).filter(Boolean);
+    if (nur.length === 1) { const m = nur[0]; const c = s2c((m[1] || m[3]) + ',' + (/^\d\d$/.test(m[2] || m[4]) ? (m[2] || m[4]) : '00')); if (c > 0) betraege.push(betragText(c)); }
+  }
   /* Eine Mahnung mit offenem Betrag und Frist fordert Zahlung, auch wenn der Zahlungssatz unlesbar ist (OCR) */
   if (briefart === 'mahnung' && zahlung === 'nein' && betraege.length && frist && !abbuchung) zahlung = 'ja';
 
