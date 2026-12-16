@@ -76,7 +76,9 @@ function fristDatum(frist, briefdatum, ctx = {}) {
   if (frist.dauer && briefdatum) {
     const start = dParse(briefdatum);
     if (!start) return null;
-    const zugang = plus(start, 4, 'tag');
+    /* „in den nächsten 10 Tagen“, „innerhalb der kommenden zwei Wochen“ ohne Anlass: gerechnet ab dem Tag des Schreibens, nicht ab Zugang */
+    const abSchreiben = !frist.ab && /\b(nächsten|kommenden)\b/i.test(String(frist.text || ''));
+    const zugang = abSchreiben ? start : plus(start, 4, 'tag');
     const ende = plus(zugang, Number(frist.dauer.zahl) || 1, frist.dauer.einheit);
     return ende ? dText(werktag(ende)) : null;
   }
@@ -142,6 +144,26 @@ function briefdatumAus(analyse, abschnitte0) {
   for (const a of kopf) for (const z of String(a.text).split('\n')) {
     const m = /(?:^|\s)([A-ZÄÖÜ][\wäöüß]{1,5})\s*[:;]?\s+(\d{1,2}\.\d{1,2}\.\d{4})\s*$/.exec(z);
     if (m && m[1][0] === 'D' && abstand(m[1].toLowerCase(), 'datum') <= 2) return norm(m[2]);
+  }
+  /* Kopfzeile aus Spaltenetiketten mit „Datum“, die Werte stehen in der Zeile darunter
+     („Sachbearbeiter  Telefon  Kunden-Nr.  Datum  Seite“ / „17268  11.11.2026  1“); dazwischen darf eine kurze Störzeile der OCR stehen */
+  const roh = String(analyse && analyse.quelltext || abschnitte.map(a => a.text).join('\n')).split(/\r?\n/);
+  const anredeZeile = roh.findIndex(z => ANREDE.test(z));
+  const zeilen = anredeZeile > 0 ? roh.slice(0, anredeZeile) : roh;
+  for (let i = 0; i < zeilen.length; i++) {
+    const z = zeilen[i].trim(), w = z.split(/\s+/);
+    if (!/\bDatum\b/.test(z) || /\d/.test(z) || w.length < 2 || w.length > 8 || w.some(x => /^[a-zäöüß]{3,}$/.test(x))) continue;
+    for (let j = i + 1; j <= i + 2 && j < zeilen.length; j++) {
+      const v = zeilen[j].trim(), d = v.match(/\b\d{1,2}\.\d{1,2}\.\d{4}\b/g) || [];
+      if (d.length === 1 && v.split(/\s+/).length <= 6 && v.split(/\s+/).every(x => /^[\d.\/-]+$/.test(x))) return norm(d[0]);
+      if (/\d/.test(v) || v.length > 12) break;
+    }
+  }
+  /* „Musterhausen, den 13.11.2026“ am Ende einer Zeile, rechts neben anderem Text (Ankreuzfelder, zweispaltiger Kopf) */
+  const WOCHENTAG = /^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonnabend|Sonntag)$/;
+  for (const z of roh) {
+    const m = /(?:^|\s)([A-ZÄÖÜ][\wäöüß.-]+(?:[ -][A-ZÄÖÜ][\wäöüß.-]+)?),\s*den\s+(\d{1,2}\.\d{1,2}\.\d{4})\s*$/.exec(z);
+    if (m && !WOCHENTAG.test(m[1])) return norm(m[2]);
   }
   return null;
 }
@@ -541,13 +563,15 @@ function fasseZusammen(analyse, eng) {
     const ia = abschnitte.findIndex(a => ANREDE.test(String(a.text)));
     /* Bezugs- und Datumszeilen zwischen Betreff und Anrede überspringen („Anhörung zur …“ / „Az. 62-331/26  /  07.12.2026“) */
     let iv = ia - 1;
-    while (iv > 0 && /^\s*(?:Az\.?|Aktenzeichen|Geschäftszeichen|Gz\.?|Unser Zeichen|Ihr Zeichen|Kassenzeichen|Datum)\b/i.test(String(abschnitte[iv].text))) iv--;
+    /* ebenso eine Kopfzeile aus Spaltenetiketten mit Werten („Sachbearbeiter  Telefon  Kunden-Nr.  Datum  Seite“ / „10001  11.11.2026  1“) */
+    const kopfzeile = t => t.length < 200 && /\bDatum\b|\d{1,2}\.\d{1,2}\.\d{4}/.test(t) && t.split(/\s+/).filter(Boolean).every(w => !/^[a-zäöüß]{3,}/.test(w));
+    while (iv > 0 && (/^\s*(?:Az\.?|Aktenzeichen|Geschäftszeichen|Gz\.?|Unser Zeichen|Ihr Zeichen|Kassenzeichen|Datum)\b/i.test(String(abschnitte[iv].text)) || kopfzeile(String(abschnitte[iv].text)))) iv--;
     const v = ia > 0 && iv >= 0 ? abschnitte[iv] : null;
     /* ohne Leerzeilen (OCR) hängt der Betreff unten am Anschriftenblock: dessen letzte Zeile(n) */
     const zeilen = v ? String(v.text).trim().split('\n').map(z => z.trim()).filter(Boolean) : [];
     let t = zeilen.length ? zeilen[zeilen.length - 1] : '';
     if (zeilen.length > 1 && /^(?:[a-zäöüß(§]|Abs\.|Satz\b|Nr\.)/.test(t) && zeilen[zeilen.length - 2].length >= 20 && !/:\s*\S/.test(zeilen[zeilen.length - 2].slice(0, 30))) t = zeilen[zeilen.length - 2] + ' ' + t;
-    if (v && v.art !== 'tabelle' && t.length >= 8 && t.length <= 160 && !/^[\wäöüßÄÖÜ .\/-]{1,30}:/.test(t) && !/[.!?]$/.test(t)
+    if (v && v.art !== 'tabelle' && (t.length >= 8 || /^[A-ZÄÖÜ][a-zäöüß]{2,}ung$/.test(t)) && t.length <= 160 && !/^[\wäöüßÄÖÜ .\/-]{1,30}:/.test(t) && !/[.!?]$/.test(t)
       && !/^\d{5}\s/.test(t) && !/\b\d{1,2}\.\d{1,2}\.\d{4}\s*$/.test(t) && !/^(Herr|Frau|Familie|Eheleute)\b/.test(t)) betreff = t;
   }
   /* Minderungs-/Kürzungsbescheid: der Betrag ist die Kürzung („um 10 Prozent … – dies entspricht einem Betrag von 56,30 EUR – gemindert“), nicht die neue Auszahlung */
@@ -561,6 +585,20 @@ function fasseZusammen(analyse, eng) {
       if (a.art === 'tabelle' || !/\b(gemindert|gekürzt|abgesenkt|vermindert)\b/i.test(String(a.text))) continue;
       const m = /([\d.]+,\d\d)\s*(?:EUR|€)/.exec(String(a.text));
       if (m) { const t = betragText(s2c(m[1])); betraege.splice(0, betraege.length, t); break; }
+    }
+  }
+  /* Bezeichnungszeile über Wertzeile („Ihr aktueller Kontostand   Überfälliger Betrag“ / „99,77 EUR   107,27“):
+     der letzte Wert gehört zur letzten Bezeichnung. Ein ausdrücklich überfälliger oder zu zahlender Gesamtbetrag geht der Tabellensumme vor
+     (die Summe der Rechnungen enthält die Mahngebühr noch nicht) */
+  if (!betraege.length) {
+    const zl = String(analyse.quelltext || '').split(/\r?\n/).map(z => z.replace(/\|/g, ' ').trim());
+    const LABEL = /(?:^|\s)((?:überfällige[rn]?|fällige[rn]?|offene[rn]?|zu zahlende[rn]?|ausstehende[rn]?)\s+(?:Gesamtbetrag|Betrag|Summe|Forderung)|Gesamtbetrag|Gesamtforderung|Zahlbetrag|Endbetrag)\s*:?\s*$/i;
+    for (let i = 0; i < zl.length - 1; i++) {
+      if (/\d/.test(zl[i]) || zl[i].split(/\s+/).length > 8 || !LABEL.test(zl[i])) continue;
+      if (!/^(?:-?[\d.]+,\d\d\s*(?:EUR|€)?\s*)+$/.test(zl[i + 1])) continue;
+      const bs = [...zl[i + 1].matchAll(/([\d.]+,\d\d)/g)];
+      const c = s2c(bs[bs.length - 1][1]);
+      if (c > 0 && !schwellen.has(c)) { betraege.push(betragText(c)); break; }
     }
   }
   for (const e of tabErgebnis) if (!betraege.includes(e.betrag)) betraege.push(e.betrag);
@@ -849,6 +887,9 @@ function fasseZusammen(analyse, eng) {
   else if (antrag === 'nein' && (B0(/anhörung/i) || /beabsichtig\w*\b[^.]{0,100}\b(abzulehnen|zu versagen|zurückzuweisen|nicht zu verlängern)/i.test(volltext))) antragS = 'in_bearbeitung';
   else if (antrag === 'nein') antragS = teilweise ? 'teilweise_bewilligt' : 'abgelehnt';
   else {
+    /* fehlende Antragsunterlagen gehen an den Absender; „der Schulleitung … den Nachweis vorzulegen“ ist eine Pflicht gegenüber Dritten */
+    const anUns = a => { const e = a.kern && a.kern.rollen && a.kern.rollen.empfaenger; return !e || !e.lemma || e.ref === 'absender' || /^(uns|wir)$/i.test(e.lemma); };
+    const unterlagen = (a, mitBed) => EINREICHEN.has(a.handlung) && a.frist && (mitBed || !a.bedingt) && anUns(a);
     /* ein Antrag, der nur in einer Folge-Drohung vorkommt („darf die Behörde … Ihren Antrag auf Neuerteilung ablehnen“), ist kein gestellter Antrag dieses Verfahrens */
     const textUnbedingt = abschnitte.filter(a => !(a.rahmen || []).some(x => x.bedingung || x.bedingung_neg)).map(a => a.text).join('\n');
     const antragGestellt = /(Ihr(es|em|en|e)?|einen|den|des) [\wäöüß-]*antrag|beantragt/i.test(textUnbedingt);
@@ -856,7 +897,7 @@ function fasseZusammen(analyse, eng) {
     if (/beantragte[nr]? .{0,40}(liegt|liegen|ist|sind) .{0,60}(bereit|eingetroffen|fertiggestellt)/i.test(volltext)) antragS = 'bewilligt';
     else if (antragGestellt && /(antrag|verfahren)[\wäöüß]*\b[^\n]{0,160}?\bpositiv (abgeschlossen|beschieden|entschieden)/i.test(volltext)) antragS = 'bewilligt';
     /* fehlen Unterlagen mit Frist, ist das der Stand – auch wenn der Eingang bestätigt wird („ist eingegangen … Bitte legen Sie … bis zum … vor“) */
-    else if (antragGestellt && aufgaben.some(a => EINREICHEN.has(a.handlung) && a.frist && !a.bedingt)) antragS = 'unterlagen_erforderlich';
+    else if (antragGestellt && aufgaben.some(a => unterlagen(a))) antragS = 'unterlagen_erforderlich';
     else if (antragGestellt && /Eingangsbestätigung|Eingang Ihres .{0,40}antrags|Bearbeitung .{0,60}noch/i.test(volltext)) antragS = 'in_bearbeitung';
     /* „Wir prüfen derzeit die Stellungnahme …“, „Nach Abschluss der fachlichen Prüfung erhalten Sie einen gesonderten Bescheid“ */
     else if (antragGestellt && /\b(prüfen|bearbeiten)\b[^.]{0,40}\b(derzeit|zurzeit|noch)\b|\b(derzeit|zurzeit|noch)\b[^.]{0,40}\b(geprüft|bearbeitet)\b|nach Abschluss der [\wäöüß ]{0,30}Prüfung/i.test(volltext)) antragS = 'in_bearbeitung';
@@ -867,14 +908,14 @@ function fasseZusammen(analyse, eng) {
     else if (antragGestellt && /\b(wird|werden)\b[^.]{0,100}\b(abschließend\s+)?entschieden\b|Entscheidung\b[^.]{0,60}\b(steht|stehen)\b[^.]{0,20}\baus\b/i.test(volltext)) antragS = 'in_bearbeitung';
     else if (/\bPrüfung (Ihres|Ihrer|der|des) (?:(?:angemeldeten|beantragten) [\wäöüß-]+|[\wäöüß-]*(antrag|anmeldung|anzeige)s?\b)|(angemeldete|beantragte)[\wäöüß -]{0,40}\b(wurde|wird|ist)\b[^\n]{0,160}?\bgeprüft/i.test(volltext)
       && !oben.some(f => ['ablehnen', 'zurückweisen', 'versagen'].includes(handlung(f)) && !f.negiert)) antragS = 'bewilligt';
-    else if (antragGestellt && aufgaben.some(a => EINREICHEN.has(a.handlung) && a.frist)) antragS = 'unterlagen_erforderlich';
+    else if (antragGestellt && aufgaben.some(a => unterlagen(a, true))) antragS = 'unterlagen_erforderlich';
     /* Anhörung, bevor über eine laufende Leistung entschieden wird („Bevor über eine Sperrzeit entschieden wird …“):
        der Leistungsanspruch ist offen. Bußgeld- und Kostenanhörungen betreffen keinen Anspruch des Lesers. */
     else if (B0(/anhörung/i) && /\b(?:bevor|ehe)\b[^.]{0,80}\bentschieden\b|\bvor (?:einer|der) (?:abschließenden )?Entscheidung\b/i.test(volltext)
       && /\b(?:Sperrzeit|Ruhen|Leistungs?anspruch|Arbeitslosengeld|Bürgergeld|Krankengeld|Elterngeld|Wohngeld|Kindergeld|Rente|Pflegegeld|Leistungen)\b/i.test(betreff + '\n' + volltext)
       && !/bußgeld|ordnungswidrig|kostenfestsetzung|gebühr/i.test(betreff)) antragS = 'in_bearbeitung';
     /* auch ohne Antrag: „Nachweise/Unterlagen … einzureichen“ mit Frist (Klärungs- und Prüfverfahren) */
-    else if (aufgaben.some(a => EINREICHEN.has(a.handlung) && a.frist && !a.bedingt && /\b(Nachweise|Unterlagen|Belege)\b/.test(a.text || ''))) antragS = 'unterlagen_erforderlich';
+    else if (aufgaben.some(a => unterlagen(a) && /\b(Nachweise|Unterlagen|Belege)\b/.test(a.text || ''))) antragS = 'unterlagen_erforderlich';
   }
 
   /* briefart: zuerst nach dem Betreff (die Behörde sagt selbst, was der Brief ist), dann nach dem Inhalt */
@@ -927,6 +968,8 @@ function fasseZusammen(analyse, eng) {
   else if (aufgaben.some(a => a.frist && !a.bedingt && !ZAHLEN.has(a.handlung)) || aufgaben.some(a => EINREICHEN.has(a.handlung) && !a.bedingt && !['mitteilen', 'melden'].includes(a.handlung))) briefart = 'aufforderung';
   else if (B(/bescheid|feststellung|entscheidung|abrechnung|festsetzung/i) || teilweise) briefart = 'bescheid';
   else briefart = 'information';
+  /* Eine Mahnung mit offenem Betrag und Frist fordert Zahlung, auch wenn der Zahlungssatz unlesbar ist (OCR) */
+  if (briefart === 'mahnung' && zahlung === 'nein' && betraege.length && frist && !abbuchung) zahlung = 'ja';
 
   const ergebnis = {
     briefdatum, briefart, betreff: betreff || null,

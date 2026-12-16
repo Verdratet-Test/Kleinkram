@@ -328,6 +328,8 @@
      "rahmen": [{"bed": "versäumen", "beschreibung": "etwas Wichtiges nicht oder zu spät machen", "rollen": {"nom": "agens", "akk": "thema", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
     {"g": "verpassen", "wa": "V", "beschreibung": "etwas nicht rechtzeitig tun, versäumen",
      "rahmen": [{"bed": "versäumen", "beschreibung": "etwas Wichtiges nicht oder zu spät machen", "rollen": {"nom": "agens", "akk": "thema", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
+    {"g": "denken", "wa": "V", "stark": {"praes3": "denkt", "praet": "dachte", "part2": "gedacht"}, "beschreibung": "überlegen; an etwas denken = sich erinnern",
+     "rahmen": [{"bed": "denken", "beschreibung": "an etwas denken, sich an etwas erinnern", "rollen": {"nom": "agens", "an+akk": "thema", "dass": "inhalt", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
     {"g": "unterlassen", "wa": "V", "stark": {"praes3": "unterlässt", "praet": "unterließ", "part2": "unterlassen"}, "beschreibung": "etwas nicht tun, mit etwas aufhören",
      "rahmen": [{"bed": "unterlassen", "beschreibung": "etwas nicht (mehr) tun", "rollen": {"nom": "agens", "akk": "thema", "zu": "inhalt"}, "steuerung": "nom", "modal": "tatsache"}]},
     {"g": "betreten", "wa": "V", "stark": {"praes3": "betritt", "praet": "betrat", "part2": "betreten"}, "beschreibung": "in einen Raum oder auf ein Gelände gehen",

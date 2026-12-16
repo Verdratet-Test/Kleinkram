@@ -1032,6 +1032,8 @@ function analysiereAbschnitt(seg, eng) {
             const NEG_TRAEGER = { pflicht: 'keine_pflicht', erlaubnis: 'verbot', moeglichkeit: 'unmoeglich' };
             f.modal = ziel.negiert && !negZu && NEG_TRAEGER[m0] ? NEG_TRAEGER[m0] : MODAL_TAB[m0][negZu ? 1 : 0];
             if (SCHLUCKT_NEG.has(m0)) f.negiert = false;
+            /* „Bitte denken Sie daran, … vorzulegen“: ein Verb ohne eigene Modalität im Imperativ gibt die Aufforderung an den zu-Satz weiter */
+            if (m0 === 'tatsache' && ziel.modal === 'aufforderung' && !negZu && !ziel.negiert) f.modal = 'aufforderung';
           }
           /* versäumen, vergessen, verpassen, unterlassen tragen selbst eine Verneinung: „Versäumen Sie nicht, … zu …“ = Aufforderung,
              „Unterlassen Sie es, … zu …“ = Verbot (zwei Verneinungen heben sich auf) */
@@ -1073,6 +1075,15 @@ function analysiereAbschnitt(seg, eng) {
       if (v.modal === 'aufforderung' && !eigenesSubj) {
         f.modal = 'aufforderung';
         for (const k of ['bedingung', 'bedingung_neg']) if (v[k] && !f[k]) f[k] = v[k];
+      }
+    }
+    /* „Bitte füllen Sie das Formular bis zum 10.12.2026 aus und senden Sie es zurück“: die Frist des ersten Auftrags gilt auch für den zweiten.
+       „Bitte denken Sie in den nächsten 10 Tagen daran und begleichen Sie …“: „denken … daran“ ist nur die Erinnerung, der Auftrag ist der zweite Teil */
+    if (t.konj === 'und' && t.typ === 'HS' && vor && vor.f && f.modal === 'aufforderung' && !f.negiert) {
+      const v = vor.f._ersetztDurch || vor.f;
+      if (v.modal === 'aufforderung' && !v.negiert) {
+        if (!f.frist && v.frist) f.frist = v.frist;
+        if (v.verb === 'denken' && /\bdaran\b/i.test(String(v.text)) && !(v.rollen && v.rollen.thema)) { const k = haupt.indexOf(v); if (k >= 0) { haupt.splice(k, 1); v._angehaengt = true; } }
       }
     }
     if (t.konj === 'alternative' && vor && vor.f) { (vor.f.alternative = vor.f.alternative || []).push(f); f._angehaengt = true; continue; }

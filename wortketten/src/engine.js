@@ -23,7 +23,7 @@ function erstelle(opt = {}) {
 
   return {
     lex, regeln,
-    version: '0.12.7',
+    version: '0.12.8',
     /** Prüft, ob ein Text als Ganzes von der Kette id erkannt wird (für Beispiele in den Daten) */
     findeKette(text, id) {
       let tokens = T.zerlege(text).filter(t => t.art !== 'UMBRUCH' && t.art !== 'ABSATZ');
@@ -54,7 +54,11 @@ function erstelle(opt = {}) {
       if (!S) throw new Error('Satzlogik (satz.js) fehlt');
       text = eingang(text, this.lex, o);
       /* OCR-Lesefehler in Daten und Beträgen vorher reparieren (abschalten: { ocr: false }) */
-      return S.analysiereText(o.ocr === false ? text : O.repariere(text), this, o);
+      const quelle = o.ocr === false ? text : O.repariere(text);
+      const r = S.analysiereText(quelle, this, o);
+      /* der Text mit seinen Zeilen, für Regeln, die Zeilen brauchen (Spaltenkopf über Werten, Datum am Zeilenende) */
+      Object.defineProperty(r, 'quelltext', { value: quelle, enumerable: false });
+      return r;
     },
     /** Zusammenfassung eines ganzen Briefs: Aufgaben, Fristen, Termin, Betrag, Zahlung, Antrag, Briefart */
     brief(text) {
