@@ -23,7 +23,7 @@ function erstelle(opt = {}) {
 
   return {
     lex, regeln,
-    version: '0.12.6',
+    version: '0.12.7',
     /** Prüft, ob ein Text als Ganzes von der Kette id erkannt wird (für Beispiele in den Daten) */
     findeKette(text, id) {
       let tokens = T.zerlege(text).filter(t => t.art !== 'UMBRUCH' && t.art !== 'ABSATZ');
@@ -52,6 +52,7 @@ function erstelle(opt = {}) {
     abschnitte: text => T.abschnitte(T.zerlege(text)),
     analysiere(text, o = {}) {
       if (!S) throw new Error('Satzlogik (satz.js) fehlt');
+      text = eingang(text, this.lex, o);
       /* OCR-Lesefehler in Daten und Beträgen vorher reparieren (abschalten: { ocr: false }) */
       return S.analysiereText(o.ocr === false ? text : O.repariere(text), this, o);
     },
@@ -63,4 +64,21 @@ function erstelle(opt = {}) {
   };
 }
 
-module.exports = { erstelle };
+/** Eingang vereinheitlichen, bevor gelesen wird. Saubere Texte bleiben gleich.
+   – Unicode: zerlegte Umlaute (NFD aus PDF/macOS) → NFC, geschützte und schmale Leerzeichen → Leerzeichen, Ligaturen fi/fl
+   – Fremdbuchstaben, die eine Texterkennung statt deutscher liest („Datım“): ı → i, ł → l
+   – Randmüll am Zeilenanfang („EL Bitte reichen Sie …“, „~ Termin …“): ein kurzes Stück aus Buchstaben oder Satzzeichen
+     ohne Lexikon-Lesart vor einem bekannten großgeschriebenen Wort wird entfernt (abschalten: { randmuell: false }).
+     Aufzählungszeichen („a)“, „1.“, „-“, „•“, „§“) und bekannte Wörter („Am“, „Im“, „Es“) bleiben. */
+function eingang(text, lex, o = {}) {
+  text = String(text).normalize('NFC').replace(/[\u00a0\u2007\u2009\u202f]/g, ' ').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl')
+    .replace(/\u0131/g, 'i').replace(/\u0142/g, 'l');
+  if (o.randmuell === false) return text;
+  const bekannt = w => (lex.lesarten(w) || []).length > 0;
+  return text.replace(/^([ \t]*)([^\s\d]{1,3})[ \t]+(?=([A-ZÄÖÜ][a-zäöüß]{2,})(?![\p{L}]))/gmu, (m0, ws, t, w) => {
+    const muell = /^\p{L}+$/u.test(t) || /^[\[\]~_=+%&$#@!?;:,'"‚`´^°]+$/u.test(t);
+    return muell && !bekannt(t) && bekannt(w) ? ws : m0;
+  });
+}
+
+module.exports = { erstelle, eingang };

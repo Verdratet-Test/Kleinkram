@@ -10,6 +10,7 @@ Eine eigene, regelbasierte Sprach-Engine für deutsche Behördenbriefe, von Grun
 
 ## Wie sie rechnet
 
+0. **Eingang** (`eingang()` in `src/engine.js`): Unicode wird vereinheitlicht (zerlegte Umlaute aus PDF/macOS, geschützte und schmale Leerzeichen, Ligaturen, „ı“/„ł“ der Texterkennung). Kurzer Randmüll der Texterkennung am Zeilenanfang („EL Bitte …“, „~ Termin …“) wird entfernt, wenn er keine Lexikon-Lesart hat und vor einem bekannten Wort steht. Aufzählungszeichen und bekannte Wörter bleiben (abschalten: `{ randmuell: false }`). Danach repariert `src/ocr.js` Daten und Beträge.
 1. **Token** (`src/token.js`): Wörter, Datum, Uhrzeit, Beträge, IBAN, Paragraphen und Abkürzungen werden erkannt. Silbentrennung über Zeilenumbrüche wird zusammengefügt.
 2. **Lexikon** (`src/lexikon.js`): Aus den Grundformen in `daten/lexikon/*.json` werden alle Wortformen berechnet:
    - Deklination und Konjugation, Partikelverben (reichen … ein), zu-Infinitive, Partizipien als Adjektive
@@ -37,7 +38,8 @@ Eine eigene, regelbasierte Sprach-Engine für deutsche Behördenbriefe, von Grun
    - Fälligkeiten in der Bezeichnung („fällig am 16.11.2026“, „zahlbar binnen 2 Wochen nach Rechtskraft“) oder in einer Spalte „Fälligkeit“ werden zu Fristen. „Nach Rechtskraft“ heißt: ab dem Tag nach Ablauf der Einspruchs- oder Widerspruchsfrist des Briefs.
    - Einschübe in Klammern im Fließtext („(ELSTER)“) und Überschriften vor einem Doppelpunkt („Zahlungshinweis: …“) werden vor der Satzanalyse abgetrennt.
 7. **Brief** (`src/brief.js`): Fasst den Brief zusammen: Aufgaben, Frist, weitere Fristen, Termin, Betrag, Zahlung ja/nein, Antrag bewilligt/abgelehnt und Briefart. Eine Frist als Dauer wird ab Briefdatum + 4 Tage gerechnet; endet sie an einem Samstag, Sonntag oder bundesweiten Feiertag (Neujahr, Karfreitag, Ostermontag, 1. Mai, Christi Himmelfahrt, Pfingstmontag, 3. Oktober, 25./26. Dezember), gilt der nächste Werktag. Landesfeiertage werden nicht berücksichtigt. „Der Betrag ist bis zum … fällig“ (ohne Lastschrift, nicht bei Erstattung oder Guthaben) ist eine Zahlungsfrist (`abgeleitet: "faellig"`). „Sollten Sie … nicht bis zum … zahlen, wird ein Säumniszuschlag …“ ergibt eine Pflicht mit dieser Frist (`abgeleitet: "folge"`), aber nur bei einer nachteiligen Folge und nie für einen Rechtsbehelf. „Falls Sie bereits gezahlt haben, ist dieses Schreiben gegenstandslos“ hängt an die Aufgabe `hinfaellig_wenn` (die Frist bleibt). Dazu kommen `tabellen` (Zeilen und Ergebnis) und `betrag_periode` (z. B. monatlich). Hat eine Zahlungsaufgabe im Text keine Frist, gilt die Fälligkeit aus der Tabelle (`frist_aus: "tabelle"`). Aufgaben unter einer Bedingung tragen `bedingt: true`. `zahlung` ist `ja`, `nein` oder `lastschrift` (der Betrag wird abgebucht, ohne dass der Leser etwas tun muss; Datum und Betrag stehen in `abbuchung`). Fristen relativ zu einem Termin („bis spätestens zwei Wochen vor dem Termin“) werden vom Termin aus zurückgerechnet.
-   - **Voraussetzungen über Satzgrenzen:** Hängt eine Aufgabe an einer Bedingung („Sie müssen nur dann zahlen, wenn eine Freigabe vorliegt“) und stellt ein anderer Satz den Sachverhalt fest („In Ihrem Fall liegt keine Freigabe vor“), wird beides verknüpft. Verglichen werden Rahmen, nicht Wortlaut: ein Sachverhaltsverb (vorliegen, bestehen, zugrunde liegen, erteilen, eingehen …) und der Kopf des Gegenstands („staatsanwaltschaftlicher Auftrag“ = „Auftrag der Staatsanwaltschaft“).
+   - **`pruefen`** („Bitte prüfen“): Liste von Widersprüchen im Ergebnis, die auf einen Lesefehler deuten (`regel`, `feld`, `text`): kein Briefdatum, Frist vor dem Briefdatum oder mehr als ein Jahr danach, Termin vor dem Briefdatum, Zahlung ohne Betrag oder ohne Frist, Zahlungs-Briefart ohne Zahlung, Aufforderung ohne Frist und Termin, Lastschrift zusammen mit einer Zahlungsaufforderung, Antrag passt nicht zur Briefart. Leer heißt: nichts aufgefallen. Es heißt nicht, dass alles stimmt.
+  - **Voraussetzungen über Satzgrenzen:** Hängt eine Aufgabe an einer Bedingung („Sie müssen nur dann zahlen, wenn eine Freigabe vorliegt“) und stellt ein anderer Satz den Sachverhalt fest („In Ihrem Fall liegt keine Freigabe vor“), wird beides verknüpft. Verglichen werden Rahmen, nicht Wortlaut: ein Sachverhaltsverb (vorliegen, bestehen, zugrunde liegen, erteilen, eingehen …) und der Kopf des Gegenstands („staatsanwaltschaftlicher Auftrag“ = „Auftrag der Staatsanwaltschaft“).
      - `fehlt`: Die Voraussetzung fehlt. Aus dieser Regel folgt keine Pflicht. Die Aufgabe trägt `entfaellt: true` und setzt weder `zahlung` noch `termin`.
      - `erfuellt`: Eine hinreichende Bedingung („Wenn …, müssen Sie …“, „…, es sei denn …“) ist festgestellt. Die Aufgabe gilt unbedingt.
      - `offen`: Die Bedingung ist mit „nur“ nur notwendig und liegt vor. Daraus allein folgt keine Pflicht. Die Aufgabe bleibt `bedingt`.
@@ -133,9 +135,9 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | 200 Briefe Teil 5 nach den Regeln der 12. Runde (alle älteren Werte unverändert) | **1600/1600** ⁶ |
 | Teil 5 als **Bild → Tesseract (wie in der App) → Engine**, Engine im Stand des ersten Laufs | 1273/1600 (79,6 %) ⁶ ⁷ |
 | dasselbe mit der Engine nach den Regeln der 12. Runde, vor den OCR-Regeln | 1310/1600 (81,9 %, noch mit den alten SEPA-Soll-Werten) ⁷ |
-| dasselbe nach den OCR-Regeln (Kopf, Anrede, Absätze, schmale Zeilen) | **1396/1600 (87,3 %)** ⁶ ⁷ (vor der OCR-Reparatur 0.12.5: 86,6 %) |
+| dasselbe nach den OCR-Regeln (Kopf, Anrede, Absätze, schmale Zeilen) | **1398/1600 (87,4 %)** ⁶ ⁷ (0.12.5/0.12.6: 87,3 %, vor der OCR-Reparatur 0.12.5: 86,6 %) |
 | Teil 5 durch die **ganze Bildkette der App** (`prepDoc`: Blatt finden, entzerren, bis 2× hochrechnen, Licht ausgleichen, schärfen, gerade richten → `ocrEigen`), Engine im Stand des ersten Laufs | 1369/1600 (85,6 %) ⁶ ⁸ |
-| dasselbe mit der Engine jetzt | **1468/1600 (91,8 %)** ⁶ ⁸ (vor 0.12.5: 91,6 %) |
+| dasselbe mit der Engine jetzt | **1482/1600 (92,6 %)** ⁶ ⁸ (0.12.5/0.12.6: 91,8 %, vor 0.12.5: 91,6 %) |
 | Tabellen-Test, 4 erfundene Briefe, Felder | **13/13** |
 | OCR-Test, 27 erfundene Fälle (inkl. Fristdatum am Zeilenende, schmale Spalten, Lesefehler in Daten und Beträgen) | **27/27** |
 | OCR-Lesefehler simuliert (Teil 5, 35–50 % der Daten, Beträge, Uhrzeiten, „Datum:“ beschädigt; 5 Zufallsläufe) | 0.12.4: 86,6–88,3 % → 0.12.5: **99,9–100 %** |
@@ -144,6 +146,11 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | Schmale Spalten: Teil 5 künstlich auf 35 / 45 / 60 Zeichen umbrochen (wie Handy-OCR) | 0.12.3: 90,5 % / 88,9 % / 99,0 % → 0.12.4: **99,2 % / 99,4 % / 99,5 %** |
 | Gegenprobe schmale Spalten auf Briefen, an denen nicht entwickelt wurde (1–60 / 81–90 / 151–200, je 35 Zeichen) | 0.12.3: 88,5 % / 93,8 % / 98,5 % → 0.12.4: **98,1 % / 100 % / 100 %** |
 | Voraussetzungen über Satzgrenzen, 39 erfundene Fälle | **39/39** |
+| Eingang, Unicode-Varianten, „Datum;“, Randmüll, „Bitte prüfen“: 21 erfundene Fälle | **21/21** |
+| Metamorphe Tests (`werkzeuge/robust/metamorph.js`, 350 Briefe mit Soll × 23 Umformungen, ohne Soll-Werte): Verstöße | 0.12.6: 645 → 0.12.7: **150** (zerlegte Umlaute 161 → 0, „Datum;“ 334 → 0); Rest: Tabellen ohne „\|“ 81, Umbruch auf 40 Zeichen 28, Betreff ohne Etikett/zweizeilig/Versalien 27, +28 Jahre 11 (bewegliche Feiertage, erwartet) |
+| „Bitte prüfen“ (`pruefen`): Fehlalarme auf 350 sauberen Briefen | **0** |
+| „Bitte prüfen“ auf OCR-Briefen (Teil 5): markierte Briefe, die wirklich falsch sind / Anteil der falschen, die markiert werden | App-Kette 16 von 16 / 27 %; Tesseract 35 von 35 / 36 % |
+| Teil 5 App-Kette / Tesseract mit 0.12.7 | **1482/1600 (92,6 %)** / **1398/1600 (87,4 %)** (0.12.6: 91,8 % / 87,3 %) |
 | Verneinung, Floskeln, Fälligkeit, Folgen, Feiertage: 46 erfundene Fälle (12 Testsätze aus dem Verneinungs-Konzept des Nutzers + Gegenproben) | 0.12.5: 20/46 → 0.12.6: **46/46** |
 | Feiertage (0.12.6): Teil 5 hatte 7 Soll-Fristen auf Feiertagen (Karfreitag, Ostermontag, Himmelfahrt, Pfingstmontag, Weihnachten); Brief 70 ebenso | Soll-Werte auf den nächsten Werktag korrigiert, Messwerte unverändert ⁹ |
 
@@ -183,10 +190,15 @@ Lexikon und Ketten sind reine JSON-Dateien, das Format steht in [`daten/FORMAT.m
 | `antrag` | `bewilligt`, `teilweise_bewilligt`, `abgelehnt`, `unterlagen_erforderlich`, `in_bearbeitung` oder `null` |
 | `aufgaben`, `tabellen`, `betreff`, `analyse` | Einzelheiten |
 
+## Robustheit ohne Soll-Werte (`werkzeuge/robust/`)
+
+- `metamorph.js <ordner…>`: Jeder Brief wird verändert (umbrochen, Tabellen ohne „|“, Unicode-Varianten, „Datum;“, Betreff ohne Etikett, +28 Jahre, Beträge × 2, Namen getauscht). Das Ergebnis muss gleich bleiben oder vorhersagbar mitwandern. So wird jeder vorhandene Brief zum Test, auch ohne neue Soll-Werte.
+- `schnappschuss.js <ordner…> --schreibe stand.json` / `--vergleiche stand.json`: hält die Rahmen jedes Satzes fest. Nach einer Änderung muss jeder geänderte Satz gewollt sein. So fiel in 0.12.6 der fälschlich als Pflicht abgeleitete Einspruch auf.
+
 ## Grenzen
 
 - Die Engine ist **regelbasiert**: Was weder im Lexikon steht noch geraten werden kann, wird als `offen` markiert (`verb_unbekannt`, `bedeutung_mehrdeutig`, `partikel_fehlt`).
 - Die `sicherheit` sinkt in diesen Fällen. Solche Sätze sollen in einer App markiert werden, statt frei übersetzt zu werden.
-- **OCR**: `src/ocr.js` repariert vor der Analyse typische Lesefehler, wenn das Ergebnis eindeutig ist: Trennzeichen in Daten („15,11:2027“, „15.112027“, „15.11. ‚2027“), O/l statt 0/1 in Datumsformen, unmögliche Jahre („2827“), Beträge („86.40 EUR“, „86, 40 FUR“). Abschalten: `eng.analysiere(text, { ocr: false })`. Nicht zurückholen kann die Engine, was Tesseract ganz verliert oder als andere gültige Ziffer liest („11.06.“ statt „11.08.“, „22.1.2027“ statt „22.11.2027“), fehlende Wörter und zerrissene Zeilen im zweispaltigen Kopf. Auf Teil 5 sinkt die Quote vom Klartext (100 %) zum Bild nur mit Tesseract (87,3 %) um 13 Punkte, mit der ganzen Bildkette der App (91,8 %) um 8 Punkte; am stärksten betroffen sind Frist (75 %), weitere Fristen (78 %) und Briefart (80 %).
+- **OCR**: `src/ocr.js` repariert vor der Analyse typische Lesefehler, wenn das Ergebnis eindeutig ist: Trennzeichen in Daten („15,11:2027“, „15.112027“, „15.11. ‚2027“), O/l statt 0/1 in Datumsformen, unmögliche Jahre („2827“), Beträge („86.40 EUR“, „86, 40 FUR“). Abschalten: `eng.analysiere(text, { ocr: false })`. Nicht zurückholen kann die Engine, was Tesseract ganz verliert oder als andere gültige Ziffer liest („11.06.“ statt „11.08.“, „22.1.2027“ statt „22.11.2027“), fehlende Wörter und zerrissene Zeilen im zweispaltigen Kopf. Auf Teil 5 sinkt die Quote vom Klartext (100 %) zum Bild nur mit Tesseract (87,4 %) um 13 Punkte, mit der ganzen Bildkette der App (92,6 %) um 7 Punkte; am stärksten betroffen sind Frist (75 %), weitere Fristen (78 %) und Briefart (80 %).
 - **Verneinung**: „Ohne Ihre Mitwirkung kann … nicht …“ wird als Unmöglichkeit gelesen, nicht als Voraussetzung „Mitwirkung nötig“. „Die Zahlung ist erst nach Erhalt … fällig“ ohne Datum ergibt keine Frist. „Sollten Sie die Frist nicht einhalten, …“ ohne Datum bleibt eine Bedingung; die Frist steht dann in einem anderen Satz. Feiertage nur bundesweit.
 - **Übersetzung**: nur Aufgaben (was der Leser tun muss), nicht der ganze Brief; Erklärtexte und Begründungen bleiben Sache der App. Listen und Nebensätze, die die Muster nicht kennen, bleiben Deutsch.
