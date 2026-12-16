@@ -14,6 +14,10 @@ const TEILE = new Set(['ab', 'an', 'auf', 'aus', 'bei', 'ein', 'fest', 'her', 'h
   'zusammen', 'weiter', 'dar', 'bereit', 'frei', 'statt', 'teil', 'fort', 'nieder', 'wieder', 'hinzu', 'heraus', 'herein', 'hinaus',
   'vorbei', 'entgegen', 'um', 'durch', 'über', 'unter', 'offen', 'fern', 'kund', 'wahr', 'hoch', 'stand', 'gut', 'zurecht', 'nahe', 'bekannt', 'fehl', 'gegenüber', 'voran', 'vorweg', 'vorher', 'nach', 'abhanden']);
 const HILFS = new Set(['sein', 'haben', 'werden']);
+/* Verben mit eingebauter Verneinung („etwas nicht tun“) */
+const NEG_VERBEN = new Set(['versäumen', 'vergessen', 'verpassen', 'unterlassen']);
+/* sein + zu mit diesen Verben heißt „man kann erkennen/annehmen“ */
+const SEIN_ZU_FESTSTELLUNG = new Set(['entnehmen', 'ersehen', 'erkennen', 'erwarten', 'befürchten', 'vermuten', 'annehmen', 'feststellen', 'sehen', 'lesen', 'verstehen', 'rechnen', 'bezweifeln', 'beobachten']);
 
 /* Modaloperator × Verneinung → Modalität */
 const MODAL_TAB = {
@@ -36,7 +40,10 @@ const MODAL_TAB = {
   ankuendigung: ['ankuendigung', 'ankuendigung'],
   bereitschaft: ['bereitschaft', 'bereitschaft'],
   versuch: ['versuch', 'versuch'],
-  tatsache: ['tatsache', 'tatsache']
+  tatsache: ['tatsache', 'tatsache'],
+  /* prädikatives Adjektiv „erforderlich/notwendig/nötig“; die Verneinung bleibt sichtbar (für „Es ist nicht erforderlich, … zu …“) */
+  adj_pflicht: ['pflicht', 'keine_pflicht'],
+  feststellung: ['tatsache', 'tatsache']
 };
 /* Diese Modalitäten nehmen die Verneinung in sich auf (müssen nicht = keine Pflicht). Bei den anderen bleibt „negiert“. */
 const SCHLUCKT_NEG = new Set(['muessen', 'haben_zu', 'sein_zu', 'brauchen', 'duerfen', 'koennen', 'sollen', 'imperativ', 'aufforderung', 'pflicht', 'erlaubnis', 'moeglichkeit', 'empfehlung']);
@@ -283,7 +290,8 @@ function einordnen(t, behalteSubj) {
   else if (t.subj && t.fin) t.typ = 'NS';
   else if ((rel || relPP) && t.fin && fins[fins.length - 1].i === els.length - 1 - (els.length > 1 && !finLesarten(els[els.length - 1]).length ? 1 : 0) || (rel || relPP) && t.fin && els.length <= 6) t.typ = 'REL';
   /* „… übermitteln zu lassen“: der Infinitiv vor einem zu-Infinitiv ist kein finites Verb */
-  else if (t.fin && zus.length && fins.every(x => zus.includes(x.st) || (els[x.i + 1] && zus.includes(els[x.i + 1])) || finLesarten(x.st).every(l => l.l.geraten))) { t.typ = 'ZU'; t.fin = false; }
+  /* … aber ein eindeutig finites „sein/haben“ vor dem zu-Infinitiv ist das Prädikat („Die Belege sind einzureichen.“) */
+  else if (t.fin && zus.length && fins.every(x => zus.includes(x.st) || (els[x.i + 1] && zus.includes(els[x.i + 1]) && !hilfsFinit(x.st)) || finLesarten(x.st).every(l => l.l.geraten))) { t.typ = 'ZU'; t.fin = false; }
   else if (t.fin) t.typ = 'HS';
   else if (zus.length) t.typ = 'ZU';
   else t.typ = 'FRAG';
@@ -371,7 +379,9 @@ function verbkomplex(t, lex) {
     if (vl.length) { klammer.unshift({ st, i, ls: vl }); continue; }
     if (!teil && !klammer.length && fin && fin.l.l.teil && wort(st) === fin.l.l.teil) { teil = { st, i }; continue; }
     /* Partikel am Satzende, die zu keiner bekannten Lesart passt („legen … vor“, ohne „vorlegen“ im Lexikon): Verb aus Partikel + Grundverb raten */
-    if (!teil && !klammer.length && fin && struktur === 'HS' && st.bis - st.von === 1 && TEILE.has(wort(st)) && i > fin.i + 1) { teil = { st, i, fremd: true }; continue; }
+    if (!teil && !klammer.length && fin && struktur === 'HS' && st.bis - st.von === 1 && TEILE.has(wort(st)) && i > fin.i + 1
+      /* „…, nicht vorher“ ist ein Zeitadverb, keine Verbpartikel */
+      && !(wort(st) === 'vorher' && els[i - 1] && hat(els[i - 1], x => x.art === 'NEG'))) { teil = { st, i, fremd: true }; continue; }
     /* Nachfeld: Präpositionalgruppen und Fristen hinter der Klammer überspringen */
     if (!klammer.length && !teil && ['PP', 'FRIST', 'ZEIT', 'TERMIN', 'GELD'].includes(L0(st).art) && i > (fin ? fin.i + 1 : 0)) continue;
     break;
@@ -483,7 +493,28 @@ function verbkomplex(t, lex) {
   return vk;
 }
 
+/** finites „sein“/„haben“ ohne andere Verblesart („sind“, „ist“, „hat“) */
+function hilfsFinit(st) {
+  const ls = verbLesarten(st);
+  return ls.length > 0 && ls.every(l => l.l && l.l.vf === 'fin' && ['sein', 'haben'].includes(String(l.lemma).toLowerCase()));
+}
+
 /* ---------- 3. Verneinung ---------- */
+/** Zeitangabe „vor …“ / „vorher“ / „früher“: verneint („nicht vor dem 15.01.2027“) schließt sie nur eine frühere Zeit aus */
+const ZEIT_BEZUG = /^(erhalt|eingang|zugang|zustellung|bekanntgabe|ablauf|beginn|ende|abschluss|rechtskraft|bestandskraft|fälligkeit|vorlage|zahlung|eintritt|vollendung|termin|tag)/i;
+function zeitVor(els, j) {
+  const st = els[j];
+  if (!st) return false;
+  if (/^(vorher|zuvor|früher|davor)$/.test(wort(st))) return true;
+  /* „vor dem 15.01.2027“ steht als Präposition, Artikel, Datum */
+  if (wort(st) === 'vor' && hat(st, x => x.art === 'PRAEP')) {
+    const k = els[j + 1] && hat(els[j + 1], x => x.art === 'ART') ? j + 2 : j + 1;
+    return !!(els[k] && hat(els[k], x => x.art === 'DATUM'));
+  }
+  const pp = ppLesart(st);
+  if (!pp || String((pp.wert || {}).praep || '').toLowerCase() !== 'vor') return false;
+  return (pp.wert && pp.wert.art === 'DATUM') || ZEIT_BEZUG.test(String(pp.lemma || ''));
+}
 function verneinung(els, gebraucht) {
   let neg = null, bezug = null, zusatz = [];
   els.forEach((st, i) => {
@@ -492,6 +523,9 @@ function verneinung(els, gebraucht) {
       const nach = els[i + 1];
       if (nach && hat(nach, x => x.logik === 'nur') ) return;      // „nicht nur … sondern auch“
       if (els.slice(i + 1).some(s => wort(s) === 'sondern')) return; // „nicht X, sondern Y“: Korrektur, keine Satzverneinung
+      /* „nicht vor dem 15.01.2027“, „nicht vor Erhalt des Bescheids“, „…, nicht vorher“: eine frühere Zeit ist ausgeschlossen,
+         die Handlung selbst bleibt (später) zu tun */
+      if (zeitVor(els, i + 1)) { zusatz.push('nicht_vor'); return; }
       if (l.logik === 'noch_nicht') zusatz.push('noch_nicht');
       if (l.logik === 'nicht_mehr') zusatz.push('nicht_mehr');
       neg = neg || 'nicht';
@@ -799,8 +833,18 @@ function rahmenTeilsatz(t, lex, ctx) {
   /* Modalität */
   let op = vk.op;
   if (!op && r.modal && r.wendung) op = r.modal;
+  /* „Den Unterlagen ist zu entnehmen, …“, „Es ist zu erwarten, …“: sein + zu bei Verben des Erkennens ist eine Feststellung, keine Pflicht */
+  if (op === 'sein_zu' && SEIN_ZU_FESTSTELLUNG.has(String(vollLemma || '').toLowerCase())) op = 'feststellung';
+  /* „Ein Widerspruch ist nicht erforderlich.“, „Ihre Unterschrift ist notwendig.“: prädikatives Pflicht-Adjektiv (unflektiert) */
+  const vl0 = String(vollLemma || '').toLowerCase();
+  if (!op && vl0 === 'sein' && vk.zeit !== 'vergangenheit'
+    && els.some(st => st.bis - st.von === 1 && st.lesarten.some(l => l.art === 'ADJ' && l.l && l.l.e && l.l.e.zu && l.l.e.zu.modal === 'pflicht' && wort(st) === String(l.lemma).toLowerCase()))) op = 'adj_pflicht';
+  /* „Es besteht kein Handlungsbedarf.“: ausdrücklich nichts zu tun */
+  if (!op && ['bestehen', 'sein', 'geben'].includes(vl0) && neg.neg && vk.zeit !== 'vergangenheit'
+    && els.some(st => /^handlungsbedarf$/i.test(String((npLesart(st) || {}).lemma || '')))) op = 'adj_pflicht';
   const z2 = zusatzangaben(t.nachfeld ? els.concat(t.nachfeld) : els, kands, gebraucht);
-  const negiertRoh = !!neg.neg;
+  /* „Sie dürfen nicht vor dem 01.03.2027 einreisen“: beim Dürfen bleibt das Verbot (für die Zeit davor) */
+  const negiertRoh = !!neg.neg || (neg.zusatz.includes('nicht_vor') && op === 'duerfen');
   let modal, negiert = false;
   if (op && MODAL_TAB[op]) {
     modal = MODAL_TAB[op][negiertRoh ? 1 : 0];
@@ -937,6 +981,18 @@ function analysiereAbschnitt(seg, eng) {
       const zielF = (!vor || vor.t.typ === 'ZU') && nach ? nach.f : (vor && vor.t.typ === 'NS' && nach && nach.t.typ === 'HS' && i === 1 ? nach.f : ziel);
       /* „da/weil … sonst …“ ist keine Begründung, sondern die Folge bei Nichtbefolgen */
       const logik = t.subj.logik === 'grund' && t.els.some(st => wort(st) === 'sonst') ? 'folge_sonst' : t.subj.logik;
+      /* „Es ist (nicht) erforderlich, dass Sie … beifügen“: der dass-Satz ist die eigentliche Handlung, das Adjektiv gibt die Modalität */
+      if (zielF && logik === 'inhalt' && vor && zielF === vor.f && zielF.handlung === 'sein' && ['pflicht', 'keine_pflicht'].includes(zielF.modal)
+        && f.modal === 'tatsache' && !f.negiert && f.rollen.agens && f.rollen.agens.ref === 'leser' && haupt.includes(zielF)) {
+        f.modal = zielF.modal;
+        f.traeger = { handlung: zielF.handlung, verb: zielF.verb, rollen: zielF.rollen, modal: zielF.modal };
+        for (const k of ['bedingung', 'bedingung_neg', 'folge_sonst', 'grund']) if (zielF[k] && !f[k]) f[k] = zielF[k];
+        if (!f.frist && zielF.frist) f.frist = zielF.frist;
+        zielF._angehaengt = true; zielF._ersetztDurch = f;
+        haupt.splice(haupt.indexOf(zielF), 1);
+        haupt.push(f);
+        continue;
+      }
       if (zielF) {
         verknuepfe(zielF, logik, f); f._angehaengt = true;
         /* „sind nur dann verpflichtet zu erscheinen und auszusagen, wenn …“: eine nachgestellte Bedingung gilt für alle verbundenen Verben des Satzes */
@@ -976,6 +1032,12 @@ function analysiereAbschnitt(seg, eng) {
             const NEG_TRAEGER = { pflicht: 'keine_pflicht', erlaubnis: 'verbot', moeglichkeit: 'unmoeglich' };
             f.modal = ziel.negiert && !negZu && NEG_TRAEGER[m0] ? NEG_TRAEGER[m0] : MODAL_TAB[m0][negZu ? 1 : 0];
             if (SCHLUCKT_NEG.has(m0)) f.negiert = false;
+          }
+          /* versäumen, vergessen, verpassen, unterlassen tragen selbst eine Verneinung: „Versäumen Sie nicht, … zu …“ = Aufforderung,
+             „Unterlassen Sie es, … zu …“ = Verbot (zwei Verneinungen heben sich auf) */
+          if (NEG_VERBEN.has(String(ziel.verb || ziel.handlung).toLowerCase()) && ziel.zeit !== 'vergangenheit' && !ziel.bedingung) {
+            if (ziel.modal === 'verbot' && !f.negiert) { f.modal = 'aufforderung'; f.negiert = false; }
+            else if (['aufforderung', 'pflicht'].includes(ziel.modal) && !f.negiert) f.modal = 'verbot';
           }
           /* Der zu-Satz ist die eigentliche Handlung; das steuernde Verb (bitten, auffordern …) wird zum Träger */
           f.traeger = { handlung: ziel.handlung, verb: ziel.verb, rollen: ziel.rollen, modal: ziel.modal };
@@ -1113,6 +1175,25 @@ function vorbereiten(tokens, lex) {
       if (j < tokens.length) { klammern.push(tokens.slice(i + 1, j).map(t => t.t).join(' ')); i = j; continue; }
     }
     out.push(tokens[i]);
+  }
+  /* „nicht später als“ = „spätestens“, „nicht früher als“ = „frühestens“: eine Zeitgrenze, keine Verneinung der Handlung */
+  for (let i = 0; i + 2 < out.length; i++) {
+    if (/^nicht$/i.test(out[i].t) && /^(später|früher)$/i.test(out[i + 1].t) && /^als$/i.test(out[i + 2].t)) {
+      const w = /^s/i.test(out[i + 1].t) ? 'spätestens' : 'frühestens';
+      out.splice(i, 3, Object.assign({}, out[i + 1], { t: w, n: w, von: out[i].von, bis: out[i + 2].bis, gross: out[i].gross }));
+    }
+  }
+  /* „nicht nur X, sondern auch Y“ heißt „X und Y“: beide Teile gelten, keine Verneinung */
+  for (let i = 0; i + 1 < out.length; i++) {
+    if (!(/^nicht$/i.test(out[i].t) && /^nur$/i.test(out[i + 1].t))) continue;
+    let j = i + 2;
+    while (j + 2 < out.length && j < i + 16 && !['.', ';', '?', '!'].includes(out[j].t) && !(out[j].t === ',' && /^sondern$/i.test(out[j + 1].t) && /^auch$/i.test(out[j + 2].t))) j++;
+    if (!(j + 2 < out.length && out[j].t === ',' && /^sondern$/i.test(out[j + 1].t) && /^auch$/i.test(out[j + 2].t))) continue;
+    const und = Object.assign({}, out[j + 1], { t: 'und', n: 'und', gross: false });
+    out.splice(j, 3, und);
+    out.splice(i, 2);
+    /* das erste Wort des Satzes wird wieder groß geschrieben gelesen („Nicht nur die Erklärung …“ → „Die Erklärung …“) */
+    if (i === 0 && out[0] && out[0].art === 'WORT') out[0] = Object.assign({}, out[0], { gross: true });
   }
   /* Einschub zwischen zwei Gedankenstrichen („– spätestens bis zum 11.11.2026 –“): Striche weg, Inhalt bleibt im Satz */
   const striche = out.map((t, i) => /^[–—]$/.test(t.t) || (t.t === '-' && out[i - 1] && out[i + 1] && out[i - 1].bis < t.von && t.bis < out[i + 1].von) ? i : -1).filter(i => i >= 0);

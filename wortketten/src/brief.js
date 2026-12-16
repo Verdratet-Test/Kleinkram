@@ -5,7 +5,7 @@
    – Nur Rahmen der obersten Ebene zählen als Auftrag. Was in einer Bedingung steht („Haben Sie bereits gezahlt, …“), ist kein Auftrag.
    – Ein Zeitraum („vom … bis …“) ist keine Frist (steht in zeitangabe, nicht in frist).
    – Fristen als Dauer („innerhalb eines Monats nach Bekanntgabe“) werden ab Briefdatum + 4 Tage (Zugang) gerechnet;
-     fällt das Ende auf ein Wochenende, gilt der folgende Montag. */
+     fällt das Ende auf ein Wochenende oder einen bundesweiten Feiertag, gilt der nächste Werktag. */
 
 const ZAHLEN = new Set(['zahlen', 'überweisen', 'begleichen', 'entrichten', 'erstatten', 'zurückzahlen', 'nachzahlen', 'einzahlen', 'ausgleichen', 'tilgen', 'leisten_zahlung', 'abbuchen']);
 const AN_LESER = new Set(['zahlen', 'überweisen', 'erstatten', 'auszahlen', 'nachzahlen', 'gutschreiben', 'bewilligen', 'gewähren']);
@@ -26,14 +26,32 @@ function plus(d, zahl, einheit) {
     : /^woche/.test(e0) ? 'woche' : /^monat/.test(e0) ? 'monat' : /^jahr/.test(e0) ? 'jahr' : e0;
   const r = new Date(d.getTime());
   if (einheit === 'tag' || einheit === 'kalendertag') r.setUTCDate(r.getUTCDate() + zahl);
-  else if (einheit === 'werktag' || einheit === 'arbeitstag') { let n = zahl; while (n > 0) { r.setUTCDate(r.getUTCDate() + 1); if (r.getUTCDay() % 6) n--; } }
+  else if (einheit === 'werktag' || einheit === 'arbeitstag') { let n = zahl; while (n > 0) { r.setUTCDate(r.getUTCDate() + 1); if (!freierTag(r)) n--; } }
   else if (einheit === 'woche') r.setUTCDate(r.getUTCDate() + 7 * zahl);
   else if (einheit === 'monat') { const t = r.getUTCDate(); r.setUTCDate(1); r.setUTCMonth(r.getUTCMonth() + zahl); const max = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate(); r.setUTCDate(Math.min(t, max)); }
   else if (einheit === 'jahr') r.setUTCFullYear(r.getUTCFullYear() + zahl);
   else return null;
   return r;
 }
-const werktag = d => { const r = new Date(d.getTime()); while (r.getUTCDay() === 0 || r.getUTCDay() === 6) r.setUTCDate(r.getUTCDate() + 1); return r; };
+/* Bundesweite gesetzliche Feiertage (Landesfeiertage hängen vom Bundesland ab und werden nicht verschoben) */
+function ostersonntag(j) {
+  const a = j % 19, b = Math.floor(j / 100), c = j % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const monat = Math.floor((h + l - 7 * m + 114) / 31), tag = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(j, monat - 1, tag);
+}
+const FEIERTAGE = new Map();
+function feiertag(d) {
+  const j = d.getUTCFullYear();
+  if (!FEIERTAGE.has(j)) {
+    const o = ostersonntag(j), T = 86400000;
+    FEIERTAGE.set(j, new Set([Date.UTC(j, 0, 1), o - 2 * T, o + T, Date.UTC(j, 4, 1), o + 39 * T, o + 50 * T, Date.UTC(j, 9, 3), Date.UTC(j, 11, 25), Date.UTC(j, 11, 26)]));
+  }
+  return FEIERTAGE.get(j).has(Date.UTC(j, d.getUTCMonth(), d.getUTCDate()));
+}
+const freierTag = d => d.getUTCDay() === 0 || d.getUTCDay() === 6 || feiertag(d);
+/* Fristende an einem Samstag, Sonntag oder Feiertag: der nächste Werktag (§ 31 Abs. 3 VwVfG, § 108 Abs. 3 AO, § 193 BGB) */
+const werktag = d => { const r = new Date(d.getTime()); while (freierTag(r)) r.setUTCDate(r.getUTCDate() + 1); return r; };
 
 /** Frist eines Rahmens als Datum „TT.MM.JJJJ“ (Dauer wird ab Briefdatum gerechnet) */
 function fristDatum(frist, briefdatum, ctx = {}) {
@@ -547,6 +565,43 @@ function fasseZusammen(analyse, eng) {
   }
   for (const e of tabErgebnis) if (!betraege.includes(e.betrag)) betraege.push(e.betrag);
   for (const t of textBetraege) if (!betraege.includes(t)) betraege.push(t);
+  /* „Der Betrag ist bis zum 15.01.2027 fällig.“, „Die Gebühr wird am … fällig“: eine Fälligkeit ohne Lastschrift ist eine Zahlungsfrist des Lesers.
+     Nur Forderungen an den Leser (Betrag, Gebühr, Beitrag, Steuer, Kosten, Rate, Nachzahlung), nicht Erstattung, Guthaben oder Leistungen */
+  if (!abbuchung && zahlung !== 'nein' && !aufgaben.some(a => ZAHLEN.has(a.handlung) && !a.bedingt)) {
+    for (const a of abschnitte) {
+      if (a.art === 'tabelle' || (a.rahmen || []).some(x => x.bedingung || x.bedingung_neg)) continue;
+      for (const satz of String(a.text || '').split(/(?<=[.;!?])\s+/)) {
+        if (!/\bfällig\b/i.test(satz) || /^\s*(Falls|Sofern|Soweit|Wenn|Sollten|Bei|Im Fall)/i.test(satz)) continue;
+        if (!/\b[\wäöüß-]*(betrag|beträge|gebühr|gebühren|forderung|nachzahlung|rate|raten|beitrag|beiträge|steuer|steuern|kosten|zahlung|entgelt|zuschlag)\b/i.test(satz)) continue;
+        if (/erstatt|auszahl|gutschr|guthaben|rente|leistung|lastschrift|abgebucht|eingezogen|einzug|überweisen wir|zahlen wir|wird Ihnen|erhalten Sie/i.test(satz)) continue;
+        const m = /\b(?:bis\s+(?:spätestens\s+)?(?:zum\s+)?|spätestens\s+(?:am\s+|zum\s+)?|am\s+|zum\s+)(\d{2}\.\d{2}\.\d{4})\b[^.;]{0,30}?\bfällig\b|\bfällig\s+(?:bis\s+(?:spätestens\s+)?(?:zum\s+)?|am\s+|zum\s+)(\d{2}\.\d{2}\.\d{4})/i.exec(satz);
+        const d = m && (m[1] || m[2]);
+        if (!d || (bd0 && dParse(d) < bd0)) continue;
+        aufgaben.push({ handlung: 'zahlen', modal: 'pflicht', frist: d, text: satz.trim(), abgeleitet: 'faellig' });
+        fristen.push(d); zahlung = 'ja';
+        break;
+      }
+      if (aufgaben.some(x => x.abgeleitet === 'faellig')) break;
+    }
+  }
+  /* „Sollten Sie den Betrag nicht bis zum 15.01.2027 zahlen, wird ein Säumniszuschlag erhoben.“: die Bedingung nennt, was der Leser
+     bis wann tun muss – sonst droht eine Folge (Zuschlag, Gebühr, Vollstreckung, Zwangsgeld, Bußgeld …) */
+  const FOLGE_NEGATIV = /säumniszuschl|mahngebühr|mahnung|verspätungszuschl|zwangsgeld|zwangsmittel|vollstreck|beitreib|pfändung|bußgeld|ordnungsgeld|kostenpflichtig|gebührenpflichtig|gerichtlich|mahnverfahren|inkasso|zinsen|versagt|entzogen|eingestellt|abgelehnt|gesperrt|zurückgefordert|ersatzvornahme/i;
+  for (const f of oben) {
+    if (f.negiert || !(f.bedingung && typeof f.bedingung === 'object')) continue;
+    const x = f.bedingung;
+    if (!x.negiert || rolle(x, 'agens') !== 'leser' || !x.frist || x.zeit === 'vergangenheit') continue;
+    /* „Sollten Sie nicht … Einspruch einlegen, wird der Bescheid rechtskräftig und vollstreckbar“: ein Rechtsbehelf ist ein Recht, keine Pflicht */
+    if (!FOLGE_NEGATIV.test(satzText.get(f) || f.text || '') || /rechtskräftig|bestandskräftig|unanfechtbar/i.test(satzText.get(f) || f.text || '')) continue;
+    if (RECHTSBEHELF.has(handlung(x)) || RECHTSBEHELF.has(verb(x)) || /(Einspruch|Widerspruch|Klage|Beschwerde|Rechtsbehelf)/.test(x.text || '')) continue;
+    const xd = fristDatum(x.frist, briefdatum, ctx);
+    const h = zuHandlung(handlung(x), x);
+    /* die Bedingung wiederholt oft nur eine schon genannte Frist („Sollten Sie dieser Verfügung nicht bis zum … nachkommen“) */
+    if (!xd || (bd0 && dParse(xd) < bd0) || aufgaben.some(a => (a.handlung === h || a.frist === xd) && !a.bedingt)) continue;
+    aufgaben.push({ handlung: h, modal: 'pflicht', frist: xd, text: x.text, abgeleitet: 'folge', folge: f.text });
+    fristen.push(xd);
+    if (istZahlen(x) && !abbuchung) zahlung = 'ja';
+  }
   /* Fälligkeiten aus Tabellen (Raten, „Verbleibende Nachzahlung (fällig am …)“) */
   const tabFristen = [];
   for (const t of tabellen) for (const z of t.zeilen) if (z.faellig && /^\d/.test(z.faellig) && (!bd0 || dParse(z.faellig) >= bd0)) tabFristen.push(z.faellig);
@@ -567,6 +622,17 @@ function fasseZusammen(analyse, eng) {
   const hauptTab = tabErgebnis.find(e => e.betrag === betraege[0]);
   if (hauptTab && hauptTab.periode) betragPeriode = hauptTab.periode;
   fristen.sort((a, b) => dParse(a) - dParse(b));
+
+  /* „Falls Sie bereits gezahlt haben, ist dieses Schreiben gegenstandslos.“: die Aufgabe bleibt (mit Frist), entfällt aber, wenn der Leser
+     sie schon erledigt hat. Die Bedingung wird an die passende Aufgabe gehängt (Zahlung zu Zahlung, sonst gleiche Handlung). */
+  const inBed2 = f => f && typeof f === 'object' ? [f, ...['bedingung', 'bedingung_neg'].flatMap(k => inBed2(f[k]))] : [];
+  for (const f of oben) {
+    if (!/\b(gegenstandslos|hinfällig|als erledigt)\b/i.test(satzText.get(f) || f.text || '')) continue;
+    const bed = inBed2(f.bedingung).find(x => x !== f && rolle(x, 'agens') === 'leser' && !x.negiert);
+    if (!bed) continue;
+    const bh = zuHandlung(handlung(bed), bed);
+    for (const a of aufgaben) if (!a.hinfaellig_wenn && (ZAHLEN.has(a.handlung) && istZahlen(bed) || a.handlung === bh)) a.hinfaellig_wenn = bed.text;
+  }
 
   /* ---------- Ausgabe nach dem Soll-Schema ----------
      zahlung: „ja“, wenn der Leser zahlen muss (Aufforderung, Lastschrift, ihm auferlegte Gebühr), sonst „nein“. */
