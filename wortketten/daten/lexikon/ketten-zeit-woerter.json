@@ -1,0 +1,618 @@
+{
+ "bereich": "Zeit, Fristen, Termine (Wörter für die Zeit-Ketten)",
+ "autor": "agent-zeit",
+ "eintraege": [
+  {
+   "g": "Tag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Tage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "ein Tag (24 Stunden)"
+  },
+  {
+   "g": "Woche",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Wochen",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "eine Woche (7 Tage)"
+  },
+  {
+   "g": "Monat",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Monate",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "ein Monat"
+  },
+  {
+   "g": "Jahr",
+   "wa": "N",
+   "genus": "n",
+   "pl": "Jahre",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "ein Jahr (12 Monate)"
+  },
+  {
+   "g": "Stunde",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Stunden",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "eine Stunde (60 Minuten)"
+  },
+  {
+   "g": "Werktag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Werktage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Tag von Montag bis Samstag, ohne Feiertage"
+  },
+  {
+   "g": "Arbeitstag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Arbeitstage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Tag, an dem gearbeitet wird (meist Montag bis Freitag)"
+  },
+  {
+   "g": "Kalendertag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Kalendertage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "jeder Tag im Kalender, auch Samstag und Sonntag"
+  },
+  {
+   "g": "Kalenderjahr",
+   "wa": "N",
+   "genus": "n",
+   "pl": "Kalenderjahre",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "ein Jahr vom 1. Januar bis 31. Dezember"
+  },
+  {
+   "g": "Frist",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Fristen",
+   "typ": [
+    "zeit",
+    "pflicht"
+   ],
+   "beschreibung": "Zeit, bis wann etwas erledigt sein muss"
+  },
+  {
+   "g": "Termin",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Termine",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "fester Zeitpunkt, an dem man an einem Ort sein soll"
+  },
+  {
+   "g": "Zeitraum",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Zeiträume",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "die Zeit von einem Tag bis zu einem anderen Tag"
+  },
+  {
+   "g": "Zeit",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Zeiten",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Zeit"
+  },
+  {
+   "g": "Datum",
+   "wa": "N",
+   "genus": "n",
+   "pl": "Daten",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Tag im Kalender, zum Beispiel 15.01.2027",
+   "gen": "Datums"
+  },
+  {
+   "g": "Beginn",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Anfang"
+  },
+  {
+   "g": "Ende",
+   "wa": "N",
+   "genus": "n",
+   "pl": "Enden",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Schluss, das Ende"
+  },
+  {
+   "g": "Ablauf",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Abläufe",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "das Ende einer Zeit (bis zum Ablauf = bis zum Ende)"
+  },
+  {
+   "g": "Uhr",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Uhren",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Uhr; bei Zeitangaben: die Stunde (10 Uhr)"
+  },
+  {
+   "g": "Bekanntgabe",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Bekanntgaben",
+   "typ": [
+    "verfahren"
+   ],
+   "beschreibung": "der Tag, an dem Sie den Brief bekommen haben (gilt meist 3 Tage nach dem Absenden)"
+  },
+  {
+   "g": "Zugang",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Zugänge",
+   "typ": [
+    "verfahren"
+   ],
+   "beschreibung": "der Moment, in dem der Brief bei Ihnen ankommt"
+  },
+  {
+   "g": "Erhalt",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "verfahren"
+   ],
+   "beschreibung": "der Moment, in dem Sie etwas bekommen"
+  },
+  {
+   "g": "Zustellung",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Zustellungen",
+   "typ": [
+    "verfahren"
+   ],
+   "beschreibung": "die offizielle Übergabe eines Briefs"
+  },
+  {
+   "g": "Wirkung",
+   "wa": "N",
+   "genus": "f",
+   "pl": "Wirkungen",
+   "typ": [
+    "abstrakt"
+   ],
+   "beschreibung": "Wirkung; „mit Wirkung vom“ = gültig ab"
+  },
+  {
+   "g": "Schreiben",
+   "wa": "N",
+   "genus": "n",
+   "pl": "Schreiben",
+   "typ": [
+    "dokument"
+   ],
+   "beschreibung": "ein Brief"
+  },
+  {
+   "g": "Bescheid",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Bescheide",
+   "typ": [
+    "dokument"
+   ],
+   "beschreibung": "offizielle Entscheidung einer Behörde in einem Brief"
+  },
+  {
+   "g": "Montag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Montage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Montag"
+  },
+  {
+   "g": "Dienstag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Dienstage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Dienstag"
+  },
+  {
+   "g": "Mittwoch",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Mittwoche",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Mittwoch"
+  },
+  {
+   "g": "Donnerstag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Donnerstage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Donnerstag"
+  },
+  {
+   "g": "Freitag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Freitage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Freitag"
+  },
+  {
+   "g": "Samstag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Samstage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Samstag"
+  },
+  {
+   "g": "Sonnabend",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Sonnabende",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Samstag"
+  },
+  {
+   "g": "Sonntag",
+   "wa": "N",
+   "genus": "m",
+   "pl": "Sonntage",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "Sonntag"
+  },
+  {
+   "g": "Januar",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Januar"
+  },
+  {
+   "g": "Februar",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Februar"
+  },
+  {
+   "g": "März",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat März"
+  },
+  {
+   "g": "April",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat April"
+  },
+  {
+   "g": "Mai",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Mai"
+  },
+  {
+   "g": "Juni",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Juni"
+  },
+  {
+   "g": "Juli",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Juli"
+  },
+  {
+   "g": "August",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat August"
+  },
+  {
+   "g": "September",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat September"
+  },
+  {
+   "g": "Oktober",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Oktober"
+  },
+  {
+   "g": "November",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat November"
+  },
+  {
+   "g": "Dezember",
+   "wa": "N",
+   "genus": "m",
+   "pl": "-",
+   "typ": [
+    "zeit"
+   ],
+   "beschreibung": "der Monat Dezember"
+  },
+  {
+   "g": "voll",
+   "wa": "ADJ",
+   "beschreibung": "ganz, komplett"
+  },
+  {
+   "g": "nächst",
+   "wa": "ADJ",
+   "beschreibung": "der/die/das kommende"
+  },
+  {
+   "g": "kommend",
+   "wa": "ADJ",
+   "beschreibung": "der/die/das nächste"
+  },
+  {
+   "g": "laufend",
+   "wa": "ADJ",
+   "beschreibung": "jetzt gerade, aktuell"
+  },
+  {
+   "g": "folgend",
+   "wa": "ADJ",
+   "beschreibung": "danach kommend"
+  },
+  {
+   "g": "vorig",
+   "wa": "ADJ",
+   "beschreibung": "der/die/das letzte vor jetzt"
+  },
+  {
+   "g": "monatlich",
+   "wa": "ADV",
+   "bed": "monatlich",
+   "beschreibung": "jeden Monat"
+  },
+  {
+   "g": "wöchentlich",
+   "wa": "ADV",
+   "bed": "woechentlich",
+   "beschreibung": "jede Woche"
+  },
+  {
+   "g": "täglich",
+   "wa": "ADV",
+   "bed": "taeglich",
+   "beschreibung": "jeden Tag"
+  },
+  {
+   "g": "jährlich",
+   "wa": "ADV",
+   "bed": "jaehrlich",
+   "beschreibung": "jedes Jahr"
+  },
+  {
+   "g": "vierteljährlich",
+   "wa": "ADV",
+   "bed": "vierteljaehrlich",
+   "beschreibung": "alle drei Monate"
+  },
+  {
+   "g": "halbjährlich",
+   "wa": "ADV",
+   "bed": "halbjaehrlich",
+   "beschreibung": "alle sechs Monate"
+  },
+  {
+   "g": "möglichst",
+   "wa": "ADV",
+   "beschreibung": "so … wie es geht (möglichst bald = so bald wie möglich)"
+  },
+  {
+   "g": "schnell",
+   "wa": "ADJ",
+   "beschreibung": "schnell, nicht langsam"
+  },
+  {
+   "g": "rasch",
+   "wa": "ADJ",
+   "beschreibung": "schnell"
+  },
+  {
+   "g": "bald",
+   "wa": "ADV",
+   "beschreibung": "in kurzer Zeit"
+  },
+  {
+   "g": "zeitnah",
+   "wa": "ADV",
+   "logik": "sofort",
+   "beschreibung": "bald, ohne lange zu warten"
+  },
+  {
+   "g": "schnellstmöglich",
+   "wa": "ADV",
+   "logik": "sofort",
+   "beschreibung": "so schnell wie möglich"
+  },
+  {
+   "g": "baldmöglichst",
+   "wa": "ADV",
+   "logik": "sofort",
+   "beschreibung": "so bald wie möglich"
+  },
+  {
+   "g": "schnellstens",
+   "wa": "ADV",
+   "logik": "sofort",
+   "beschreibung": "so schnell wie möglich"
+  },
+  {
+   "g": "jeweils",
+   "wa": "ADV",
+   "beschreibung": "jedes Mal"
+  },
+  {
+   "g": "längstens",
+   "wa": "ADV",
+   "beschreibung": "höchstens bis (Ende einer Zeit)"
+  },
+  {
+   "g": "befristet",
+   "wa": "ADJ",
+   "beschreibung": "gilt nur für eine bestimmte Zeit"
+  },
+  {
+   "g": "gültig",
+   "wa": "ADJ",
+   "beschreibung": "gilt, ist in Kraft"
+  },
+  {
+   "g": "rückwirkend",
+   "wa": "ADV",
+   "beschreibung": "gilt auch für die Zeit vorher"
+  },
+  {
+   "g": "beginnend",
+   "wa": "ADV",
+   "beschreibung": "mit Anfang am genannten Tag"
+  },
+  {
+   "g": "erstmals",
+   "wa": "ADV",
+   "beschreibung": "zum ersten Mal"
+  },
+  {
+   "g": "erstmalig",
+   "wa": "ADV",
+   "beschreibung": "zum ersten Mal"
+  },
+  {
+   "g": "Weiteres",
+   "wa": "N",
+   "genus": "n",
+   "nur_sg": true,
+   "typ": [
+    "abstrakt"
+   ],
+   "beschreibung": "bis auf Weiteres = bis sich etwas ändert, ohne festes Ende"
+  }
+ ]
+}

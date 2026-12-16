@@ -1,0 +1,2638 @@
+{
+ "bereich": "Zeit, Fristen, Termine",
+ "autor": "agent-zeit",
+ "ketten": [
+  {
+   "id": "DAUER_ZAHL",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Zeitdauer aus Zahl und Zeiteinheit: „zwei Wochen“, „14 Kalendertagen“ (Nominalgruppe mit zahl und einheit)",
+   "muster": [
+    {
+     "k": "NP_ZAHL",
+     "l": [
+      "tag",
+      "werktag",
+      "arbeitstag",
+      "kalendertag",
+      "woche",
+      "monat",
+      "jahr",
+      "stunde"
+     ],
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "d",
+    "wert": {
+     "zahl": "$d.anzahl",
+     "einheit": "$d.lemma"
+    }
+   },
+   "beispiele": [
+    "zwei Wochen",
+    "14 Kalendertagen",
+    "drei Monaten",
+    "10 Werktage"
+   ],
+   "gegenbeispiele": [
+    "zwei Anträge",
+    "3 Kinder"
+   ]
+  },
+  {
+   "id": "DAUER_EIN",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Zeitdauer „ein/eine/eines/einem“ + Zeiteinheit = 1 Einheit: „eines Monats“, „einer Woche“, „einem Jahr“",
+   "muster": [
+    {
+     "a": "ART",
+     "l": "ein",
+     "kng": "1"
+    },
+    {
+     "a": "ADJ",
+     "kng": "1",
+     "opt": true,
+     "mehr": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "tag",
+      "werktag",
+      "arbeitstag",
+      "kalendertag",
+      "woche",
+      "monat",
+      "jahr",
+      "stunde"
+     ],
+     "kng": "1",
+     "name": "e"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "zahl": 1,
+     "einheit": "$e.lemma"
+    }
+   },
+   "beispiele": [
+    "eines Monats",
+    "einer Woche",
+    "einem Jahr",
+    "eines vollen Monats"
+   ],
+   "gegenbeispiele": [
+    "einen Bescheid",
+    "eines Monate",
+    "die Woche"
+   ]
+  },
+  {
+   "id": "DAUER_NAECHST",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Zeitdauer „die nächsten zehn Tage“: Artikel + nächst-/kommend-/folgend- + Zahl + Zeiteinheit",
+   "muster": [
+    {
+     "a": "ART",
+     "l": "der",
+     "kng": "1"
+    },
+    {
+     "a": "ADJ",
+     "l": [
+      "nächst",
+      "kommend",
+      "folgend"
+     ],
+     "kng": "1"
+    },
+    {
+     "a": [
+      "ZAHL",
+      "ZAHLWORT"
+     ],
+     "name": "z"
+    },
+    {
+     "a": "N",
+     "l": [
+      "tag",
+      "werktag",
+      "arbeitstag",
+      "kalendertag",
+      "woche",
+      "monat",
+      "jahr",
+      "stunde"
+     ],
+     "kng": "1",
+     "name": "e"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "zahl": "$z.zahl",
+     "einheit": "$e.lemma"
+    }
+   },
+   "beispiele": [
+    "den nächsten 10 Tagen",
+    "der kommenden zwei Wochen",
+    "die nächsten drei Monate"
+   ],
+   "gegenbeispiele": [
+    "den nächsten 10 Anträgen",
+    "der nächsten 10 Tagen"
+   ]
+  },
+  {
+   "id": "DATUM_WOCHENTAG",
+   "art": "DATUM",
+   "stufe": 5,
+   "beschreibung": "Datum mit Wochentag davor: „Dienstag, dem 12.03.2027“, „Freitag, 15.01.2027“. Ergebnis ist wieder ein DATUM mit {t,m,j}",
+   "muster": [
+    {
+     "a": "N",
+     "l": [
+      "montag",
+      "dienstag",
+      "mittwoch",
+      "donnerstag",
+      "freitag",
+      "samstag",
+      "sonnabend",
+      "sonntag"
+     ],
+     "name": "w"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "opt": true,
+     "w": [
+      "den",
+      "dem",
+      "der"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": "$d"
+   },
+   "beispiele": [
+    "Dienstag, dem 12.03.2027",
+    "Freitag, 15.01.2027",
+    "Montag, den 3. Mai 2027",
+    "Mittwoch 12.03."
+   ],
+   "gegenbeispiele": [
+    "Dienstag, dem Antrag",
+    "Antrag, dem 12.03.2027"
+   ]
+  },
+  {
+   "id": "ANLASS_BEKANNTGABE",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Fristbeginn „Bekanntgabe“: „Bekanntgabe dieses Bescheides“, „der Bekanntgabe“",
+   "muster": [
+    {
+     "a": "ART",
+     "l": [
+      "der",
+      "dieser"
+     ],
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "bekanntgabe"
+     ],
+     "kng": "1",
+     "name": "e"
+    },
+    {
+     "k": [
+      "NP_ART",
+      "NP_GEN",
+      "NP_NAME"
+     ],
+     "kasus": "gen",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "anlass": "bekanntgabe",
+     "attribut": "$g.lemma"
+    }
+   },
+   "beispiele": [
+    "Bekanntgabe dieses Bescheides",
+    "der Bekanntgabe",
+    "Bekanntgabe"
+   ],
+   "gegenbeispiele": [
+    "der Bescheid"
+   ]
+  },
+  {
+   "id": "ANLASS_ZUGANG",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Fristbeginn „Zugang/Zustellung“: „Zugang dieses Schreibens“, „der Zustellung des Bescheides“",
+   "muster": [
+    {
+     "a": "ART",
+     "l": [
+      "der",
+      "dieser"
+     ],
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "zugang",
+      "zustellung"
+     ],
+     "kng": "1",
+     "name": "e"
+    },
+    {
+     "k": [
+      "NP_ART",
+      "NP_GEN",
+      "NP_NAME"
+     ],
+     "kasus": "gen",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "anlass": "zugang",
+     "attribut": "$g.lemma"
+    }
+   },
+   "beispiele": [
+    "Zugang dieses Schreibens",
+    "der Zustellung des Bescheides",
+    "Zugang"
+   ],
+   "gegenbeispiele": [
+    "die Zugang"
+   ]
+  },
+  {
+   "id": "ANLASS_RECHTSKRAFT",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Fristbeginn „Rechtskraft“: „Rechtskraft“, „Eintritt der Rechtskraft“, „der Rechtskraft des Bescheides“. Rechtskräftig wird ein Bescheid, wenn die Einspruchs-/Widerspruchsfrist ungenutzt abläuft.",
+   "muster": [
+    {
+     "a": "ART",
+     "l": [
+      "der"
+     ],
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "rechtskraft",
+      "bestandskraft"
+     ],
+     "kng": "1",
+     "name": "e"
+    },
+    {
+     "k": [
+      "NP_ART",
+      "NP_GEN",
+      "NP_NAME"
+     ],
+     "kasus": "gen",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "anlass": "rechtskraft",
+     "attribut": "$g.lemma"
+    }
+   },
+   "beispiele": [
+    "Rechtskraft",
+    "der Rechtskraft des Bescheides",
+    "Bestandskraft"
+   ],
+   "gegenbeispiele": [
+    "der Bescheid"
+   ]
+  },
+  {
+   "id": "ANLASS_ERHALT",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Fristbeginn „Erhalt“: „Erhalt dieses Schreibens“, „dem Erhalt des Bescheides“",
+   "muster": [
+    {
+     "a": "ART",
+     "l": [
+      "der",
+      "dieser"
+     ],
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "erhalt"
+     ],
+     "kng": "1",
+     "name": "e"
+    },
+    {
+     "k": [
+      "NP_ART",
+      "NP_GEN",
+      "NP_NAME"
+     ],
+     "kasus": "gen",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "anlass": "erhalt",
+     "attribut": "$g.lemma"
+    }
+   },
+   "beispiele": [
+    "Erhalt dieses Schreibens",
+    "dem Erhalt des Bescheides"
+   ],
+   "gegenbeispiele": [
+    "die Erhalt"
+   ]
+  },
+  {
+   "id": "ANLASS_DATUM",
+   "art": "NP",
+   "stufe": 5,
+   "beschreibung": "Fristbeginn „Datum des Schreibens“: „dem Datum dieses Schreibens“, „Datum des Bescheides“",
+   "muster": [
+    {
+     "a": "ART",
+     "l": [
+      "der",
+      "dieser"
+     ],
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": [
+      "datum"
+     ],
+     "kng": "1",
+     "name": "e"
+    },
+    {
+     "k": [
+      "NP_ART",
+      "NP_GEN",
+      "NP_NAME"
+     ],
+     "kasus": "gen",
+     "opt": true,
+     "name": "g"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "e",
+    "kng": "@1",
+    "wert": {
+     "anlass": "datum",
+     "attribut": "$g.lemma"
+    }
+   },
+   "beispiele": [
+    "dem Datum dieses Schreibens",
+    "Datum des Bescheides"
+   ],
+   "gegenbeispiele": [
+    "der Datum"
+   ]
+  },
+  {
+   "id": "FRIST_SO_SCHNELL",
+   "art": "FRIST",
+   "stufe": 5,
+   "beschreibung": "sofort zu erledigen: „so schnell wie möglich“, „so bald wie möglich“",
+   "muster": [
+    {
+     "w": "so"
+    },
+    {
+     "w": [
+      "schnell",
+      "bald",
+      "rasch",
+      "zeitnah"
+     ]
+    },
+    {
+     "w": [
+      "wie",
+      "als"
+     ]
+    },
+    {
+     "w": "möglich"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "sofort": true
+    }
+   },
+   "beispiele": [
+    "so schnell wie möglich",
+    "so bald als möglich"
+   ],
+   "gegenbeispiele": [
+    "so schnell wie nötig"
+   ]
+  },
+  {
+   "id": "FRIST_MOEGLICHST",
+   "art": "FRIST",
+   "stufe": 5,
+   "beschreibung": "sofort zu erledigen: „möglichst umgehend“, „möglichst bald“",
+   "muster": [
+    {
+     "w": "möglichst"
+    },
+    {
+     "w": [
+      "umgehend",
+      "bald",
+      "schnell",
+      "rasch",
+      "zeitnah",
+      "sofort",
+      "unverzüglich"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "sofort": true
+    }
+   },
+   "beispiele": [
+    "möglichst umgehend",
+    "möglichst bald"
+   ],
+   "gegenbeispiele": [
+    "möglichst vollständig"
+   ]
+  },
+  {
+   "id": "ZEIT_PERIODE_ADV",
+   "art": "ZEIT",
+   "stufe": 5,
+   "beschreibung": "wiederkehrende Zeit: „monatlich“, „jährlich“, „wöchentlich“ (Wert zeitraum = monatlich, jaehrlich …)",
+   "muster": [
+    {
+     "a": "ADV",
+     "bed": [
+      "monatlich",
+      "woechentlich",
+      "taeglich",
+      "jaehrlich",
+      "vierteljaehrlich",
+      "halbjaehrlich"
+     ],
+     "name": "x"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "$x.bed"
+    }
+   },
+   "beispiele": [
+    "monatlich",
+    "jährlich",
+    "vierteljährlich"
+   ],
+   "gegenbeispiele": [
+    "sofort"
+   ]
+  },
+  {
+   "id": "ZEIT_PRO_MONAT",
+   "art": "ZEIT",
+   "stufe": 5,
+   "beschreibung": "wiederkehrende Zeit mit „pro/je/jeden …“: „pro Monat“ = monatlich",
+   "muster": [
+    {
+     "w": [
+      "pro",
+      "je",
+      "jeden",
+      "im"
+     ]
+    },
+    {
+     "a": "N",
+     "l": "monat"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "monatlich"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "pro Monat",
+    "jeden Monat",
+    "im Monat"
+   ],
+   "gegenbeispiele": [
+    "pro Person",
+    "jeden Antrag"
+   ]
+  },
+  {
+   "id": "ZEIT_PRO_WOCHE",
+   "art": "ZEIT",
+   "stufe": 5,
+   "beschreibung": "wiederkehrende Zeit mit „pro/je/jeden …“: „pro Woche“ = woechentlich",
+   "muster": [
+    {
+     "w": [
+      "pro",
+      "je",
+      "jede"
+     ]
+    },
+    {
+     "a": "N",
+     "l": "woche"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "woechentlich"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "pro Woche",
+    "jede Woche"
+   ],
+   "gegenbeispiele": [
+    "jede Person"
+   ]
+  },
+  {
+   "id": "ZEIT_PRO_JAHR",
+   "art": "ZEIT",
+   "stufe": 5,
+   "beschreibung": "wiederkehrende Zeit mit „pro/je/jeden …“: „pro Jahr“ = jaehrlich",
+   "muster": [
+    {
+     "w": [
+      "pro",
+      "je",
+      "jedes",
+      "im"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "jahr",
+      "kalenderjahr"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "jaehrlich"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "pro Jahr",
+    "jedes Jahr",
+    "je Kalenderjahr"
+   ],
+   "gegenbeispiele": [
+    "pro Antrag"
+   ]
+  },
+  {
+   "id": "ZEIT_PRO_TAG",
+   "art": "ZEIT",
+   "stufe": 5,
+   "beschreibung": "wiederkehrende Zeit mit „pro/je/jeden …“: „pro Tag“ = taeglich",
+   "muster": [
+    {
+     "w": [
+      "pro",
+      "je",
+      "jeden"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "tag",
+      "kalendertag"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "taeglich"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "pro Tag",
+    "jeden Tag"
+   ],
+   "gegenbeispiele": [
+    "pro Kind"
+   ]
+  },
+  {
+   "id": "DAUER_FRIST_VON",
+   "art": "NP",
+   "stufe": 6,
+   "beschreibung": "Frist mit Dauer als Nominalgruppe: „einer Frist von zwei Wochen“, „eine Frist von einem Monat“",
+   "muster": [
+    {
+     "a": "ART",
+     "kng": "1",
+     "opt": true
+    },
+    {
+     "a": "N",
+     "l": "frist",
+     "kng": "1",
+     "name": "f"
+    },
+    {
+     "w": "von"
+    },
+    {
+     "k": [
+      "DAUER_ZAHL",
+      "DAUER_EIN"
+     ],
+     "kasus": "dat",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "f",
+    "kng": "@1",
+    "wert": {
+     "zahl": "$d.zahl",
+     "einheit": "$d.einheit"
+    }
+   },
+   "beispiele": [
+    "einer Frist von zwei Wochen",
+    "eine Frist von einem Monat",
+    "Frist von 14 Tagen"
+   ],
+   "gegenbeispiele": [
+    "einer Frist von zwei Anträgen",
+    "einer Frist von eines Monats"
+   ]
+  },
+  {
+   "id": "ANLASS_PP",
+   "art": "PP",
+   "stufe": 6,
+   "beschreibung": "Beginn einer Frist: „nach Zugang dieses Schreibens“, „ab Bekanntgabe“, „nach Erhalt des Bescheides“ (Wert anlass = zugang/bekanntgabe/erhalt/datum)",
+   "muster": [
+    {
+     "w": [
+      "nach",
+      "ab",
+      "seit",
+      "mit"
+     ]
+    },
+    {
+     "k": [
+      "ANLASS_BEKANNTGABE",
+      "ANLASS_ZUGANG",
+      "ANLASS_ERHALT",
+      "ANLASS_DATUM",
+      "ANLASS_RECHTSKRAFT"
+     ],
+     "kasus": "dat",
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "a",
+    "wert": {
+     "bed": "zeit_nach",
+     "anlass": "$a.anlass",
+     "attribut": "$a.attribut"
+    }
+   },
+   "beispiele": [
+    "nach Zugang dieses Schreibens",
+    "ab Bekanntgabe",
+    "nach Erhalt des Bescheides",
+    "nach dem Datum dieses Schreibens",
+    "nach Bekanntgabe dieses Bescheides",
+    "nach Rechtskraft"
+   ],
+   "gegenbeispiele": [
+    "nach Antrag dieses Schreibens",
+    "nach des Zugangs"
+   ]
+  },
+  {
+   "id": "ANLASS_PP_TAG",
+   "art": "PP",
+   "stufe": 6,
+   "beschreibung": "Beginn einer Frist mit „Tag“: „nach dem Tag der Bekanntgabe“, „ab dem Tag der Zustellung“",
+   "muster": [
+    {
+     "w": [
+      "nach",
+      "ab",
+      "seit",
+      "mit"
+     ]
+    },
+    {
+     "w": "dem"
+    },
+    {
+     "l": "tag"
+    },
+    {
+     "k": [
+      "ANLASS_BEKANNTGABE",
+      "ANLASS_ZUGANG",
+      "ANLASS_ERHALT",
+      "ANLASS_DATUM"
+     ],
+     "kasus": "gen",
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "kopf": "a",
+    "wert": {
+     "bed": "zeit_nach",
+     "anlass": "$a.anlass",
+     "attribut": "$a.attribut"
+    }
+   },
+   "beispiele": [
+    "nach dem Tag der Bekanntgabe",
+    "ab dem Tag der Zustellung dieses Bescheides"
+   ],
+   "gegenbeispiele": [
+    "nach dem Tag des Antrags"
+   ]
+  },
+  {
+   "id": "FRIST_DAUER",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist als Dauer: „innerhalb von zwei Wochen“, „binnen eines Monats“, „innerhalb einer Frist von 14 Tagen nach Zugang dieses Schreibens“; mit Beginn (ab = zugang/bekanntgabe/erhalt/datum), wenn genannt",
+   "muster": [
+    {
+     "a": "PRAEP",
+     "bed": "frist",
+     "name": "p"
+    },
+    {
+     "k": [
+      "DAUER_ZAHL",
+      "DAUER_EIN",
+      "DAUER_NAECHST",
+      "DAUER_FRIST_VON"
+     ],
+     "rektion": "p",
+     "name": "d"
+    },
+    {
+     "k": [
+      "ANLASS_PP",
+      "ANLASS_PP_TAG"
+     ],
+     "opt": true,
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "dauer": {
+      "zahl": "$d.zahl",
+      "einheit": "$d.einheit"
+     },
+     "ab": "$a.anlass"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "innerhalb von zwei Wochen",
+    "binnen eines Monats",
+    "innerhalb von 14 Tagen",
+    "innerhalb eines Monats nach Bekanntgabe dieses Bescheides",
+    "innerhalb von 4 Wochen nach Zugang dieses Schreibens",
+    "innerhalb einer Frist von zwei Wochen",
+    "binnen 10 Werktagen ab Erhalt dieses Schreibens",
+    "innerhalb der nächsten 14 Tage",
+    "innerhalb einer Woche nach dem Tag der Zustellung"
+   ],
+   "gegenbeispiele": [
+    "innerhalb von zwei Anträgen",
+    "innerhalb der Wohnung",
+    "innerhalb von einen Monat"
+   ]
+  },
+  {
+   "id": "FRIST_IN_DEN_NAECHSTEN",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist als Dauer mit „in den nächsten …“: „in den nächsten 10 Tagen“, „in den kommenden zwei Wochen nach Erhalt“",
+   "muster": [
+    {
+     "w": "in"
+    },
+    {
+     "k": "DAUER_NAECHST",
+     "kasus": "dat",
+     "name": "d"
+    },
+    {
+     "k": [
+      "ANLASS_PP",
+      "ANLASS_PP_TAG"
+     ],
+     "opt": true,
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "dauer": {
+      "zahl": "$d.zahl",
+      "einheit": "$d.einheit"
+     },
+     "ab": "$a.anlass"
+    }
+   },
+   "beispiele": [
+    "in den nächsten 10 Tagen",
+    "in den kommenden zwei Wochen nach Erhalt dieses Schreibens"
+   ],
+   "gegenbeispiele": [
+    "in die nächsten 10 Tage"
+   ]
+  },
+  {
+   "id": "FRIST_DAUER_NACH",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist als Dauer ab einem Ereignis ohne „innerhalb“: „spätestens zwei Wochen nach Zugang“, „einen Monat nach Bekanntgabe dieses Bescheides“",
+   "muster": [
+    {
+     "opt": true,
+     "a": "ADV",
+     "logik": "spaetestens"
+    },
+    {
+     "k": [
+      "DAUER_ZAHL",
+      "DAUER_EIN"
+     ],
+     "name": "d"
+    },
+    {
+     "k": [
+      "ANLASS_PP",
+      "ANLASS_PP_TAG"
+     ],
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "dauer": {
+      "zahl": "$d.zahl",
+      "einheit": "$d.einheit"
+     },
+     "ab": "$a.anlass"
+    }
+   },
+   "beispiele": [
+    "spätestens zwei Wochen nach Zugang dieses Schreibens",
+    "einen Monat nach Bekanntgabe dieses Bescheides"
+   ],
+   "gegenbeispiele": [
+    "zwei Anträge nach Zugang",
+    "spätestens zwei Wochen"
+   ]
+  },
+  {
+   "id": "FRIST_FRIST_VON",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "genannte Frist mit Dauer: „eine Frist von zwei Wochen (nach Zugang)“ – z. B. „Wir setzen Ihnen eine Frist von zwei Wochen.“",
+   "muster": [
+    {
+     "k": "DAUER_FRIST_VON",
+     "name": "d"
+    },
+    {
+     "k": [
+      "ANLASS_PP",
+      "ANLASS_PP_TAG"
+     ],
+     "opt": true,
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "dauer": {
+      "zahl": "$d.zahl",
+      "einheit": "$d.einheit"
+     },
+     "ab": "$a.anlass"
+    }
+   },
+   "beispiele": [
+    "eine Frist von zwei Wochen",
+    "eine Frist von einem Monat nach Zugang dieses Schreibens"
+   ],
+   "gegenbeispiele": [
+    "eine Frist bis zum 15.01.2027"
+   ]
+  },
+  {
+   "id": "FRIST_MONATSFRIST",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist von einem Monat: „binnen Monatsfrist“, „innerhalb der Monatsfrist“",
+   "muster": [
+    {
+     "w": [
+      "binnen",
+      "innerhalb"
+     ]
+    },
+    {
+     "w": "der",
+     "opt": true
+    },
+    {
+     "w": "monatsfrist"
+    },
+    {
+     "k": [
+      "ANLASS_PP",
+      "ANLASS_PP_TAG"
+     ],
+     "opt": true,
+     "name": "a"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "dauer": {
+      "zahl": 1,
+      "einheit": "monat"
+     },
+     "ab": "$a.anlass"
+    }
+   },
+   "beispiele": [
+    "binnen Monatsfrist",
+    "innerhalb der Monatsfrist nach Bekanntgabe"
+   ],
+   "gegenbeispiele": [
+    "binnen Frist"
+   ]
+  },
+  {
+   "id": "FRIST_BIS_DATUM",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist bis zu einem Tag: „bis zum 15.01.2027“, „bis spätestens 15.01.2027“, „spätestens bis zum …“, „bis einschließlich …“, „bis 15. Januar 2027“, „bis Freitag, den 15.01.2027“",
+   "muster": [
+    {
+     "opt": true,
+     "a": "ADV",
+     "logik": "spaetestens"
+    },
+    {
+     "opt": true,
+     "w": [
+      "jedoch",
+      "aber",
+      "also"
+     ]
+    },
+    {
+     "w": "bis"
+    },
+    {
+     "opt": true,
+     "w": [
+      "spätestens",
+      "einschließlich",
+      "längstens"
+     ]
+    },
+    {
+     "opt": true,
+     "w": "zum"
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "bis": "$d"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "bis zum 15.01.2027",
+    "bis spätestens 15.01.2027",
+    "spätestens bis zum 15.01.2027",
+    "bis einschließlich 31.03.2027",
+    "bis 15. Januar 2027",
+    "bis zum Freitag, dem 15.01.2027",
+    "spätestens jedoch bis zum 15.01.2027",
+    "bis 15.01.2027"
+   ],
+   "gegenbeispiele": [
+    "bis zum Bescheid",
+    "ab dem 15.01.2027",
+    "bis zum zum 15.01.2027"
+   ]
+  },
+  {
+   "id": "FRIST_SPAETESTENS_DATUM",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist mit „spätestens“ ohne „bis“: „spätestens am 15.01.2027“, „spätestens zum 31.03.2027“, „spätestens 15.01.2027“",
+   "muster": [
+    {
+     "a": "ADV",
+     "logik": "spaetestens"
+    },
+    {
+     "opt": true,
+     "w": [
+      "jedoch",
+      "aber",
+      "also"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "am",
+      "zum",
+      "den"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "bis": "$d"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "spätestens am 15.01.2027",
+    "spätestens zum 31.03.2027",
+    "spätestens 15.01.2027",
+    "spätestens aber am Montag, dem 18.01.2027"
+   ],
+   "gegenbeispiele": [
+    "am 15.01.2027",
+    "frühestens am 15.01.2027"
+   ]
+  },
+  {
+   "id": "FRIST_BIS_ABLAUF",
+   "art": "FRIST",
+   "stufe": 7,
+   "beschreibung": "Frist bis zum Ende eines Tages: „bis zum Ablauf des 31.03.2027“, „vor Ablauf des 15.01.2027“",
+   "muster": [
+    {
+     "opt": true,
+     "a": "ADV",
+     "logik": "spaetestens"
+    },
+    {
+     "w": [
+      "bis",
+      "vor"
+     ]
+    },
+    {
+     "opt": true,
+     "w": "zum"
+    },
+    {
+     "l": "ablauf"
+    },
+    {
+     "w": "des"
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "bis": "$d"
+    }
+   },
+   "beispiele": [
+    "bis zum Ablauf des 31.03.2027",
+    "spätestens bis Ablauf des 15.01.2027",
+    "vor Ablauf des 15.01.2027"
+   ],
+   "gegenbeispiele": [
+    "bis zum Ablauf der Frist"
+   ]
+  },
+  {
+   "id": "ZEIT_AB",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Beginn einer Zeit: „ab dem 01.02.2027“, „ab 01.02.2027“, „seit dem 01.01.2027“",
+   "muster": [
+    {
+     "w": [
+      "ab",
+      "seit"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "dem",
+      "den"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "ab": "$d"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "ab dem 01.02.2027",
+    "ab 01.02.2027",
+    "seit dem 01.01.2027",
+    "ab Montag, dem 01.02.2027"
+   ],
+   "gegenbeispiele": [
+    "bis zum 01.02.2027",
+    "ab dem Antrag"
+   ]
+  },
+  {
+   "id": "ZEIT_MIT_WIRKUNG",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "gültig ab: „mit Wirkung vom 01.03.2027“, „mit Wirkung zum 01.03.2027“, „mit Wirkung ab dem …“",
+   "muster": [
+    {
+     "k": "MIT_WIRKUNG"
+    },
+    {
+     "opt": true,
+     "w": "dem"
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "ab": "$d"
+    }
+   },
+   "beispiele": [
+    "mit Wirkung vom 01.03.2027",
+    "mit Wirkung zum 01.03.2027",
+    "mit Wirkung ab dem 01.03.2027"
+   ],
+   "gegenbeispiele": [
+    "mit Wirkung des Bescheides"
+   ]
+  },
+  {
+   "id": "ZEIT_AB_BEGINN",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Beginn mit Hinweiswort: „beginnend ab dem 01.03.2027“, „erstmals zum 01.03.2027“, „erstmalig am 01.03.2027“",
+   "muster": [
+    {
+     "w": [
+      "beginnend",
+      "erstmals",
+      "erstmalig"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "ab",
+      "mit",
+      "zum",
+      "am",
+      "für"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "dem",
+      "den"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "ab": "$d"
+    }
+   },
+   "beispiele": [
+    "beginnend ab dem 01.03.2027",
+    "erstmals zum 01.03.2027",
+    "erstmalig am 01.03.2027"
+   ],
+   "gegenbeispiele": [
+    "erstmals den Antrag"
+   ]
+  },
+  {
+   "id": "ZEIT_RUECKWIRKEND",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Beginn in der Vergangenheit: „rückwirkend ab dem 01.01.2027“, „rückwirkend zum 01.01.2027“",
+   "muster": [
+    {
+     "w": "rückwirkend"
+    },
+    {
+     "w": [
+      "ab",
+      "zum",
+      "vom",
+      "seit",
+      "für"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "dem",
+      "den"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "ab": "$d",
+     "rueckwirkend": true
+    }
+   },
+   "beispiele": [
+    "rückwirkend ab dem 01.01.2027",
+    "rückwirkend zum 01.01.2027"
+   ],
+   "gegenbeispiele": [
+    "rückwirkend"
+   ]
+  },
+  {
+   "id": "ZEIT_AB_SOFORT",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Beginn jetzt: „ab sofort“, „mit sofortiger Wirkung“",
+   "muster": [
+    {
+     "w": [
+      "ab",
+      "mit"
+     ]
+    },
+    {
+     "w": [
+      "sofort",
+      "sofortiger"
+     ]
+    },
+    {
+     "opt": true,
+     "w": "wirkung"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "ab": "sofort"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "ab sofort",
+    "mit sofortiger Wirkung"
+   ],
+   "gegenbeispiele": [
+    "ab morgen"
+   ]
+  },
+  {
+   "id": "ZEIT_VON_BIS",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Zeitraum zwischen zwei Tagen: „vom 01.01.2027 bis 30.06.2027“, „vom 01.01. bis zum 31.12.2027“, „zwischen dem 01.01.2027 und dem 31.03.2027“",
+   "muster": [
+    {
+     "w": [
+      "vom",
+      "von",
+      "zwischen"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "dem",
+      "den"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "v"
+    },
+    {
+     "w": [
+      "bis",
+      "und",
+      "–",
+      "-"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "zum",
+      "dem",
+      "einschließlich"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "von": "$v",
+     "bis": "$b"
+    }
+   },
+   "beispiele": [
+    "vom 01.01.2027 bis 30.06.2027",
+    "vom 01.01. bis zum 31.12.2027",
+    "zwischen dem 01.01.2027 und dem 31.03.2027",
+    "vom 01.01.2027 – 30.06.2027"
+   ],
+   "gegenbeispiele": [
+    "vom 01.01.2027",
+    "bis zum 31.12.2027"
+   ]
+  },
+  {
+   "id": "ZEIT_VON_BIS_MONAT",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Zeitraum zwischen zwei Kalendermonaten mit Jahr: „von Oktober 2026 bis September 2027“ (Wert von_monat, von_jahr, bis_monat, bis_jahr; Ende = letzter Tag des Monats)",
+   "muster": [
+    {
+     "w": [
+      "vom",
+      "von",
+      "zwischen"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "v"
+    },
+    {
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "jv"
+    },
+    {
+     "w": [
+      "bis",
+      "und",
+      "–",
+      "-"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "zum",
+      "einschließlich"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "b"
+    },
+    {
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "jb"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "von_monat": "$v.lemma",
+     "von_jahr": "$jv.zahl",
+     "bis_monat": "$b.lemma",
+     "bis_jahr": "$jb.zahl"
+    }
+   },
+   "gewicht": 1.3,
+   "beispiele": [
+    "von Oktober 2026 bis September 2027",
+    "von Januar 2027 – Dezember 2027",
+    "zwischen März 2026 und Mai 2026"
+   ],
+   "gegenbeispiele": [
+    "von Oktober bis September",
+    "von Oktober 2026"
+   ]
+  },
+  {
+   "id": "ZEIT_BEFRISTET",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Ende einer Gültigkeit (keine Frist für den Leser): „befristet bis zum 30.06.2027“, „längstens bis 31.12.2027“, „gültig bis 31.12.2027“",
+   "muster": [
+    {
+     "w": [
+      "befristet",
+      "längstens",
+      "gültig",
+      "jeweils"
+     ]
+    },
+    {
+     "w": "bis"
+    },
+    {
+     "opt": true,
+     "w": [
+      "zum",
+      "einschließlich"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "bis": "$d"
+    }
+   },
+   "beispiele": [
+    "befristet bis zum 30.06.2027",
+    "längstens bis 31.12.2027",
+    "gültig bis 31.12.2027"
+   ],
+   "gegenbeispiele": [
+    "bis 31.12.2027"
+   ]
+  },
+  {
+   "id": "ZEIT_MIT_ABLAUF",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Ende einer Zeit: „mit Ablauf des 30.06.2027“ (z. B. „Die Leistung endet mit Ablauf des 30.06.2027.“)",
+   "muster": [
+    {
+     "w": "mit"
+    },
+    {
+     "l": "ablauf"
+    },
+    {
+     "w": "des"
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "bis": "$d"
+    }
+   },
+   "beispiele": [
+    "mit Ablauf des 30.06.2027",
+    "mit Ablauf des 31. März 2027"
+   ],
+   "gegenbeispiele": [
+    "mit Ablauf der Frist"
+   ]
+  },
+  {
+   "id": "ZEIT_BIS_AUF_WEITERES",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "ohne festes Ende: „bis auf Weiteres“, „auf unbestimmte Zeit“",
+   "muster": [
+    {
+     "w": [
+      "bis",
+      "auf"
+     ]
+    },
+    {
+     "w": [
+      "auf",
+      "unbestimmte"
+     ]
+    },
+    {
+     "w": [
+      "weiteres",
+      "zeit"
+     ]
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "unbefristet": true
+    }
+   },
+   "beispiele": [
+    "bis auf Weiteres",
+    "auf unbestimmte Zeit"
+   ],
+   "gegenbeispiele": [
+    "bis auf den Betrag"
+   ]
+  },
+  {
+   "id": "ZEIT_MONAT",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "ein Kalendermonat: „für den Monat Januar 2027“, „im Monat März“, „für Januar 2027“, „im Februar 2027“ (Wert monat, jahr)",
+   "muster": [
+    {
+     "w": [
+      "für",
+      "im",
+      "in"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "den",
+      "dem"
+     ]
+    },
+    {
+     "opt": true,
+     "l": "monat"
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "m"
+    },
+    {
+     "opt": true,
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "j"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "monat": "$m.lemma",
+     "jahr": "$j.zahl"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "für den Monat Januar 2027",
+    "im Monat März",
+    "für Januar 2027",
+    "im Februar 2027"
+   ],
+   "gegenbeispiele": [
+    "für den Monat",
+    "im Antrag 2027",
+    "ab Januar 2027"
+   ]
+  },
+  {
+   "id": "ZEIT_AB_MONAT",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Beginn mit einem Kalendermonat: „ab Januar 2027“, „ab dem Monat April 2027“, „seit März 2026“ (Wert ab_monat, jahr)",
+   "muster": [
+    {
+     "w": [
+      "ab",
+      "seit"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "dem",
+      "den"
+     ]
+    },
+    {
+     "opt": true,
+     "l": "monat"
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "m"
+    },
+    {
+     "opt": true,
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "j"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "ab_monat": "$m.lemma",
+     "jahr": "$j.zahl"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "ab Januar 2027",
+    "ab dem Monat April 2027",
+    "seit März 2026"
+   ],
+   "gegenbeispiele": [
+    "ab dem Monat",
+    "für Januar 2027"
+   ]
+  },
+  {
+   "id": "ZEIT_MONATE",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "mehrere Kalendermonate: „für die Monate Januar bis März 2027“, „in den Monaten April und Mai 2027“",
+   "muster": [
+    {
+     "w": [
+      "für",
+      "in",
+      "ab",
+      "seit"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "die",
+      "den"
+     ]
+    },
+    {
+     "opt": true,
+     "l": "monat"
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "v"
+    },
+    {
+     "w": [
+      "bis",
+      "und",
+      "–",
+      "-"
+     ]
+    },
+    {
+     "a": "N",
+     "l": [
+      "januar",
+      "februar",
+      "märz",
+      "april",
+      "mai",
+      "juni",
+      "juli",
+      "august",
+      "september",
+      "oktober",
+      "november",
+      "dezember"
+     ],
+     "name": "b"
+    },
+    {
+     "opt": true,
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "j"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "von_monat": "$v.lemma",
+     "bis_monat": "$b.lemma",
+     "jahr": "$j.zahl"
+    }
+   },
+   "beispiele": [
+    "für die Monate Januar bis März 2027",
+    "in den Monaten April und Mai 2027",
+    "für Juli – September"
+   ],
+   "gegenbeispiele": [
+    "für die Monate"
+   ]
+  },
+  {
+   "id": "ZEIT_JAHR",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "ein ganzes Jahr: „für das Jahr 2027“, „im Kalenderjahr 2026“ (Wert von 01.01. bis 31.12.)",
+   "muster": [
+    {
+     "w": [
+      "für",
+      "im",
+      "in",
+      "ab",
+      "seit"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "das",
+      "dem"
+     ]
+    },
+    {
+     "l": [
+      "jahr",
+      "kalenderjahr"
+     ]
+    },
+    {
+     "a": "ZAHL",
+     "re": "\\d{4}",
+     "name": "j"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "von": {
+      "t": 1,
+      "m": 1,
+      "j": "$j.zahl"
+     },
+     "bis": {
+      "t": 31,
+      "m": 12,
+      "j": "$j.zahl"
+     }
+    }
+   },
+   "gewicht": 1.3,
+   "beispiele": [
+    "für das Jahr 2027",
+    "im Kalenderjahr 2026",
+    "im Jahr 2027"
+   ],
+   "gegenbeispiele": [
+    "im Jahr 27",
+    "für das Jahr"
+   ]
+  },
+  {
+   "id": "ZEIT_MONATSTAG",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Tag in jedem Monat: „zum 1. des Monats“, „jeweils am 15. eines jeden Monats“ (Wert zeitraum monatlich, tag)",
+   "muster": [
+    {
+     "opt": true,
+     "w": "jeweils"
+    },
+    {
+     "w": [
+      "zum",
+      "am",
+      "bis"
+     ]
+    },
+    {
+     "a": "ZAHL",
+     "re": "\\d{1,2}",
+     "name": "t"
+    },
+    {
+     "w": "."
+    },
+    {
+     "w": [
+      "des",
+      "eines"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "jeden",
+      "jeweiligen",
+      "laufenden",
+      "folgenden"
+     ]
+    },
+    {
+     "l": "monat"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "monatlich",
+     "tag": "$t.zahl"
+    }
+   },
+   "beispiele": [
+    "zum 1. des Monats",
+    "jeweils am 15. eines jeden Monats",
+    "zum 3. des laufenden Monats"
+   ],
+   "gegenbeispiele": [
+    "zum 1. des Antrags"
+   ]
+  },
+  {
+   "id": "ZEIT_MONATSENDE",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Ende oder Anfang jedes Monats: „jeweils zum Ende des Monats“, „am Anfang eines jeden Monats“",
+   "muster": [
+    {
+     "opt": true,
+     "w": "jeweils"
+    },
+    {
+     "w": [
+      "zum",
+      "am",
+      "bis"
+     ]
+    },
+    {
+     "l": [
+      "ende",
+      "beginn",
+      "anfang"
+     ],
+     "name": "x"
+    },
+    {
+     "w": [
+      "des",
+      "eines"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "jeden",
+      "jeweiligen",
+      "laufenden"
+     ]
+    },
+    {
+     "l": "monat"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "monatlich",
+     "tag": "$x.lemma"
+    }
+   },
+   "beispiele": [
+    "jeweils zum Ende des Monats",
+    "zum Beginn eines jeden Monats"
+   ],
+   "gegenbeispiele": [
+    "zum Ende des Jahres"
+   ]
+  },
+  {
+   "id": "ZEIT_MONATSENDE_KURZ",
+   "art": "ZEIT",
+   "stufe": 7,
+   "beschreibung": "Ende oder Anfang jedes Monats in einem Wort: „zum Monatsende“, „jeweils zum Monatsanfang“",
+   "muster": [
+    {
+     "opt": true,
+     "w": "jeweils"
+    },
+    {
+     "w": [
+      "zum",
+      "am",
+      "bis"
+     ]
+    },
+    {
+     "w": [
+      "monatsende",
+      "monatsanfang",
+      "monatsbeginn",
+      "monatsersten"
+     ],
+     "name": "x"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "monatlich",
+     "tag": "$x.text"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "zum Monatsende",
+    "jeweils zum Monatsanfang"
+   ],
+   "gegenbeispiele": [
+    "zum Jahresende"
+   ]
+  },
+  {
+   "id": "TERMIN_DATUM_UHRZEIT",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Termin mit Tag und Uhrzeit: „am 12.03.2027 um 9:30 Uhr“, „am Dienstag, dem 12.03.2027, um 10:00 Uhr“, „für den 12.03.2027, 9:00 Uhr“",
+   "muster": [
+    {
+     "w": [
+      "am",
+      "für"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "den",
+      "dem"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "opt": true,
+     "w": [
+      "um",
+      "ab",
+      "gegen"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "u"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "datum": "$d",
+     "uhrzeit": "$u"
+    }
+   },
+   "beispiele": [
+    "am 12.03.2027 um 9:30 Uhr",
+    "am Dienstag, dem 12.03.2027, um 10:00 Uhr",
+    "für den 12.03.2027, 9:00 Uhr",
+    "am 3. Mai 2027 um 14 Uhr"
+   ],
+   "gegenbeispiele": [
+    "am 12.03.2027",
+    "bis zum 12.03.2027 um 9:30 Uhr"
+   ]
+  },
+  {
+   "id": "TERMIN_WOCHENTAG_UHRZEIT",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Termin ohne „am“, z. B. in einer Zeile „Termin: Dienstag, 12.03.2027, 10:00 Uhr“",
+   "muster": [
+    {
+     "k": "DATUM_WOCHENTAG",
+     "name": "d"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "opt": true,
+     "w": [
+      "um",
+      "ab",
+      "gegen"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "u"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "datum": "$d",
+     "uhrzeit": "$u"
+    }
+   },
+   "beispiele": [
+    "Dienstag, 12.03.2027, 10:00 Uhr",
+    "Montag, den 15.03.2027 um 8:30 Uhr"
+   ],
+   "gegenbeispiele": [
+    "Dienstag, 12.03.2027"
+   ]
+  },
+  {
+   "id": "TERMIN_UHRZEIT_DATUM",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Termin mit Uhrzeit zuerst: „um 9:30 Uhr am 12.03.2027“",
+   "muster": [
+    {
+     "w": [
+      "um",
+      "gegen"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "u"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "w": "am"
+    },
+    {
+     "opt": true,
+     "w": [
+      "den",
+      "dem"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "datum": "$d",
+     "uhrzeit": "$u"
+    }
+   },
+   "beispiele": [
+    "um 9:30 Uhr am 12.03.2027",
+    "um 10 Uhr am Donnerstag, dem 14.03.2027"
+   ],
+   "gegenbeispiele": [
+    "um 9:30 Uhr"
+   ]
+  },
+  {
+   "id": "TERMIN_DATUM_ZEITSPANNE",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Termin an einem Tag in einem Zeitfenster: „am 12.03.2027 von 9:00 bis 12:00 Uhr“, „am 12.03.2027 zwischen 8 und 10 Uhr“",
+   "muster": [
+    {
+     "w": [
+      "am",
+      "für"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "den",
+      "dem"
+     ]
+    },
+    {
+     "a": "DATUM",
+     "name": "d"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "w": [
+      "von",
+      "zwischen"
+     ]
+    },
+    {
+     "a": [
+      "UHRZEIT",
+      "ZAHL"
+     ],
+     "name": "u"
+    },
+    {
+     "w": [
+      "bis",
+      "und",
+      "–",
+      "-"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "datum": "$d",
+     "uhrzeit": "$u",
+     "uhrzeit_bis": "$b"
+    }
+   },
+   "beispiele": [
+    "am 12.03.2027 von 9:00 bis 12:00 Uhr",
+    "am Dienstag, dem 12.03.2027, zwischen 8:00 und 10:00 Uhr"
+   ],
+   "gegenbeispiele": [
+    "am 12.03.2027 von 9:00"
+   ]
+  },
+  {
+   "id": "TERMIN_UHRZEIT",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Uhrzeit eines Termins: „um 9:30 Uhr“, „gegen 10 Uhr“",
+   "muster": [
+    {
+     "w": [
+      "um",
+      "gegen"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "u"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "uhrzeit": "$u"
+    }
+   },
+   "gewicht": 1.2,
+   "beispiele": [
+    "um 9:30 Uhr",
+    "gegen 10 Uhr"
+   ],
+   "gegenbeispiele": [
+    "um 2027"
+   ]
+  },
+  {
+   "id": "TERMIN_ZEITSPANNE",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Zeitfenster ohne Tag: „von 9:00 bis 12:00 Uhr“, „zwischen 8 und 10 Uhr“",
+   "muster": [
+    {
+     "w": [
+      "von",
+      "zwischen"
+     ]
+    },
+    {
+     "a": [
+      "UHRZEIT",
+      "ZAHL"
+     ],
+     "name": "u"
+    },
+    {
+     "w": [
+      "bis",
+      "und",
+      "–",
+      "-"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "b"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "uhrzeit": "$u",
+     "uhrzeit_bis": "$b"
+    }
+   },
+   "beispiele": [
+    "von 9:00 bis 12:00 Uhr",
+    "zwischen 8:00 und 10:00 Uhr"
+   ],
+   "gegenbeispiele": [
+    "von 9:00"
+   ]
+  },
+  {
+   "id": "TERMIN_AM_WOCHENTAG",
+   "art": "TERMIN",
+   "stufe": 7,
+   "beschreibung": "Tag mit Wochentag: „am Dienstag, dem 12.03.2027“ (ohne Uhrzeit)",
+   "muster": [
+    {
+     "w": "am"
+    },
+    {
+     "k": "DATUM_WOCHENTAG",
+     "name": "d"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "datum": "$d"
+    }
+   },
+   "beispiele": [
+    "am Dienstag, dem 12.03.2027",
+    "am Freitag, 15.01.2027"
+   ],
+   "gegenbeispiele": [
+    "am Dienstag"
+   ]
+  },
+  {
+   "id": "FRIST_BIS_DATUM_UHRZEIT",
+   "art": "FRIST",
+   "stufe": 8,
+   "beschreibung": "Frist bis zu Tag und Uhrzeit: „bis zum 15.01.2027, 12:00 Uhr“, „spätestens am 15.01.2027 um 10 Uhr“",
+   "muster": [
+    {
+     "k": [
+      "FRIST_BIS_DATUM",
+      "FRIST_SPAETESTENS_DATUM"
+     ],
+     "name": "f"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "opt": true,
+     "w": [
+      "um",
+      "bis"
+     ]
+    },
+    {
+     "a": "UHRZEIT",
+     "name": "u"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "bis": "$f.bis",
+     "uhrzeit": "$u"
+    }
+   },
+   "beispiele": [
+    "bis zum 15.01.2027, 12:00 Uhr",
+    "spätestens am 15.01.2027 um 10 Uhr",
+    "bis 15.01.2027 um 12 Uhr"
+   ],
+   "gegenbeispiele": [
+    "bis zum 15.01.2027"
+   ]
+  },
+  {
+   "id": "FRIST_SOFORT_SPAETESTENS",
+   "art": "FRIST",
+   "stufe": 8,
+   "beschreibung": "sofort, aber mit letztem Tag: „unverzüglich, spätestens jedoch bis zum 15.01.2027“, „möglichst umgehend, spätestens am …“",
+   "muster": [
+    {
+     "opt": true,
+     "w": "möglichst"
+    },
+    {
+     "a": "ADV",
+     "logik": "sofort"
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "k": [
+      "FRIST_BIS_DATUM",
+      "FRIST_SPAETESTENS_DATUM",
+      "FRIST_BIS_ABLAUF",
+      "FRIST_BIS_DATUM_UHRZEIT"
+     ],
+     "name": "f"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "sofort": true,
+     "bis": "$f.bis",
+     "uhrzeit": "$f.uhrzeit"
+    }
+   },
+   "beispiele": [
+    "unverzüglich, spätestens jedoch bis zum 15.01.2027",
+    "möglichst umgehend, spätestens am 20.01.2027",
+    "umgehend, spätestens bis 15.01.2027 um 12 Uhr"
+   ],
+   "gegenbeispiele": [
+    "unverzüglich"
+   ]
+  },
+  {
+   "id": "ZEIT_ZEITRAUM",
+   "art": "ZEIT",
+   "stufe": 8,
+   "beschreibung": "benannter Zeitraum: „für die Zeit vom 01.01.2027 bis 30.06.2027“, „im Zeitraum vom … bis …“, „für den Bewilligungszeitraum vom … bis …“",
+   "muster": [
+    {
+     "opt": true,
+     "w": [
+      "für",
+      "in",
+      "im"
+     ]
+    },
+    {
+     "opt": true,
+     "w": [
+      "die",
+      "der",
+      "den",
+      "dem"
+     ]
+    },
+    {
+     "a": "N",
+     "re": "\\p{L}*(zeitraum|zeitraums|zeitraumes|zeit)"
+    },
+    {
+     "k": "ZEIT_VON_BIS",
+     "name": "z"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "von": "$z.von",
+     "bis": "$z.bis"
+    }
+   },
+   "beispiele": [
+    "für die Zeit vom 01.01.2027 bis 30.06.2027",
+    "im Zeitraum vom 01.01. bis zum 31.12.2027",
+    "für den Bewilligungszeitraum vom 01.02.2027 bis 31.07.2027",
+    "Zeitraum vom 01.01.2027 bis 31.03.2027"
+   ],
+   "gegenbeispiele": [
+    "für die Unterlagen vom 01.01.2027 bis 30.06.2027"
+   ]
+  },
+  {
+   "id": "ZEIT_PERIODE_TAG",
+   "art": "ZEIT",
+   "stufe": 8,
+   "beschreibung": "wiederkehrender Tag: „monatlich zum 1. des Monats“, „monatlich jeweils zum Monatsende“ (zeitraum und tag zusammen)",
+   "muster": [
+    {
+     "k": [
+      "ZEIT_PERIODE_ADV",
+      "ZEIT_PRO_MONAT"
+     ]
+    },
+    {
+     "opt": true,
+     "w": ","
+    },
+    {
+     "k": [
+      "ZEIT_MONATSTAG",
+      "ZEIT_MONATSENDE",
+      "ZEIT_MONATSENDE_KURZ"
+     ],
+     "name": "t"
+    }
+   ],
+   "ergebnis": {
+    "wert": {
+     "zeitraum": "monatlich",
+     "tag": "$t.tag"
+    }
+   },
+   "beispiele": [
+    "monatlich zum 1. des Monats",
+    "monatlich jeweils zum Monatsende",
+    "jeden Monat zum 15. des Monats"
+   ],
+   "gegenbeispiele": [
+    "jährlich"
+   ]
+  }
+ ]
+}

@@ -4,3 +4,4 @@ www/lib/
 *.apk
 .wrangler/
 .dev.vars
+wortketten/dist/

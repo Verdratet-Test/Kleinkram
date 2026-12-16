@@ -1,0 +1,742 @@
+{
+  "_hinweis": "grundwoerter: nur diese Nomen dürfen als Grundwort eines unbekannten Kompositums dienen (Arbeitgeberbescheinigung → Bescheinigung). Nicht: Ausweis, Pass (Impfausweis ist kein Personalausweis).",
+  "grundwoerter": [
+    "Bescheinigung",
+    "Bestätigung",
+    "Nachweis",
+    "Nachweise",
+    "Erklärung",
+    "Formular",
+    "Antrag",
+    "Bescheid",
+    "Kopie",
+    "Quittung",
+    "Unterlagen",
+    "Dokumente",
+    "Urkunden",
+    "Fragebogen",
+    "Änderung",
+    "Änderungen",
+    "Termin",
+    "Betrag",
+    "Gesamtbetrag",
+    "Vollmacht",
+    "Kontoauszüge",
+    "Angaben",
+    "Vordruck",
+    "Bogen",
+    "Maßnahme"
+  ],
+  "_beschreibung": "Häufige Nomen in Aufgaben. pl = Mehrzahl, dok = Name eines Dokuments (wird in EN/TR auf Deutsch in Klammern dazugeschrieben, damit man ihn beim Amt nennen kann). tr: nom = Grundform, akk = bestimmter Akkusativ, poss = „Ihr …“, poss_akk = „Ihren …“ im Akkusativ.",
+  "nomen": {
+    "Unterlagen": {
+      "pl": true,
+      "en": "documents",
+      "tr": {
+        "nom": "belgeler",
+        "akk": "belgeleri",
+        "poss": "belgeleriniz",
+        "poss_akk": "belgelerinizi"
+      }
+    },
+    "Dokumente": {
+      "pl": true,
+      "en": "documents",
+      "tr": {
+        "nom": "belgeler",
+        "akk": "belgeleri",
+        "poss": "belgeleriniz",
+        "poss_akk": "belgelerinizi"
+      }
+    },
+    "Nachweis": {
+      "pl": false,
+      "en": "proof",
+      "dok": true,
+      "tr": {
+        "nom": "kanıt belgesi",
+        "akk": "kanıt belgesini",
+        "poss": "kanıt belgeniz",
+        "poss_akk": "kanıt belgenizi"
+      }
+    },
+    "Nachweise": {
+      "pl": true,
+      "en": "proofs",
+      "dok": true,
+      "tr": {
+        "nom": "kanıt belgeleri",
+        "akk": "kanıt belgelerini",
+        "poss": "kanıt belgeleriniz",
+        "poss_akk": "kanıt belgelerinizi"
+      }
+    },
+    "Termin": {
+      "pl": false,
+      "en": "appointment",
+      "tr": {
+        "nom": "randevu",
+        "akk": "randevuyu",
+        "poss": "randevunuz",
+        "poss_akk": "randevunuzu"
+      }
+    },
+    "Personalausweis": {
+      "pl": false,
+      "en": "ID card",
+      "dok": true,
+      "tr": {
+        "nom": "kimlik kartı",
+        "akk": "kimlik kartını",
+        "poss": "kimlik kartınız",
+        "poss_akk": "kimlik kartınızı"
+      }
+    },
+    "Ausweis": {
+      "pl": false,
+      "en": "ID card",
+      "dok": true,
+      "tr": {
+        "nom": "kimlik kartı",
+        "akk": "kimlik kartını",
+        "poss": "kimlik kartınız",
+        "poss_akk": "kimlik kartınızı"
+      }
+    },
+    "Ausweisdokument": {
+      "pl": false,
+      "en": "ID document",
+      "dok": true,
+      "tr": {
+        "nom": "kimlik belgesi",
+        "akk": "kimlik belgesini",
+        "poss": "kimlik belgeniz",
+        "poss_akk": "kimlik belgenizi"
+      }
+    },
+    "Reisepass": {
+      "pl": false,
+      "en": "passport",
+      "dok": true,
+      "tr": {
+        "nom": "pasaport",
+        "akk": "pasaportu",
+        "poss": "pasaportunuz",
+        "poss_akk": "pasaportunuzu"
+      }
+    },
+    "Pass": {
+      "pl": false,
+      "en": "passport",
+      "dok": true,
+      "tr": {
+        "nom": "pasaport",
+        "akk": "pasaportu",
+        "poss": "pasaportunuz",
+        "poss_akk": "pasaportunuzu"
+      }
+    },
+    "Änderung": {
+      "pl": false,
+      "en": "change",
+      "tr": {
+        "nom": "değişiklik",
+        "akk": "değişikliği",
+        "poss": "değişikliğiniz",
+        "poss_akk": "değişikliğinizi"
+      }
+    },
+    "Änderungen": {
+      "pl": true,
+      "en": "changes",
+      "tr": {
+        "nom": "değişiklikler",
+        "akk": "değişiklikleri",
+        "poss": "değişiklikleriniz",
+        "poss_akk": "değişikliklerinizi"
+      }
+    },
+    "Erklärung": {
+      "pl": false,
+      "en": "declaration",
+      "dok": true,
+      "tr": {
+        "nom": "beyan",
+        "akk": "beyanı",
+        "poss": "beyanınız",
+        "poss_akk": "beyanınızı"
+      }
+    },
+    "Steuererklärung": {
+      "pl": false,
+      "en": "tax return",
+      "dok": true,
+      "tr": {
+        "nom": "vergi beyannamesi",
+        "akk": "vergi beyannamesini",
+        "poss": "vergi beyannameniz",
+        "poss_akk": "vergi beyannamenizi"
+      }
+    },
+    "Kassenzeichen": {
+      "pl": false,
+      "en": "payment reference",
+      "dok": true,
+      "tr": {
+        "nom": "ödeme referansı",
+        "akk": "ödeme referansını",
+        "poss": "ödeme referansınız",
+        "poss_akk": "ödeme referansınızı"
+      }
+    },
+    "Aktenzeichen": {
+      "pl": false,
+      "en": "file number",
+      "dok": true,
+      "tr": {
+        "nom": "dosya numarası",
+        "akk": "dosya numarasını",
+        "poss": "dosya numaranız",
+        "poss_akk": "dosya numaranızı"
+      }
+    },
+    "Teilnahme": {
+      "pl": false,
+      "en": "participation",
+      "tr": {
+        "nom": "katılım",
+        "akk": "katılımı",
+        "poss": "katılımınız",
+        "poss_akk": "katılımınızı"
+      }
+    },
+    "Betrag": {
+      "pl": false,
+      "en": "amount",
+      "tr": {
+        "nom": "tutar",
+        "akk": "tutarı",
+        "poss": "tutarınız",
+        "poss_akk": "tutarınızı"
+      }
+    },
+    "Gesamtbetrag": {
+      "pl": false,
+      "en": "total amount",
+      "tr": {
+        "nom": "toplam tutar",
+        "akk": "toplam tutarı",
+        "poss": "toplam tutarınız",
+        "poss_akk": "toplam tutarınızı"
+      }
+    },
+    "Rate": {
+      "pl": false,
+      "en": "instalment",
+      "tr": {
+        "nom": "taksit",
+        "akk": "taksiti",
+        "poss": "taksitiniz",
+        "poss_akk": "taksitinizi"
+      }
+    },
+    "Teilbeträge": {
+      "pl": true,
+      "en": "partial amounts",
+      "tr": {
+        "nom": "kısmi tutarlar",
+        "akk": "kısmi tutarları",
+        "poss": "kısmi tutarlarınız",
+        "poss_akk": "kısmi tutarlarınızı"
+      }
+    },
+    "Formular": {
+      "pl": false,
+      "en": "form",
+      "dok": true,
+      "tr": {
+        "nom": "form",
+        "akk": "formu",
+        "poss": "formunuz",
+        "poss_akk": "formunuzu"
+      }
+    },
+    "Antrag": {
+      "pl": false,
+      "en": "application",
+      "dok": true,
+      "tr": {
+        "nom": "başvuru",
+        "akk": "başvuruyu",
+        "poss": "başvurunuz",
+        "poss_akk": "başvurunuzu"
+      }
+    },
+    "Bescheinigung": {
+      "pl": false,
+      "en": "certificate",
+      "dok": true,
+      "tr": {
+        "nom": "belge",
+        "akk": "belgeyi",
+        "poss": "belgeniz",
+        "poss_akk": "belgenizi"
+      }
+    },
+    "Kopie": {
+      "pl": false,
+      "en": "copy",
+      "tr": {
+        "nom": "kopya",
+        "akk": "kopyayı",
+        "poss": "kopyanız",
+        "poss_akk": "kopyanızı"
+      }
+    },
+    "Quittung": {
+      "pl": false,
+      "en": "receipt",
+      "dok": true,
+      "tr": {
+        "nom": "makbuz",
+        "akk": "makbuzu",
+        "poss": "makbuzunuz",
+        "poss_akk": "makbuzunuzu"
+      }
+    },
+    "Zahlungsbeleg": {
+      "pl": false,
+      "en": "proof of payment",
+      "dok": true,
+      "tr": {
+        "nom": "ödeme belgesi",
+        "akk": "ödeme belgesini",
+        "poss": "ödeme belgeniz",
+        "poss_akk": "ödeme belgenizi"
+      }
+    },
+    "Kontoauszüge": {
+      "pl": true,
+      "en": "bank statements",
+      "dok": true,
+      "tr": {
+        "nom": "banka hesap dökümleri",
+        "akk": "banka hesap dökümlerini",
+        "poss": "banka hesap dökümleriniz",
+        "poss_akk": "banka hesap dökümlerinizi"
+      }
+    },
+    "Lichtbild": {
+      "pl": false,
+      "en": "photo",
+      "tr": {
+        "nom": "fotoğraf",
+        "akk": "fotoğrafı",
+        "poss": "fotoğrafınız",
+        "poss_akk": "fotoğrafınızı"
+      }
+    },
+    "Vollmacht": {
+      "pl": false,
+      "en": "power of attorney",
+      "dok": true,
+      "tr": {
+        "nom": "vekaletname",
+        "akk": "vekaletnameyi",
+        "poss": "vekaletnameniz",
+        "poss_akk": "vekaletnamenizi"
+      }
+    },
+    "Mietvertrag": {
+      "pl": false,
+      "en": "rental contract",
+      "dok": true,
+      "tr": {
+        "nom": "kira sözleşmesi",
+        "akk": "kira sözleşmesini",
+        "poss": "kira sözleşmeniz",
+        "poss_akk": "kira sözleşmenizi"
+      }
+    },
+    "Gehaltsabrechnungen": {
+      "pl": true,
+      "en": "pay slips",
+      "dok": true,
+      "tr": {
+        "nom": "maaş bordroları",
+        "akk": "maaş bordrolarını",
+        "poss": "maaş bordrolarınız",
+        "poss_akk": "maaş bordrolarınızı"
+      }
+    },
+    "Bescheid": {
+      "pl": false,
+      "en": "decision",
+      "dok": true,
+      "tr": {
+        "nom": "karar",
+        "akk": "kararı",
+        "poss": "kararınız",
+        "poss_akk": "kararınızı"
+      }
+    },
+    "Fristverlängerung": {
+      "pl": false,
+      "en": "extension of the deadline",
+      "tr": {
+        "nom": "süre uzatımı",
+        "akk": "süre uzatımını",
+        "poss": "süre uzatımınız",
+        "poss_akk": "süre uzatımınızı"
+      }
+    },
+    "Gegenstand": {
+      "pl": false,
+      "en": "item",
+      "tr": {
+        "nom": "eşya",
+        "akk": "eşyayı",
+        "poss": "eşyanız",
+        "poss_akk": "eşyanızı"
+      }
+    },
+    "Vorladung": {
+      "pl": false,
+      "en": "summons",
+      "dok": true,
+      "tr": {
+        "nom": "çağrı belgesi",
+        "akk": "çağrı belgesini",
+        "poss": "çağrı belgeniz",
+        "poss_akk": "çağrı belgenizi"
+      }
+    },
+    "Lebenslauf": {
+      "pl": false,
+      "en": "CV",
+      "dok": true,
+      "tr": {
+        "nom": "özgeçmiş",
+        "akk": "özgeçmişi",
+        "poss": "özgeçmişiniz",
+        "poss_akk": "özgeçmişinizi"
+      }
+    },
+    "Urkunden": {
+      "pl": true,
+      "en": "certificates",
+      "dok": true,
+      "tr": {
+        "nom": "resmi belgeler",
+        "akk": "resmi belgeleri",
+        "poss": "resmi belgeleriniz",
+        "poss_akk": "resmi belgelerinizi"
+      }
+    },
+    "Angaben": {
+      "pl": true,
+      "en": "details",
+      "tr": {
+        "nom": "bilgiler",
+        "akk": "bilgileri",
+        "poss": "bilgileriniz",
+        "poss_akk": "bilgilerinizi"
+      }
+    },
+    "Einverständniserklärung": {
+      "pl": false,
+      "en": "declaration of consent",
+      "dok": true,
+      "tr": {
+        "nom": "onay beyanı",
+        "akk": "onay beyanını",
+        "poss": "onay beyanınız",
+        "poss_akk": "onay beyanınızı"
+      }
+    },
+    "Arbeitgeberbescheinigung": {
+      "pl": false,
+      "en": "employer's certificate",
+      "dok": true,
+      "tr": {
+        "nom": "işveren belgesi",
+        "akk": "işveren belgesini",
+        "poss": "işveren belgeniz",
+        "poss_akk": "işveren belgenizi"
+      }
+    },
+    "Mietbescheinigung": {
+      "pl": false,
+      "en": "landlord's certificate",
+      "dok": true,
+      "tr": {
+        "nom": "kira belgesi",
+        "akk": "kira belgesini",
+        "poss": "kira belgeniz",
+        "poss_akk": "kira belgenizi"
+      }
+    },
+    "Passfoto": {
+      "pl": false,
+      "en": "passport photo",
+      "tr": {
+        "nom": "vesikalık fotoğraf",
+        "akk": "vesikalık fotoğrafı",
+        "poss": "vesikalık fotoğrafınız",
+        "poss_akk": "vesikalık fotoğrafınızı"
+      }
+    },
+    "Bestätigung": {
+      "pl": false,
+      "en": "confirmation",
+      "dok": true,
+      "tr": {
+        "nom": "onay belgesi",
+        "akk": "onay belgesini",
+        "poss": "onay belgeniz",
+        "poss_akk": "onay belgenizi"
+      }
+    },
+    "Fragebogen": {
+      "pl": false,
+      "en": "questionnaire",
+      "dok": true,
+      "tr": {
+        "nom": "anket formu",
+        "akk": "anket formunu",
+        "poss": "anket formunuz",
+        "poss_akk": "anket formunuzu"
+      }
+    },
+    "Steuernummer": {
+      "pl": false,
+      "en": "tax number",
+      "dok": true,
+      "tr": {
+        "nom": "vergi numarası",
+        "akk": "vergi numarasını",
+        "poss": "vergi numaranız",
+        "poss_akk": "vergi numaranızı"
+      }
+    },
+    "Rechtsbehelfsbelehrung": {
+      "pl": false,
+      "en": "information on how to appeal",
+      "dok": true,
+      "tr": {
+        "nom": "itiraz yolları bilgisi",
+        "akk": "itiraz yolları bilgisini",
+        "poss": "itiraz yolları bilginiz",
+        "poss_akk": "itiraz yolları bilginizi"
+      }
+    },
+    "Hinweise": {
+      "pl": true,
+      "en": "notes",
+      "tr": {
+        "nom": "bilgiler",
+        "akk": "bilgileri",
+        "poss": "bilgileriniz",
+        "poss_akk": "bilgilerinizi"
+      }
+    },
+    "Maßnahme": {
+      "pl": false,
+      "en": "programme",
+      "dok": true,
+      "tr": {
+        "nom": "program",
+        "akk": "programı",
+        "poss": "programınız",
+        "poss_akk": "programınızı",
+        "dat": "programa",
+        "poss_dat": "programınıza"
+      }
+    },
+    "Weiterbildung": {
+      "pl": false,
+      "en": "further training",
+      "dok": true,
+      "tr": {
+        "nom": "mesleki eğitim",
+        "akk": "mesleki eğitimi",
+        "poss": "mesleki eğitiminiz",
+        "poss_akk": "mesleki eğitiminizi",
+        "dat": "mesleki eğitime",
+        "poss_dat": "mesleki eğitiminize"
+      }
+    },
+    "Fahrzeug": {
+      "pl": false,
+      "en": "vehicle",
+      "tr": {
+        "nom": "araç",
+        "akk": "aracı",
+        "poss": "aracınız",
+        "poss_akk": "aracınızı",
+        "gen": "aracın",
+        "poss_gen": "aracınızın"
+      }
+    },
+    "Hund": {
+      "pl": false,
+      "en": "dog",
+      "tr": {
+        "nom": "köpek",
+        "akk": "köpeği",
+        "poss": "köpeğiniz",
+        "poss_akk": "köpeğinizi",
+        "gen": "köpeğin",
+        "poss_gen": "köpeğinizin"
+      }
+    },
+    "Vordruck": {
+      "pl": false,
+      "en": "form",
+      "dok": true,
+      "tr": {
+        "nom": "form",
+        "akk": "formu",
+        "poss": "formunuz",
+        "poss_akk": "formunuzu"
+      }
+    },
+    "Bogen": {
+      "pl": false,
+      "en": "form",
+      "dok": true,
+      "tr": {
+        "nom": "form",
+        "akk": "formu",
+        "poss": "formunuz",
+        "poss_akk": "formunuzu"
+      }
+    },
+    "Anschrift": {
+      "pl": false,
+      "en": "address",
+      "tr": {
+        "nom": "adres",
+        "akk": "adresi",
+        "poss": "adresiniz",
+        "poss_akk": "adresinizi"
+      }
+    },
+    "Adresse": {
+      "pl": false,
+      "en": "address",
+      "tr": {
+        "nom": "adres",
+        "akk": "adresi",
+        "poss": "adresiniz",
+        "poss_akk": "adresinizi"
+      }
+    },
+    "Schlüssel": {
+      "pl": false,
+      "en": "key",
+      "tr": {
+        "nom": "anahtar",
+        "akk": "anahtarı",
+        "poss": "anahtarınız",
+        "poss_akk": "anahtarınızı"
+      }
+    },
+    "Bankverbindung": {
+      "pl": false,
+      "en": "bank details",
+      "tr": {
+        "nom": "banka bilgileri",
+        "akk": "banka bilgilerini",
+        "poss": "banka bilgileriniz",
+        "poss_akk": "banka bilgilerinizi"
+      }
+    }
+  },
+  "adjektive": {
+    "folgend": {
+      "en": "following",
+      "tr": "aşağıdaki"
+    },
+    "fehlend": {
+      "en": "missing",
+      "tr": "eksik"
+    },
+    "genannt": {
+      "en": "mentioned",
+      "tr": "belirtilen"
+    },
+    "angefordert": {
+      "en": "requested",
+      "tr": "istenen"
+    },
+    "ausgefüllt": {
+      "en": "completed",
+      "tr": "doldurulmuş"
+    },
+    "aktuell": {
+      "en": "current",
+      "tr": "güncel"
+    },
+    "bisherig": {
+      "en": "previous",
+      "tr": "önceki"
+    },
+    "gültig": {
+      "en": "valid",
+      "tr": "geçerli"
+    },
+    "fällig": {
+      "en": "due",
+      "tr": "vadesi gelen"
+    },
+    "offen": {
+      "en": "outstanding",
+      "tr": "ödenmemiş"
+    },
+    "beigefügt": {
+      "en": "enclosed",
+      "tr": "ekteki"
+    },
+    "übersandt": {
+      "en": "sent",
+      "tr": "gönderilen"
+    },
+    "gesondert": {
+      "en": "separate",
+      "tr": "ayrı"
+    },
+    "ausgeliehen": {
+      "en": "borrowed",
+      "tr": "ödünç alınan"
+    },
+    "vollständig": {
+      "en": "complete",
+      "tr": "eksiksiz"
+    },
+    "unterschrieben": {
+      "en": "signed",
+      "tr": "imzalı"
+    },
+    "ärztlich": {
+      "en": "medical",
+      "tr": "tıbbi"
+    },
+    "neu": {
+      "en": "new",
+      "tr": "yeni"
+    },
+    "elektronisch": {
+      "en": "electronic",
+      "tr": "elektronik"
+    },
+    "schriftlich": {
+      "en": "written",
+      "tr": "yazılı"
+    },
+    "amtlich": {
+      "en": "official",
+      "tr": "resmi"
+    }
+  }
+}
