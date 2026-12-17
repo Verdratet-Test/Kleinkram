@@ -1,0 +1,17 @@
+{
+  "name": "paar-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paar-App: Haushalts-Battle, Punkte und gemeinsame Zeit",
+  "scripts": {
+    "db:lokal": "wrangler d1 migrations apply paar-app --local",
+    "dev": "npm run db:lokal && wrangler dev",
+    "test": "node test/api-test.mjs",
+    "db:cloud": "wrangler d1 migrations apply paar-app --remote",
+    "deploy": "npm run db:cloud && wrangler deploy"
+  },
+  "devDependencies": {
+    "qrcode-generator": "2.0.4",
+    "wrangler": "4.175.0"
+  }
+}

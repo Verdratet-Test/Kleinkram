@@ -1,0 +1,23 @@
+{
+  // Paar-App: ein Worker liefert die Web-App aus (public/) und beantwortet /api/*.
+  // Alles, was beide Handys teilen, liegt in der D1-Datenbank „paar-app“.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "paar-app",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paar-app",
+      // Nach „npx wrangler d1 create paar-app“ die ausgegebene ID hier eintragen.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

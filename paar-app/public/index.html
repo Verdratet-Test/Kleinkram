@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Paar-App</title>
+  <meta name="description" content="Haushalt als Spiel zu zweit: Punkte verdienen, Gefallen einlösen.">
+  <meta name="theme-color" content="#fbf6f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1715" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Paar-App">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/lib/qrcode.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="app" aria-live="polite"><p class="laedt">Einen Moment …</p></main>
+  <nav id="leiste" hidden></nav>
+  <div id="blatt" class="blatt" hidden></div>
+  <div id="hinweis" class="hinweis" role="status" hidden></div>
+  <noscript>Die Paar-App braucht JavaScript.</noscript>
+</body>
+</html>
